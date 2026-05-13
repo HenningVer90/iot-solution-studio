@@ -87,6 +87,7 @@
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
 - Web research used official docs: Vercel Hobby is free for personal/small-scale projects but restricted to non-commercial/personal use; Vercel supports Git integration, environment variables, and zero-config Next.js. Supabase provides hosted Postgres and Next.js integration guidance. Netlify and Render are viable alternatives, but Vercel + Supabase is the recommended temporary path.
+- Pushed `main` to GitHub successfully after committing the cloud-hosting handoff update.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
