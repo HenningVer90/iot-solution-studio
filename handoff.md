@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Recommend a free temporary cloud hosting path, walk the user through it, ensure GitHub commits are done, and make sure the system can work in cloud like local. Must update and commit this handoff after the prompt exchange.
+- Current user request: User does not see the project in Vercel. Explain that GitHub push does not automatically create a Vercel project; walk through importing the GitHub repo and fixing GitHub App permissions/account scope if the repo is missing. Must update and commit this handoff after the prompt exchange.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -88,6 +88,7 @@
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
 - Web research used official docs: Vercel Hobby is free for personal/small-scale projects but restricted to non-commercial/personal use; Vercel supports Git integration, environment variables, and zero-config Next.js. Supabase provides hosted Postgres and Next.js integration guidance. Netlify and Render are viable alternatives, but Vercel + Supabase is the recommended temporary path.
 - Pushed `main` to GitHub successfully after committing the cloud-hosting handoff update.
+- Current Vercel troubleshooting prompt: verified `git status --short` was clean, remote is `https://github.com/HenningVer90/iot-solution-studio.git`, recent commit is `8b328a7`, and `git ls-remote --heads origin main` confirms `main` exists on GitHub. Web research found Vercel's official "Unable to find GitHub repository" guidance: if a repo is missing, configure the Vercel GitHub App permissions and grant access to the repository.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -106,6 +107,7 @@
 - Need fresh visual QA on mobile and in the in-app browser after restarting dev server.
 - Need decide whether to push the local commit to GitHub and whether the GitHub repo is private.
 - Need decide whether to deploy on Vercel Hobby as a prototype only, or use a paid/pro plan before any commercial/paid customer usage.
+- If the repo is not visible in Vercel import, user should check correct Vercel team/scope, correct GitHub account, then GitHub Settings > Applications/Installed GitHub Apps > Vercel > Configure > Repository access and add `HenningVer90/iot-solution-studio`.
 - Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
 
 ## Exact Next Steps For The Next Assistant
