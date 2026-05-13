@@ -63,6 +63,10 @@ export function normalizeSavedProject(value: unknown): SavedProject | null {
   return {
     ...value,
     id: value.id.trim().slice(0, 120),
+    ownerId:
+      typeof value.ownerId === "string"
+        ? value.ownerId.trim().slice(0, 120)
+        : undefined,
     title: value.title.trim().slice(0, 90) || "Untitled IoT project",
     savedAt: value.savedAt,
     form: {

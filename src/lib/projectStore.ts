@@ -22,6 +22,10 @@ function sortProjects(projects: SavedProject[]) {
   );
 }
 
+function isOwnedProject(project: SavedProject, ownerId: string) {
+  return project.ownerId === ownerId;
+}
+
 async function readProjectStore(): Promise<ProjectStoreFile> {
   try {
     const rawValue = await readFile(projectStorePath, "utf-8");
@@ -82,44 +86,60 @@ async function mutateProjectStore(
   return mutation;
 }
 
-export async function listSavedProjects() {
+export async function listSavedProjects(ownerId: string) {
   const store = await readProjectStore();
 
-  return sortProjects(store.projects);
+  return sortProjects(store.projects.filter((project) => isOwnedProject(project, ownerId)));
 }
 
-export async function saveSavedProject(project: SavedProject) {
+export async function saveSavedProject(project: SavedProject, ownerId: string) {
   const normalizedProject = normalizeSavedProject(project);
 
   if (!normalizedProject) {
     throw new Error("Saved project payload is invalid.");
   }
 
+  const ownedProject: SavedProject = {
+    ...normalizedProject,
+    ownerId
+  };
+
   const projects = await mutateProjectStore((currentProjects) => {
     const withoutDuplicate = currentProjects.filter(
       (currentProject) =>
-        currentProject.id !== normalizedProject.id &&
-        currentProject.title !== normalizedProject.title
+        !(
+          currentProject.ownerId === ownerId &&
+          (currentProject.id === ownedProject.id ||
+            currentProject.title === ownedProject.title)
+        )
     );
 
-    return [normalizedProject, ...withoutDuplicate];
+    return [ownedProject, ...withoutDuplicate];
   });
 
-  return projects.find((currentProject) => currentProject.id === normalizedProject.id);
+  return projects.find(
+    (currentProject) =>
+      currentProject.id === ownedProject.id && isOwnedProject(currentProject, ownerId)
+  );
 }
 
-export async function getSavedProject(projectId: string) {
+export async function getSavedProject(projectId: string, ownerId: string) {
   const cleanProjectId = projectId.trim();
-  const projects = await listSavedProjects();
+  const projects = await listSavedProjects(ownerId);
 
   return projects.find((project) => project.id === cleanProjectId) || null;
 }
 
-export async function updateSavedProject(projectId: string, project: SavedProject) {
+export async function updateSavedProject(
+  projectId: string,
+  project: SavedProject,
+  ownerId: string
+) {
   const cleanProjectId = projectId.trim();
   const normalizedProject = normalizeSavedProject({
     ...project,
-    id: cleanProjectId
+    id: cleanProjectId,
+    ownerId
   });
 
   if (!normalizedProject) {
@@ -128,7 +148,8 @@ export async function updateSavedProject(projectId: string, project: SavedProjec
 
   const projects = await mutateProjectStore((currentProjects) => {
     const existingProject = currentProjects.find(
-      (currentProject) => currentProject.id === cleanProjectId
+      (currentProject) =>
+        currentProject.id === cleanProjectId && isOwnedProject(currentProject, ownerId)
     );
 
     if (!existingProject) {
@@ -136,18 +157,27 @@ export async function updateSavedProject(projectId: string, project: SavedProjec
     }
 
     return currentProjects.map((currentProject) =>
-      currentProject.id === cleanProjectId ? normalizedProject : currentProject
+      currentProject.id === cleanProjectId && isOwnedProject(currentProject, ownerId)
+        ? normalizedProject
+        : currentProject
     );
   });
 
-  return projects.find((currentProject) => currentProject.id === cleanProjectId) || null;
+  return (
+    projects.find(
+      (currentProject) =>
+        currentProject.id === cleanProjectId && isOwnedProject(currentProject, ownerId)
+    ) || null
+  );
 }
 
-export async function deleteSavedProject(projectId: string) {
+export async function deleteSavedProject(projectId: string, ownerId: string) {
   const cleanProjectId = projectId.trim();
   const projects = await mutateProjectStore((currentProjects) =>
-    currentProjects.filter((project) => project.id !== cleanProjectId)
+    currentProjects.filter(
+      (project) => project.id !== cleanProjectId || !isOwnedProject(project, ownerId)
+    )
   );
 
-  return projects;
+  return sortProjects(projects.filter((project) => isOwnedProject(project, ownerId)));
 }

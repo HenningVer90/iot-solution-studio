@@ -26,6 +26,7 @@ import {
   type SolutionRequest,
   type SolutionResponse
 } from "@/types/solution";
+import type { AuthFormMode, AuthUser } from "@/types/auth";
 
 const defaultRequest: SolutionRequest = {
   problem:
@@ -103,32 +104,24 @@ const featureCards = [
   }
 ];
 
-const monetizationStages = [
-  {
-    stage: "Free discovery",
-    title: "Let users see the blueprint first.",
-    copy:
-      "The first plan, learning preview, simulation, and rough savings story should prove the product is useful before a payment moment appears."
-  },
-  {
-    stage: "Conversion moment",
-    title: "Ask when the user wants to keep or share value.",
-    copy:
-      "Saving project history, exporting a proposal, comparing supplier lists, or continuing a guided build are natural upgrade triggers."
-  },
-  {
-    stage: "Paid workspace",
-    title: "Charge for professional follow-through.",
-    copy:
-      "Paid tiers can package client-ready reports, team/project libraries, advanced simulations, and installer or supplier handoff."
-  }
-];
+type PricingMarket = "south_africa" | "international";
+type PricingPlanId = "free" | "builder" | "consultant";
 
-const pricingPlans = [
+type PricingPlan = {
+  id: PricingPlanId;
+  name: string;
+  price: string;
+  cadence: string;
+  description: string;
+  features: string[];
+  action: string;
+};
+
+const pricingPlans: PricingPlan[] = [
   {
     id: "free",
     name: "Free",
-    price: "US$0",
+    price: "R0",
     cadence: "first value",
     description: "For users testing whether the IoT studio can solve their problem.",
     features: [
@@ -142,7 +135,7 @@ const pricingPlans = [
   {
     id: "builder",
     name: "Builder",
-    price: "US$19",
+    price: "R299",
     cadence: "per month",
     description: "For makers, students, and operators who want to keep building.",
     features: [
@@ -156,7 +149,7 @@ const pricingPlans = [
   {
     id: "consultant",
     name: "Consultant",
-    price: "US$79",
+    price: "R999",
     cadence: "per month",
     description: "For consultants and installers turning plans into client work.",
     features: [
@@ -169,6 +162,40 @@ const pricingPlans = [
   }
 ];
 
+const pricingByMarket: Record<
+  PricingMarket,
+  {
+    label: string;
+    helper: string;
+    free: string;
+    builder: Record<SolutionRequest["skillLevel"], string>;
+    consultant: string;
+  }
+> = {
+  south_africa: {
+    label: "South Africa",
+    helper: "Rand pricing keeps the beginner tier approachable for local users.",
+    free: "R0",
+    builder: {
+      beginner: "R149",
+      intermediate: "R299",
+      advanced: "R449"
+    },
+    consultant: "R999"
+  },
+  international: {
+    label: "International",
+    helper: "USD pricing is better for global launch pages and overseas buyers.",
+    free: "US$0",
+    builder: {
+      beginner: "US$9",
+      intermediate: "US$19",
+      advanced: "US$29"
+    },
+    consultant: "US$59"
+  }
+};
+
 function getBuilderPlanName(skillLevel: SolutionRequest["skillLevel"]) {
   if (skillLevel === "beginner") {
     return "Beginner Builder";
@@ -179,6 +206,45 @@ function getBuilderPlanName(skillLevel: SolutionRequest["skillLevel"]) {
   }
 
   return "Builder";
+}
+
+function getPricingMarketFromRegion(region: string): PricingMarket {
+  const normalizedRegion = region.trim().toLowerCase();
+
+  if (!normalizedRegion) {
+    return "south_africa";
+  }
+
+  const southAfricaTerms = [
+    "south africa",
+    "rsa",
+    "za",
+    "johannesburg",
+    "cape town",
+    "durban",
+    "pretoria",
+    "gauteng",
+    "western cape",
+    "kwazulu"
+  ];
+
+  return southAfricaTerms.some((term) => normalizedRegion.includes(term))
+    ? "south_africa"
+    : "international";
+}
+
+function getPlanPrice(
+  planId: PricingPlanId,
+  skillLevel: SolutionRequest["skillLevel"],
+  market: PricingMarket
+) {
+  const marketPricing = pricingByMarket[market];
+
+  if (planId === "builder") {
+    return marketPricing.builder[skillLevel];
+  }
+
+  return marketPricing[planId];
 }
 
 function getBuilderPlanDescription(skillLevel: SolutionRequest["skillLevel"]) {
@@ -228,11 +294,12 @@ function getBuilderUpgradeHint(
   const skillPrefix =
     skillLevel === "beginner" ? "step-by-step beginner guidance, " : "";
 
-  return `Recommend ${planName} for ${skillPrefix}${benefit}.`;
+  return `${planName} unlocks ${skillPrefix}${benefit}.`;
 }
 
 const freeBlueprintLimit = 3;
 const freeLearningPreviewLimit = 4;
+const freeSavedProjectLimit = 1;
 const freeUsageStorageKey = "iot-solution-studio.free-usage.v1";
 
 const processSteps = [
@@ -297,6 +364,12 @@ type UpgradePrompt = {
   planHint: string;
 };
 
+type AuthFormState = {
+  name: string;
+  email: string;
+  password: string;
+};
+
 function parseFreeUsage(rawValue: string | null): FreeUsage {
   if (!rawValue) {
     return { blueprintsUsed: 0, learningPreviewsUsed: 0 };
@@ -316,6 +389,13 @@ function parseFreeUsage(rawValue: string | null): FreeUsage {
   } catch {
     return { blueprintsUsed: 0, learningPreviewsUsed: 0 };
   }
+}
+
+function getEmptyFreeUsage(): FreeUsage {
+  return {
+    blueprintsUsed: 0,
+    learningPreviewsUsed: 0
+  };
 }
 
 const iotGuides: IoTGuide[] = [
@@ -1015,6 +1095,46 @@ function extractProjectFromPayload(payload: unknown) {
   return isValidSavedProject(project) ? project : null;
 }
 
+function isAuthUser(value: unknown): value is AuthUser {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const user = value as Partial<AuthUser>;
+
+  return (
+    typeof user.id === "string" &&
+    typeof user.email === "string" &&
+    typeof user.name === "string" &&
+    typeof user.createdAt === "string" &&
+    (user.plan === "free" || user.plan === "builder" || user.plan === "consultant")
+  );
+}
+
+function extractUserFromPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object" || !("user" in payload)) {
+    return null;
+  }
+
+  const user = (payload as { user: unknown }).user;
+
+  return isAuthUser(user) ? user : null;
+}
+
+function getSavedProjectsStorageKey(user: AuthUser | null) {
+  return user
+    ? `${savedProjectsStorageKey}.${user.id}`
+    : savedProjectsStorageKey;
+}
+
+function getFreeUsageStorageKey(user: AuthUser | null) {
+  return user ? `${freeUsageStorageKey}.${user.id}` : `${freeUsageStorageKey}.guest`;
+}
+
+function getFreeUsageInitializedKey(user: AuthUser | null) {
+  return user ? `${freeUsageStorageKey}.initialized.${user.id}` : null;
+}
+
 export function SolutionWorkspace() {
   const problemRef = useRef<HTMLTextAreaElement>(null);
   const [form, setForm] = useState<SolutionRequest>(defaultRequest);
@@ -1028,20 +1148,79 @@ export function SolutionWorkspace() {
   const [isSavingProject, setIsSavingProject] = useState(false);
   const [savedProjects, setSavedProjects] = useState<SavedProject[]>([]);
   const [hasLoadedSavedProjects, setHasLoadedSavedProjects] = useState(false);
-  const [freeUsage, setFreeUsage] = useState<FreeUsage>({
-    blueprintsUsed: 0,
-    learningPreviewsUsed: 0
-  });
+  const [freeUsage, setFreeUsage] = useState<FreeUsage>(getEmptyFreeUsage);
   const [hasLoadedFreeUsage, setHasLoadedFreeUsage] = useState(false);
+  const [loadedFreeUsageKey, setLoadedFreeUsageKey] = useState<string | null>(null);
   const [upgradePrompt, setUpgradePrompt] = useState<UpgradePrompt | null>(null);
+  const [manualPricingMarket, setManualPricingMarket] =
+    useState<PricingMarket | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [hasLoadedAuth, setHasLoadedAuth] = useState(false);
+  const [showAuthPanel, setShowAuthPanel] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthFormMode>("signup");
+  const [authForm, setAuthForm] = useState<AuthFormState>({
+    name: "",
+    email: "",
+    password: ""
+  });
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
+    async function loadCurrentUser() {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        const payload = await response.json();
+        const user = extractUserFromPayload(payload);
+
+        if (!cancelled) {
+          setAuthUser(user);
+        }
+      } catch {
+        if (!cancelled) {
+          setAuthUser(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setHasLoadedAuth(true);
+        }
+      }
+    }
+
+    void loadCurrentUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedAuth) {
+      return;
+    }
+
+    let cancelled = false;
+
     async function loadSavedProjects() {
+      setHasLoadedSavedProjects(false);
       const browserProjects = parseSavedProjects(
-        localStorage.getItem(savedProjectsStorageKey)
+        localStorage.getItem(getSavedProjectsStorageKey(authUser))
       );
+
+      if (!authUser) {
+        setSavedProjects(browserProjects);
+        setHasLoadedSavedProjects(true);
+
+        if (browserProjects.length > 0) {
+          setSaveStatus(
+            "Loaded browser-saved projects. Create an account to sync future projects."
+          );
+        }
+
+        return;
+      }
 
       try {
         const response = await fetch("/api/projects", { cache: "no-store" });
@@ -1063,7 +1242,7 @@ export function SolutionWorkspace() {
 
         if (backendProjects.length === 0 && browserProjects.length > 0) {
           setSaveStatus(
-            "Loaded browser-saved projects. Save a project to sync it to the backend store."
+            "Loaded browser-saved projects. Save a project while signed in to sync it to your account."
           );
         }
       } catch {
@@ -1075,10 +1254,10 @@ export function SolutionWorkspace() {
 
         if (browserProjects.length > 0) {
           setSaveStatus(
-            "Using browser-saved projects because the backend store is unavailable."
+            "Using browser-saved projects because your account project store is unavailable."
           );
         } else {
-          setSaveStatus("Saved projects could not be loaded from the backend.");
+          setSaveStatus("Saved projects could not be loaded from your account.");
         }
       } finally {
         if (!cancelled) {
@@ -1092,7 +1271,7 @@ export function SolutionWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authUser, hasLoadedAuth]);
 
   useEffect(() => {
     if (!hasLoadedSavedProjects) {
@@ -1100,43 +1279,87 @@ export function SolutionWorkspace() {
     }
 
     try {
-      localStorage.setItem(savedProjectsStorageKey, JSON.stringify(savedProjects));
+      localStorage.setItem(
+        getSavedProjectsStorageKey(authUser),
+        JSON.stringify(savedProjects)
+      );
     } catch {
       window.setTimeout(() => {
         setSaveStatus("This browser is blocking project storage.");
       }, 0);
     }
-  }, [hasLoadedSavedProjects, savedProjects]);
+  }, [authUser, hasLoadedSavedProjects, savedProjects]);
 
   useEffect(() => {
+    if (!hasLoadedAuth) {
+      return;
+    }
+
+    const storageKey = getFreeUsageStorageKey(authUser);
+
     const timer = window.setTimeout(() => {
-      setFreeUsage(parseFreeUsage(localStorage.getItem(freeUsageStorageKey)));
+      const initializedKey = getFreeUsageInitializedKey(authUser);
+      let nextFreeUsage = parseFreeUsage(localStorage.getItem(storageKey));
+
+      if (initializedKey && localStorage.getItem(initializedKey) !== "true") {
+        nextFreeUsage = getEmptyFreeUsage();
+        localStorage.setItem(storageKey, JSON.stringify(nextFreeUsage));
+        localStorage.setItem(initializedKey, "true");
+      }
+
+      setFreeUsage(nextFreeUsage);
+      setLoadedFreeUsageKey(storageKey);
       setHasLoadedFreeUsage(true);
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [authUser, hasLoadedAuth]);
 
   useEffect(() => {
-    if (!hasLoadedFreeUsage) {
+    const storageKey = getFreeUsageStorageKey(authUser);
+
+    if (!hasLoadedFreeUsage || loadedFreeUsageKey !== storageKey) {
       return;
     }
 
-    localStorage.setItem(freeUsageStorageKey, JSON.stringify(freeUsage));
-  }, [freeUsage, hasLoadedFreeUsage]);
+    localStorage.setItem(storageKey, JSON.stringify(freeUsage));
+  }, [authUser, freeUsage, hasLoadedFreeUsage, loadedFreeUsageKey]);
 
   const detectedSignals = detectProblemSignals(form.problem);
   const primaryDetectedSignal = detectedSignals[0] || null;
   const activeContextFields =
     primaryDetectedSignal?.fields || defaultContextFields;
+  const currentFreeUsageKey = getFreeUsageStorageKey(authUser);
+  const isFreeUsageReady =
+    hasLoadedFreeUsage && loadedFreeUsageKey === currentFreeUsageKey;
+  const activeFreeUsage = isFreeUsageReady
+    ? freeUsage
+    : {
+        blueprintsUsed: 0,
+        learningPreviewsUsed: 0
+      };
   const freeBlueprintsRemaining = Math.max(
     0,
-    freeBlueprintLimit - freeUsage.blueprintsUsed
+    freeBlueprintLimit - activeFreeUsage.blueprintsUsed
   );
   const freeLearningPreviewsRemaining = Math.max(
     0,
-    freeLearningPreviewLimit - freeUsage.learningPreviewsUsed
+    freeLearningPreviewLimit - activeFreeUsage.learningPreviewsUsed
   );
+  const freeSavedProjectsRemaining = Math.max(
+    0,
+    freeSavedProjectLimit - (authUser ? savedProjects.length : 0)
+  );
+  const inferredPricingMarket = getPricingMarketFromRegion(form.region || "");
+  const pricingMarket = manualPricingMarket || inferredPricingMarket;
+  const pricingMarketDetails = pricingByMarket[pricingMarket];
+  const builderPlanName = getBuilderPlanName(form.skillLevel);
+  const builderPrice = getPlanPrice("builder", form.skillLevel, pricingMarket);
+  const visibleUpgradePrompt =
+    upgradePrompt?.title === "You have used your 3 free blueprints." &&
+    freeBlueprintsRemaining > 0
+      ? null
+      : upgradePrompt;
 
   function buildEnrichedConstraints() {
     const extraContext = [
@@ -1165,6 +1388,121 @@ export function SolutionWorkspace() {
     setSaveStatus(prompt.copy);
   }
 
+  function showBuilderUpgradePrompt(title: string, copy: string, benefit: string) {
+    showUpgradePrompt({
+      title,
+      copy: `${copy} When you are ready, ${builderPlanName} is ${builderPrice}/month.`,
+      planHint: getBuilderUpgradeHint(form.skillLevel, benefit)
+    });
+  }
+
+  function openAuthPanel(mode: AuthFormMode, message?: string) {
+    setAuthMode(mode);
+    setShowAuthPanel(true);
+    setAuthError(null);
+
+    if (message) {
+      setSaveStatus(message);
+    }
+
+    window.setTimeout(() => {
+      document
+        .getElementById("account")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
+  }
+
+  function updateAuthForm(field: keyof AuthFormState, value: string) {
+    setAuthForm((current) => ({
+      ...current,
+      [field]: value
+    }));
+  }
+
+  async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsAuthSubmitting(true);
+    setAuthError(null);
+
+    try {
+      const endpoint =
+        authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(authForm)
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload.error || "Authentication failed.");
+      }
+
+      const user = extractUserFromPayload(payload);
+
+      if (!user) {
+        throw new Error("Authentication response did not include a user.");
+      }
+
+      if (authMode === "signup") {
+        const userFreeUsageKey = getFreeUsageStorageKey(user);
+        const initializedKey = getFreeUsageInitializedKey(user);
+        const emptyFreeUsage = getEmptyFreeUsage();
+
+        localStorage.setItem(userFreeUsageKey, JSON.stringify(emptyFreeUsage));
+
+        if (initializedKey) {
+          localStorage.setItem(initializedKey, "true");
+        }
+
+        setFreeUsage(emptyFreeUsage);
+      }
+
+      setHasLoadedFreeUsage(false);
+      setLoadedFreeUsageKey(null);
+      setAuthUser(user);
+      setUpgradePrompt(null);
+      setShowAuthPanel(false);
+      setAuthForm({
+        name: "",
+        email: "",
+        password: ""
+      });
+      setSaveStatus(
+        authMode === "signup"
+          ? `Welcome, ${user.name}. Your account starts with 3 free blueprints and 4 learning previews.`
+          : `Welcome back, ${user.name}. Your saved IoT workspace is ready.`
+      );
+    } catch (authSubmitError) {
+      setAuthError(
+        authSubmitError instanceof Error
+          ? authSubmitError.message
+          : "Authentication failed."
+      );
+    } finally {
+      setIsAuthSubmitting(false);
+    }
+  }
+
+  async function handleLogout() {
+    setIsAuthSubmitting(true);
+    setAuthError(null);
+
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setHasLoadedFreeUsage(false);
+      setLoadedFreeUsageKey(null);
+      setAuthUser(null);
+      setUpgradePrompt(null);
+      setShowAuthPanel(false);
+      setIsAuthSubmitting(false);
+      setSaveStatus("Signed out. Local browser drafts are still available here.");
+    }
+  }
+
   function handlePricingAction(planId: string) {
     if (planId === "free") {
       document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
@@ -1177,10 +1515,12 @@ export function SolutionWorkspace() {
     showUpgradePrompt({
       title:
         planId === "builder"
-          ? `${getBuilderPlanName(form.skillLevel)} checkout should start here.`
-          : "Consultant checkout should start here.",
+          ? `Unlock ${builderPlanName}.`
+          : "Unlock the Consultant workspace.",
       copy:
-        "Checkout is not connected yet. The next build step is adding Paddle or Stripe so this upgrade button can create a real subscription.",
+        planId === "builder"
+          ? `Keep building with saved projects, full learning paths, dashboard setup, and exports for ${builderPrice}/month.`
+          : `Create polished client handoffs, branded proposals, and supplier-ready notes for ${getPlanPrice("consultant", form.skillLevel, pricingMarket)}/month.`,
       planHint:
         planId === "builder"
           ? getBuilderUpgradeHint(
@@ -1201,16 +1541,12 @@ export function SolutionWorkspace() {
       return;
     }
 
-    if (freeUsage.blueprintsUsed >= freeBlueprintLimit) {
-      showUpgradePrompt({
-        title: "Free blueprint limit reached.",
-        copy:
-          `Users get 3 free blueprint generations. More blueprints should become a ${getBuilderPlanName(form.skillLevel)} upgrade so the product monetizes after value is proven.`,
-        planHint: getBuilderUpgradeHint(
-          form.skillLevel,
-          "more blueprints, saved history, and exports"
-        )
-      });
+    if (activeFreeUsage.blueprintsUsed >= freeBlueprintLimit) {
+      showBuilderUpgradePrompt(
+        "You have used your 3 free blueprints.",
+        "Your next blueprint can continue from here with saved history, proposal exports, and dashboard setup.",
+        "more blueprints, saved history, and exports"
+      );
       return;
     }
 
@@ -1239,7 +1575,7 @@ export function SolutionWorkspace() {
 
       setSolution(payload as SolutionResponse);
       setActiveGuide(null);
-      const nextBlueprintCount = freeUsage.blueprintsUsed + 1;
+      const nextBlueprintCount = activeFreeUsage.blueprintsUsed + 1;
       const remaining = Math.max(0, freeBlueprintLimit - nextBlueprintCount);
       setFreeUsage((current) => ({
         ...current,
@@ -1247,8 +1583,8 @@ export function SolutionWorkspace() {
       }));
       setSaveStatus(
         remaining > 0
-          ? `${remaining} free blueprint generation${remaining === 1 ? "" : "s"} left before paid exports and handoff become the upgrade moment.`
-          : "Free blueprint previews used. Keep testing in the MVP, but paid plans should unlock exports, saved history, and handoff."
+          ? `${remaining} free blueprint generation${remaining === 1 ? "" : "s"} left.`
+          : "You have used your free blueprint previews. Upgrade when you want more plans, saved history, and exports."
       );
     } catch (requestError) {
       setError(
@@ -1357,8 +1693,8 @@ export function SolutionWorkspace() {
       document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
       setSaveStatus(
         freeBlueprintsRemaining > 0
-          ? `${freeBlueprintsRemaining} free blueprint generation${freeBlueprintsRemaining === 1 ? "" : "s"} available. Generate a plan before asking for paid exports.`
-          : "Free blueprint previews are used. In the real product, this is where paid saved history and exports can appear."
+          ? `${freeBlueprintsRemaining} free blueprint generation${freeBlueprintsRemaining === 1 ? "" : "s"} available. Start with a practical plan, then save or export when it feels useful.`
+          : "Your free blueprints are used. Upgrade when you are ready to keep building with saved plans and exports."
       );
       return;
     }
@@ -1372,20 +1708,16 @@ export function SolutionWorkspace() {
         return;
       }
 
-      if (freeUsage.learningPreviewsUsed >= freeLearningPreviewLimit) {
-        showUpgradePrompt({
-          title: "Free learning previews used.",
-          copy:
-            `Users get 4 free learning previews. Full guided build mode should become a ${getBuilderPlanName(form.skillLevel)} upgrade.`,
-          planHint: getBuilderUpgradeHint(
-            form.skillLevel,
-            "full modules, notes, progress sync, and saved learning history"
-          )
-        });
+      if (activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit) {
+        showBuilderUpgradePrompt(
+          "You have used your 4 learning previews.",
+          "Continue with full guided modules, notes, and progress tracking when you are ready to build.",
+          "full modules, notes, progress sync, and saved learning history"
+        );
         return;
       }
 
-      const nextCount = freeUsage.learningPreviewsUsed + 1;
+      const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
       const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
       setFreeUsage((current) => ({
         ...current,
@@ -1396,8 +1728,8 @@ export function SolutionWorkspace() {
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
       setSaveStatus(
         remaining > 0
-          ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left before guided build mode becomes a paid upgrade.`
-          : "Free learning previews are used. Paid plans should unlock full guided builds, notes, and progress sync."
+          ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
+          : "You have used your learning previews. Upgrade when you want the full guided build path."
       );
       return;
     }
@@ -1407,20 +1739,37 @@ export function SolutionWorkspace() {
         .getElementById("proposal-export")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
       setSaveStatus(
-        `Proposal preview opened. The preview is free; PDF export is the ${getBuilderPlanName(form.skillLevel)} upgrade.`
+        `Proposal preview opened. The preview is free; PDF export is the ${builderPlanName} upgrade.`
+      );
+      return;
+    }
+
+    if (action === "dashboard-workspace") {
+      if (!solution) {
+        document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+        setSaveStatus(
+          "Generate a blueprint first, then the dashboard preview can become a paid workspace."
+        );
+        return;
+      }
+
+      showBuilderUpgradePrompt(
+        "Working dashboard is a paid workspace.",
+        "The preview shows what your future control room could feel like. Unlock a saved dashboard when you want thresholds, alerts, setup notes, and telemetry history.",
+        "saved dashboard workspace, thresholds, alerts, and telemetry setup"
       );
       return;
     }
 
     document
-      .getElementById("monetization-timing")
+      .getElementById("pricing")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
     showUpgradePrompt(
       action === "paid-exports"
         ? {
-            title: "Proposal exports are a paid conversion moment.",
+            title: "Proposal exports are available in Builder.",
             copy:
-              `The user has seen the plan. Exporting a PDF proposal is a strong ${getBuilderPlanName(form.skillLevel)} upgrade trigger.`,
+              `Turn this blueprint into a shareable PDF when you are ready to present it or act on it.`,
             planHint: getBuilderUpgradeHint(
               form.skillLevel,
               "PDF exports and saved project history"
@@ -1429,8 +1778,8 @@ export function SolutionWorkspace() {
         : {
             title: "Supplier handoff belongs in the Consultant plan.",
             copy:
-              "Supplier and installer handoff happens after the plan feels credible, so it should be monetized as professional follow-through.",
-            planHint: "Recommend Consultant for buying lists, branded reports, and supplier handoff."
+              "When you are ready to involve suppliers or installers, Consultant gives you the handoff layer.",
+            planHint: "Consultant unlocks buying lists, branded reports, and supplier handoff."
           }
     );
   }
@@ -1441,8 +1790,26 @@ export function SolutionWorkspace() {
       return;
     }
 
+    if (!authUser) {
+      openAuthPanel(
+        "signup",
+        "Create a free account to save blueprints, dashboards, and learning progress."
+      );
+      return;
+    }
+
+    if (savedProjects.length >= freeSavedProjectLimit) {
+      showBuilderUpgradePrompt(
+        "Your first project is safely saved.",
+        "Upgrade when you want a full library of projects, dashboard history, and export-ready plans.",
+        "multiple saved projects, dashboard history, and exports"
+      );
+      return;
+    }
+
     const project: SavedProject = {
       id: createSavedProjectId(),
+      ownerId: authUser.id,
       title: recommended?.title || form.problem.slice(0, 68) || "Untitled IoT project",
       savedAt: new Date().toISOString(),
       form,
@@ -1534,20 +1901,16 @@ export function SolutionWorkspace() {
     }
 
     if (action === "Start learning path") {
-      if (freeUsage.learningPreviewsUsed >= freeLearningPreviewLimit) {
-        showUpgradePrompt({
-          title: "Free learning previews used.",
-          copy:
-            `Users get 4 free learning previews. Continuing the guided build path should become a ${getBuilderPlanName(form.skillLevel)} upgrade.`,
-          planHint: getBuilderUpgradeHint(
-            form.skillLevel,
-            "full learning paths, notes, and progress sync"
-          )
-        });
+      if (activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit) {
+        showBuilderUpgradePrompt(
+          "You have used your 4 learning previews.",
+          "Continue with the full guided build path when you want lessons, notes, and progress tracking.",
+          "full learning paths, notes, and progress sync"
+        );
         return;
       }
 
-      const nextCount = freeUsage.learningPreviewsUsed + 1;
+      const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
       const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
       setFreeUsage((current) => ({
         ...current,
@@ -1559,7 +1922,7 @@ export function SolutionWorkspace() {
       setSaveStatus(
         remaining > 0
           ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
-          : "Free learning previews are used. Full guided build mode should be paid."
+          : "You have used your learning previews. Upgrade when you want the full guided build mode."
       );
       return;
     }
@@ -1569,7 +1932,7 @@ export function SolutionWorkspace() {
         .getElementById("proposal-export")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
       setSaveStatus(
-        `Proposal preview opened. Exporting the PDF is a clean ${getBuilderPlanName(form.skillLevel)} upgrade moment.`
+        `Proposal preview opened. Exporting the PDF is a clean ${builderPlanName} upgrade moment.`
       );
       return;
     }
@@ -1579,7 +1942,7 @@ export function SolutionWorkspace() {
           ? {
               title: "Buying lists are a paid follow-through feature.",
               copy:
-                "Component and supplier research turns the plan into action, so it belongs after the free blueprint proves value.",
+                "Turn the blueprint into an action list when you are ready to compare components and suppliers.",
               planHint: getBuilderUpgradeHint(
                 form.skillLevel,
                 "buying lists, with Consultant for supplier handoff"
@@ -1588,8 +1951,8 @@ export function SolutionWorkspace() {
           : {
               title: "Installer handoff is a professional upgrade.",
               copy:
-                "When users want to send the plan to an installer, they are close to implementation. That is a strong Consultant conversion moment.",
-              planHint: "Recommend Consultant for branded reports and handoff."
+                "When you are ready to involve an installer, Consultant packages the plan into a clearer handoff.",
+              planHint: "Consultant unlocks branded reports and installer handoff."
             }
     );
   }
@@ -1601,22 +1964,158 @@ export function SolutionWorkspace() {
           <span>IoT</span>
           Solution Studio
         </a>
-        <div className="navLinks">
-          <a href="#audiences">Audience</a>
-          <a href="#how-it-works">Workflow</a>
-          <a href="#studio">Studio</a>
-          {solution ? <a href="#learning-path">Learning path</a> : null}
+        <div className="navRight">
+          <div className="navLinks">
+            <a href="#audiences">Audience</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#how-it-works">Workflow</a>
+            <a href="#studio">Studio</a>
+            {solution ? <a href="#learning-path">Learning path</a> : null}
+          </div>
+          <div className="authNav" aria-label="Account controls">
+            {!hasLoadedAuth ? (
+              <span>Checking account...</span>
+            ) : authUser ? (
+              <>
+                <span>{authUser.name}</span>
+                <button
+                  type="button"
+                  disabled={isAuthSubmitting}
+                  onClick={() => void handleLogout()}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={() => openAuthPanel("login")}>
+                  Log in
+                </button>
+                <button type="button" onClick={() => openAuthPanel("signup")}>
+                  Create account
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </nav>
 
+      {showAuthPanel || authUser ? (
+        <section className="authPanel" id="account" aria-label="Account">
+          {authUser ? (
+            <div className="authSignedIn">
+              <div>
+                <p className="sectionKicker">Your IoT workspace</p>
+                <h2>Welcome back, {authUser.name}.</h2>
+                <p>
+                  Your blueprints, dashboards, learning progress, and proposal
+                  drafts can stay together instead of disappearing into one-off
+                  prompts.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isAuthSubmitting}
+                onClick={() => void handleLogout()}
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <form className="authForm" onSubmit={(event) => void handleAuthSubmit(event)}>
+              <div>
+                <p className="sectionKicker">
+                  {authMode === "signup" ? "Start your free workspace" : "Welcome back"}
+                </p>
+                <h2>
+                  {authMode === "signup"
+                    ? "Keep every IoT idea you generate."
+                    : "Pick up your saved IoT work."}
+                </h2>
+                <p>
+                  Get 3 free blueprints, 4 learning previews, and a place to
+                  return when an idea becomes a real build.
+                </p>
+                <div className="authValueList" aria-label="Account benefits">
+                  <span>3 free blueprints</span>
+                  <span>Saved project workspace</span>
+                  <span>Dashboard and proposal previews</span>
+                </div>
+              </div>
+
+              {authMode === "signup" ? (
+                <label>
+                  Name
+                  <input
+                    autoComplete="name"
+                    value={authForm.name}
+                    onChange={(event) => updateAuthForm("name", event.target.value)}
+                    placeholder="Example: Henning Vermaas"
+                  />
+                </label>
+              ) : null}
+
+              <label>
+                Email
+                <input
+                  autoComplete="email"
+                  inputMode="email"
+                  type="email"
+                  value={authForm.email}
+                  onChange={(event) => updateAuthForm("email", event.target.value)}
+                  placeholder="you@example.com"
+                />
+              </label>
+
+              <label>
+                Password
+                <input
+                  autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                  type="password"
+                  value={authForm.password}
+                  onChange={(event) => updateAuthForm("password", event.target.value)}
+                  placeholder="At least 8 characters"
+                />
+              </label>
+
+              {authError ? (
+                <p className="errorMessage" role="alert" aria-live="assertive">
+                  {authError}
+                </p>
+              ) : null}
+
+              <div className="authActions">
+                <button type="submit" disabled={isAuthSubmitting}>
+                  {isAuthSubmitting
+                    ? "Working..."
+                    : authMode === "signup"
+                      ? "Create free account"
+                      : "Log in"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAuthMode(authMode === "signup" ? "login" : "signup")
+                  }
+                >
+                  {authMode === "signup"
+                    ? "I already have an account"
+                    : "Create a new account"}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      ) : null}
+
       <section className="marketingHero" id="top" aria-label="IoT Solution Studio">
         <div className="heroContent">
-          <p className="eyebrow">Practical IoT planning workspace</p>
+          <p className="eyebrow">Agent-led IoT planning workspace</p>
           <h1>IoT Solution Studio</h1>
           <p>
-            Start with energy usage, then expand into practical IoT operations:
-            components, buying guidance, build steps, learning outcomes, and
-            visual system diagrams.
+            Start with energy usage, then let the AI conductor align the
+            practical work: components, buying guidance, build steps, learning
+            outcomes, savings logic, and visual system diagrams.
           </p>
           <div className="heroActions">
             <a href="#studio" className="primaryCta">
@@ -1642,7 +2141,7 @@ export function SolutionWorkspace() {
       </section>
 
       <section className="signalStrip" aria-label="Product positioning">
-        <strong>Value before checkout: help users trust the plan before asking them to pay.</strong>
+        <strong>Start free, prove the idea, then keep building when the workspace becomes useful.</strong>
         <button type="button" onClick={() => handleValueLadderAction("free-blueprint")}>
           <span>{freeBlueprintsRemaining} left</span>
           3 free blueprints
@@ -1650,6 +2149,10 @@ export function SolutionWorkspace() {
         <button type="button" onClick={() => handleValueLadderAction("learning-preview")}>
           <span>{freeLearningPreviewsRemaining} left</span>
           4 free learning previews
+        </button>
+        <button type="button" onClick={() => handleValueLadderAction("dashboard-workspace")}>
+          <span>Builder</span>
+          Working dashboard
         </button>
         <button type="button" onClick={() => handleValueLadderAction("paid-exports")}>
           <span>Upgrade</span>
@@ -1681,50 +2184,45 @@ export function SolutionWorkspace() {
         </div>
       </section>
 
-      <section
-        className="monetizationBand"
-        id="monetization-timing"
-        aria-label="Monetization timing"
-      >
-        <div className="sectionIntro">
-          <p className="sectionKicker">Monetization timing</p>
-          <h2>Earn the upgrade after the user sees a useful path.</h2>
-          <p>
-            This keeps the product from feeling like a paywall too early. Users
-            should understand the solution, learning path, and savings case
-            before paid features appear.
-          </p>
-        </div>
-        <div className="monetizationGrid">
-          {monetizationStages.map((item) => (
-            <article key={item.stage}>
-              <span>{item.stage}</span>
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="pricingBand" id="pricing" aria-label="Pricing">
         <div className="sectionIntro">
-          <p className="sectionKicker">Pricing model</p>
-          <h2>Free until the user wants to keep, share, or act.</h2>
+          <p className="sectionKicker">Plans</p>
+          <h2>Start free. Upgrade when you want a workspace for the real build.</h2>
           <p>
-            The free tier proves the AI studio is useful. Paid tiers unlock the
-            moments that have business value: more plans, saved history, guided
-            builds, exports, buying lists, and handoff. The builder tier adapts
-            to the selected skill level, so beginners see a safer path.
+            Try the studio with free blueprints, a learning preview, a generated
+            3D model, and the savings playground. Paid plans add saved history,
+            full learning paths, dashboard setup, proposal exports, buying lists,
+            and handoff tools for serious projects.
           </p>
         </div>
 
-        {upgradePrompt ? (
+        <div className="pricingMarketPanel" aria-label="Pricing currency">
+          <div>
+            <span>Pricing region</span>
+            <strong>{pricingMarketDetails.label}</strong>
+            <p>{pricingMarketDetails.helper}</p>
+          </div>
+          <div className="pricingMarketToggle">
+            {(["south_africa", "international"] as PricingMarket[]).map((market) => (
+              <button
+                className={pricingMarket === market ? "active" : ""}
+                key={market}
+                type="button"
+                onClick={() => setManualPricingMarket(market)}
+              >
+                {pricingByMarket[market].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {visibleUpgradePrompt ? (
           <section className="upgradePrompt" role="status" aria-live="polite">
             <div>
-              <span>Upgrade moment</span>
-              <h3>{upgradePrompt.title}</h3>
-              <p>{upgradePrompt.copy}</p>
-              <strong>{upgradePrompt.planHint}</strong>
+              <span>Keep building</span>
+              <h3>{visibleUpgradePrompt.title}</h3>
+              <p>{visibleUpgradePrompt.copy}</p>
+              <strong>{visibleUpgradePrompt.planHint}</strong>
             </div>
             <button type="button" onClick={() => setUpgradePrompt(null)}>
               Dismiss
@@ -1738,10 +2236,10 @@ export function SolutionWorkspace() {
               plan.id === "builder"
                 ? {
                     ...plan,
-                    name: getBuilderPlanName(form.skillLevel),
+                    name: builderPlanName,
                     description: getBuilderPlanDescription(form.skillLevel),
                     features: getBuilderPlanFeatures(form.skillLevel),
-                    action: `Upgrade ${getBuilderPlanName(form.skillLevel).toLowerCase()}`
+                    action: `Upgrade ${builderPlanName.toLowerCase()}`
                   }
                 : plan;
 
@@ -1751,7 +2249,7 @@ export function SolutionWorkspace() {
                 key={plan.id}
               >
                 <span>{displayPlan.name}</span>
-                <h3>{displayPlan.price}</h3>
+                <h3>{getPlanPrice(plan.id, form.skillLevel, pricingMarket)}</h3>
                 <small>{displayPlan.cadence}</small>
                 <p>{displayPlan.description}</p>
                 <ul>
@@ -2059,6 +2557,13 @@ export function SolutionWorkspace() {
             <div>
               <p className="sectionKicker">Projects</p>
               <h3>Save and revisit blueprints</h3>
+              <p className="paywallHint">
+                {!authUser
+                  ? "Create a free account to save your first project to an account workspace."
+                  : freeSavedProjectsRemaining > 0
+                  ? `${freeSavedProjectsRemaining} free project save included. More saved projects unlock on ${builderPlanName}.`
+                  : `Free project save used. More saved projects, dashboards, and history unlock on ${builderPlanName}.`}
+              </p>
             </div>
             <button
               className="saveProjectButton"
@@ -2066,7 +2571,13 @@ export function SolutionWorkspace() {
               disabled={!solution || isSavingProject}
               onClick={() => void saveCurrentProject()}
             >
-              {isSavingProject ? "Saving project..." : "Save current project"}
+              {isSavingProject
+                ? "Saving project..."
+                : !authUser
+                  ? "Create account to save"
+                  : freeSavedProjectsRemaining > 0
+                  ? "Save current project"
+                  : `Upgrade to ${builderPlanName}`}
             </button>
 
             {savedProjects.length > 0 ? (
@@ -2153,13 +2664,20 @@ export function SolutionWorkspace() {
                 <a className="primary" href="#learning-path">
                   Open learning path
                 </a>
+                <a href="#dashboard-preview">Dashboard preview</a>
                 <a href="#proposal-export">Preview proposal</a>
                 <button
                   type="button"
                   disabled={!solution || isSavingProject}
                   onClick={() => void saveCurrentProject()}
                 >
-                  {isSavingProject ? "Saving..." : "Save blueprint"}
+                  {isSavingProject
+                    ? "Saving..."
+                    : !authUser
+                      ? "Create account to save"
+                      : freeSavedProjectsRemaining > 0
+                      ? "Save blueprint"
+                      : `Upgrade to ${builderPlanName}`}
                 </button>
                 <a href="#studio">Edit inputs</a>
               </div>
@@ -2219,7 +2737,7 @@ export function SolutionWorkspace() {
               />
 
               <ProposalExportPanel
-                builderPlanName={getBuilderPlanName(form.skillLevel)}
+                builderPlanName={builderPlanName}
                 generatedTime={generatedTime}
                 recommended={recommended}
                 solution={solution}
@@ -2227,16 +2745,16 @@ export function SolutionWorkspace() {
                   showUpgradePrompt({
                     title: "Branding belongs in the Consultant plan.",
                     copy:
-                      "Client logos, consultant contact details, and installer-ready handoff make the proposal useful for paid work.",
+                      "Add your brand when you want the proposal to feel ready for a client or installer.",
                     planHint:
-                      "Recommend Consultant for branded proposals, supplier notes, and client workspaces."
+                      "Consultant unlocks branded proposals, supplier notes, and client workspaces."
                   })
                 }
                 onExportRequest={() =>
                   showUpgradePrompt({
-                    title: "Proposal export is ready to monetize.",
+                    title: "Your proposal export is ready.",
                     copy:
-                      `The user has already seen the blueprint, learning path, simulation, and savings story. Exporting a PDF is the right ${getBuilderPlanName(form.skillLevel)} upgrade.`,
+                      `Export this as a PDF when you want to share the blueprint, compare options, or start a real build conversation.`,
                     planHint:
                       getBuilderUpgradeHint(
                         form.skillLevel,
@@ -2246,7 +2764,18 @@ export function SolutionWorkspace() {
                 }
               />
 
-              <TelemetryDashboard solution={solution} recommended={recommended} />
+              <TelemetryDashboard
+                builderPlanName={builderPlanName}
+                solution={solution}
+                recommended={recommended}
+                onDashboardUpgrade={() =>
+                  showBuilderUpgradePrompt(
+                    "Working dashboard is a paid workspace.",
+                    "The free preview shows what you will monitor. Unlock the workspace when you want saved metrics, thresholds, alert rules, and telemetry setup.",
+                    "saved dashboard workspace, thresholds, alerts, and telemetry setup"
+                  )
+                }
+              />
 
               <div className="cardsGrid">
                 {solution.options.map((option) => (
@@ -2284,10 +2813,11 @@ export function SolutionWorkspace() {
 
       <section className="finalCta">
         <p className="sectionKicker">Early access angle</p>
-        <h2>Start free with planning, then grow into saved projects and exports.</h2>
+        <h2>Start free, then upgrade when the project becomes worth keeping.</h2>
         <p>
-          Future paid plans can add proposal branding, richer diagrams, client-ready
-          reports, and supplier handoff links.
+          The first value stays open. {builderPlanName} unlocks saved project
+          history, full learning, working dashboard setup, and proposal exports.
+          Consultant adds branded client handoff.
         </p>
         <a href="#studio" className="primaryCta">
           Create My First Plan

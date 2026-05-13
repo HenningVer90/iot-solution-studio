@@ -190,9 +190,120 @@ li {
   font-weight: 800;
 }
 
+.navRight {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.authNav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.authNav span {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.authNav button {
+  min-height: 36px;
+  border: 1px solid rgba(13, 81, 75, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--ink);
+  font-weight: 950;
+  padding: 0 12px;
+}
+
+.authNav button:last-child {
+  background: var(--ink);
+  color: #ffffff;
+}
+
 .navLinks a:hover,
 .brandMark:hover {
   color: var(--teal);
+}
+
+.authPanel {
+  width: min(1320px, calc(100% - 40px));
+  margin: 18px auto 0;
+  border: 1px solid rgba(13, 81, 75, 0.16);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(135deg, rgba(22, 124, 114, 0.12), rgba(255, 255, 255, 0.86)),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
+  padding: 18px;
+}
+
+.authForm,
+.authSignedIn {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.1fr) repeat(3, minmax(160px, 0.7fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.authSignedIn {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.authForm h2,
+.authSignedIn h2 {
+  margin-bottom: 8px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.authForm p,
+.authSignedIn p {
+  margin-bottom: 0;
+}
+
+.authValueList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.authValueList span {
+  border: 1px solid rgba(13, 81, 75, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--teal-deep);
+  font-size: 0.76rem;
+  font-weight: 950;
+  padding: 7px 10px;
+}
+
+.authActions {
+  display: grid;
+  gap: 8px;
+}
+
+.authActions button,
+.authSignedIn button {
+  min-height: 44px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 950;
+  padding: 0 14px;
+}
+
+.authActions button + button {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
 }
 
 .marketingHero {
@@ -325,7 +436,7 @@ li {
 .signalStrip {
   display: grid;
   width: min(1320px, calc(100% - 40px));
-  grid-template-columns: minmax(260px, 1fr) repeat(4, minmax(120px, auto));
+  grid-template-columns: minmax(260px, 1fr) repeat(5, minmax(118px, auto));
   gap: 12px 18px;
   align-items: center;
   margin: 0 auto;
@@ -369,6 +480,7 @@ li {
 }
 
 .sectionBand,
+.conductorBand,
 .monetizationBand,
 .pricingBand,
 .exampleBand,
@@ -407,6 +519,7 @@ li {
 }
 
 .audienceGrid,
+.conductorGrid,
 .featureGrid,
 .monetizationGrid,
 .pricingGrid {
@@ -421,6 +534,8 @@ li {
 }
 
 .audienceCard,
+.conductorGrid article,
+.conductorScript,
 .monetizationGrid article,
 .pricingGrid article,
 .upgradePrompt,
@@ -437,6 +552,7 @@ li {
 }
 
 .audienceCard,
+.conductorGrid article,
 .monetizationGrid article,
 .featureCard {
   min-width: 0;
@@ -457,6 +573,76 @@ li {
   box-shadow: none;
 }
 
+.conductorBand {
+  padding: 54px 0 32px;
+}
+
+.conductorPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.conductorGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.conductorGrid article {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 238px;
+  box-shadow: none;
+}
+
+.conductorGrid article:first-child {
+  border-top: 5px solid var(--teal);
+}
+
+.conductorGrid article:nth-child(2) {
+  border-top: 5px solid var(--coral);
+}
+
+.conductorGrid article:nth-child(3) {
+  border-top: 5px solid var(--blue);
+}
+
+.conductorGrid span,
+.conductorScript span {
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.conductorGrid p {
+  margin-bottom: 0;
+}
+
+.conductorScript {
+  display: grid;
+  min-height: 238px;
+  align-content: space-between;
+  border-color: rgba(45, 91, 154, 0.22);
+  background:
+    linear-gradient(135deg, rgba(45, 91, 154, 0.12), rgba(223, 105, 77, 0.12)),
+    rgba(255, 255, 255, 0.82);
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+}
+
+.conductorScript strong {
+  color: var(--ink);
+  font-size: 1.55rem;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.conductorScript p {
+  margin-bottom: 0;
+}
+
 .monetizationGrid span {
   width: fit-content;
   border-radius: 999px;
@@ -470,6 +656,80 @@ li {
 
 .monetizationGrid p {
   margin-bottom: 0;
+}
+
+.paywallMap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.paywallMap article,
+.pricingMarketPanel {
+  min-width: 0;
+  border: 1px solid rgba(13, 81, 75, 0.14);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(135deg, rgba(22, 124, 114, 0.1), rgba(255, 255, 255, 0.8)),
+    var(--surface);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.paywallMap span,
+.pricingMarketPanel span {
+  color: var(--teal-deep);
+  font-size: 0.68rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.paywallMap strong,
+.pricingMarketPanel strong {
+  display: block;
+  margin: 6px 0;
+  color: var(--ink);
+}
+
+.paywallMap p,
+.pricingMarketPanel p {
+  margin-bottom: 0;
+  font-size: 0.94rem;
+}
+
+.pricingMarketPanel {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.pricingMarketToggle {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.pricingMarketToggle button,
+.inlineUpgradeButton {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 950;
+  padding: 0 14px;
+}
+
+.pricingMarketToggle button.active,
+.inlineUpgradeButton {
+  border-color: rgba(13, 81, 75, 0.26);
+  background: var(--teal-deep);
+  color: #ffffff;
 }
 
 .upgradePrompt {
@@ -962,6 +1222,14 @@ textarea {
 .savedEmpty {
   margin-bottom: 0;
   font-size: 0.92rem;
+}
+
+.paywallHint {
+  margin-top: 8px;
+  margin-bottom: 0;
+  color: var(--muted-strong);
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .signalGrid button {
@@ -1965,6 +2233,487 @@ textarea {
   margin: 14px 0 0;
 }
 
+.scene3dPanelPremium {
+  border-color: rgba(124, 255, 218, 0.18);
+  background:
+    radial-gradient(circle at 8% 0%, rgba(116, 255, 214, 0.14), transparent 26rem),
+    radial-gradient(circle at 92% 14%, rgba(245, 200, 109, 0.16), transparent 28rem),
+    linear-gradient(135deg, #0b1b23, #0b332f 54%, #111d30);
+  box-shadow:
+    0 28px 90px rgba(9, 27, 35, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: rgba(245, 252, 249, 0.92);
+}
+
+.scene3dPanelPremium h2,
+.scene3dPanelPremium h3,
+.scene3dPanelPremium strong {
+  color: #f8fffb;
+}
+
+.scene3dPanelPremium p {
+  color: rgba(226, 240, 237, 0.78);
+}
+
+.scene3dPanelPremium .sectionKicker {
+  color: #8ef2d6;
+}
+
+.scene3dPanelPremium .scene3dHeader span {
+  border-color: rgba(142, 242, 214, 0.24);
+  background: rgba(7, 22, 30, 0.58);
+  color: #b7fff0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.scene3dShell {
+  overflow: hidden;
+  border: 1px solid rgba(142, 242, 214, 0.18);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
+    rgba(4, 18, 25, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 80px rgba(0, 0, 0, 0.22);
+}
+
+.componentTwinShell {
+  position: relative;
+  overflow: hidden;
+  min-height: 620px;
+  border: 1px solid rgba(142, 242, 214, 0.18);
+  border-radius: 28px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 18% 18%, rgba(115, 217, 177, 0.22), transparent 16rem),
+    radial-gradient(circle at 82% 24%, rgba(155, 216, 237, 0.2), transparent 18rem),
+    linear-gradient(135deg, rgba(7, 31, 38, 0.96), rgba(8, 80, 73, 0.84));
+  background-size:
+    34px 34px,
+    34px 34px,
+    auto,
+    auto,
+    auto;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 80px rgba(0, 0, 0, 0.24);
+  padding: clamp(18px, 3vw, 28px);
+}
+
+.componentTwinBackdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.componentTwinBackdrop span {
+  position: absolute;
+  border: 1px dashed rgba(142, 242, 214, 0.16);
+  border-radius: 999px;
+}
+
+.componentTwinBackdrop span:first-child {
+  top: 40px;
+  left: -80px;
+  width: 280px;
+  height: 280px;
+}
+
+.componentTwinBackdrop span:nth-child(2) {
+  right: -70px;
+  bottom: 90px;
+  width: 340px;
+  height: 340px;
+  border-color: rgba(245, 200, 109, 0.16);
+}
+
+.componentTwinBackdrop span:nth-child(3) {
+  top: 185px;
+  left: 22%;
+  width: 58%;
+  height: 190px;
+  border-color: rgba(155, 216, 237, 0.14);
+  transform: rotate(-7deg);
+}
+
+.componentSiteStrip {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)),
+    rgba(4, 18, 25, 0.45);
+  padding: 14px;
+}
+
+.componentSiteStrip span,
+.componentDataRibbon span,
+.componentNode small {
+  color: #8ef2d6;
+  font-size: 0.7rem;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.componentSiteStrip strong {
+  display: block;
+  margin-top: 4px;
+  color: #f8fffb;
+  font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+  line-height: 1.12;
+}
+
+.componentSiteStrip p {
+  margin-bottom: 0;
+  color: rgba(226, 240, 237, 0.76);
+  font-size: 0.94rem;
+}
+
+.componentFlowCore {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.componentNode {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 178px;
+  align-content: start;
+  gap: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--component-accent) 42%, transparent);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--component-accent) 28%, transparent), transparent 10rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045)),
+    rgba(5, 20, 28, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 42px rgba(0, 0, 0, 0.18);
+  padding: 16px;
+}
+
+.componentNode::after {
+  position: absolute;
+  right: -36px;
+  bottom: -44px;
+  width: 130px;
+  height: 130px;
+  border: 1px solid color-mix(in srgb, var(--component-accent) 30%, transparent);
+  border-radius: 999px;
+  content: "";
+}
+
+.componentNodeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.componentNodeTop span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--component-accent) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--component-accent) 18%, rgba(255, 255, 255, 0.08));
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 950;
+}
+
+.componentNodeTop i {
+  display: block;
+  width: 54px;
+  height: 12px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--component-accent), rgba(255, 255, 255, 0.18));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--component-accent) 45%, transparent);
+}
+
+.componentNode strong {
+  display: block;
+  max-width: 23rem;
+  color: #f8fffb;
+  font-size: clamp(1.08rem, 2.5vw, 1.42rem);
+  line-height: 1.1;
+}
+
+.componentNode ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.componentNode li {
+  position: relative;
+  overflow-wrap: anywhere;
+  color: rgba(226, 240, 237, 0.82);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.25;
+  padding-left: 16px;
+}
+
+.componentNode li::before {
+  position: absolute;
+  top: 0.48em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--component-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--component-accent) 70%, transparent);
+  content: "";
+}
+
+.componentDataRibbon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  border: 1px solid rgba(142, 242, 214, 0.2);
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgba(115, 217, 177, 0.18), rgba(155, 216, 237, 0.16), rgba(243, 164, 154, 0.16)),
+    rgba(4, 18, 25, 0.6);
+  padding: 12px 16px;
+}
+
+.componentDataRibbon strong {
+  color: #f8fffb;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.componentInsightRail {
+  margin-top: 14px;
+}
+
+.scene3dPanelPremium .scene3dSvg {
+  min-height: 620px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.scene3dDotField {
+  fill: url("#scene3d-dots");
+  opacity: 0.55;
+}
+
+.scene3dGlowOrb {
+  fill: rgba(117, 244, 210, 0.14);
+  filter: blur(1px);
+}
+
+.scene3dGlowOrb.two {
+  fill: rgba(155, 216, 237, 0.13);
+}
+
+.scene3dScanRing {
+  fill: none;
+  stroke: rgba(142, 242, 214, 0.18);
+  stroke-dasharray: 14 16;
+  stroke-width: 2;
+  transform-origin: 560px 338px;
+}
+
+.scene3dScanRing.ringTwo {
+  opacity: 0.7;
+  stroke: rgba(245, 200, 109, 0.2);
+}
+
+.scene3dPanelPremium .scene3dFloorEdge {
+  fill: url("#scene3d-edge");
+  opacity: 0.92;
+}
+
+.scene3dPanelPremium .scene3dFloorTop {
+  fill: url("#scene3d-floor");
+  stroke: rgba(255, 255, 255, 0.46);
+  stroke-width: 2;
+}
+
+.scene3dFloorGlass {
+  fill: rgba(255, 255, 255, 0.14);
+  stroke: rgba(142, 242, 214, 0.22);
+  stroke-width: 1.5;
+}
+
+.scene3dPanelPremium .scene3dGridLine {
+  stroke: rgba(11, 43, 45, 0.18);
+  stroke-width: 1;
+}
+
+.scene3dPanelPremium .scene3dZoneSvg {
+  fill: rgba(245, 200, 109, 0.26);
+  stroke: rgba(120, 102, 47, 0.22);
+  stroke-width: 1.2;
+}
+
+.scene3dPanelPremium .scene3dZoneLabel {
+  fill: rgba(19, 43, 45, 0.58);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+}
+
+.scene3dPanelPremium .scene3dWallLine {
+  stroke: rgba(18, 43, 45, 0.44);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+.scene3dPathGlow {
+  fill: none;
+  filter: url("#scene3d-glow");
+  opacity: 0.66;
+  stroke: rgba(142, 242, 214, 0.34);
+  stroke-linecap: round;
+  stroke-width: 10;
+}
+
+.scene3dPanelPremium .scene3dPath {
+  fill: none;
+  filter: url("#scene3d-glow");
+  stroke: rgba(117, 244, 210, 0.9);
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.scene3dPanelPremium .scene3dPath.elevated {
+  stroke: rgba(155, 216, 237, 0.95);
+  stroke-dasharray: 12 11;
+  stroke-width: 3;
+}
+
+.scene3dDataPulse {
+  fill: #f8fff8;
+  filter: url("#scene3d-glow");
+  opacity: 0.92;
+}
+
+.scene3dDevicePedestal {
+  fill: rgba(0, 0, 0, 0.28);
+}
+
+.scene3dDeviceStem {
+  stroke: rgba(232, 255, 248, 0.7);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.scene3dDeviceHalo {
+  fill: url("#scene3d-node-glow");
+}
+
+.scene3dDeviceCore,
+.scene3dPanelPremium .scene3dDeviceBlock {
+  filter: url("#scene3d-glow");
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.5;
+}
+
+.scene3dDeviceGlass,
+.scene3dPanelPremium .scene3dDeviceHighlight {
+  fill: rgba(255, 255, 255, 0.66);
+}
+
+.scene3dPanelPremium .scene3dDeviceBadge {
+  fill: rgba(249, 255, 253, 0.96);
+  stroke: rgba(6, 30, 36, 0.24);
+  stroke-width: 1.5;
+}
+
+.scene3dPanelPremium .scene3dDeviceNumber {
+  fill: #102026;
+  font-size: 12px;
+  font-weight: 950;
+  text-anchor: middle;
+}
+
+.scene3dPanelPremium .scene3dSignalArc {
+  fill: none;
+  filter: url("#scene3d-glow");
+  stroke: rgba(255, 255, 255, 0.82);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.scene3dInsightRail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.scene3dInsightRail article,
+.scene3dLegendPremium .scene3dLegendCard {
+  min-width: 0;
+  border: 1px solid rgba(142, 242, 214, 0.16);
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035)),
+    rgba(6, 22, 29, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 14px;
+}
+
+.scene3dInsightRail span {
+  display: block;
+  color: #8ef2d6;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 950;
+  letter-spacing: -0.06em;
+}
+
+.scene3dInsightRail strong {
+  display: block;
+  margin-top: 3px;
+}
+
+.scene3dInsightRail p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+}
+
+.scene3dLegendPremium .scene3dLegendNumber {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 0 22px rgba(142, 242, 214, 0.16);
+}
+
+.scene3dLegendPremium .scene3dLegendCard small {
+  color: #8ef2d6;
+}
+
+.scene3dLegendPremium .scene3dLegendCard strong {
+  color: #f8fffb;
+}
+
 .simulationPanel,
 .costSavingsPanel,
 .proposalPanel,
@@ -2542,6 +3291,11 @@ textarea {
   margin-bottom: 0;
 }
 
+.dashboardDeliveryGrid .inlineUpgradeButton {
+  width: fit-content;
+  margin-top: 12px;
+}
+
 .sparklineBars {
   display: flex;
   height: 148px;
@@ -2633,6 +3387,421 @@ textarea {
   color: var(--ink);
   overflow-wrap: anywhere;
   text-align: right;
+}
+
+.telemetryPanelPremium {
+  overflow: hidden;
+  border-color: rgba(142, 242, 214, 0.16);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(117, 244, 210, 0.15), transparent 28rem),
+    radial-gradient(circle at 90% 12%, rgba(245, 200, 109, 0.12), transparent 26rem),
+    linear-gradient(135deg, #081b23, #0b332f 52%, #111d30);
+  box-shadow:
+    0 26px 88px rgba(9, 27, 35, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: rgba(245, 252, 249, 0.92);
+}
+
+.telemetryPanelPremium h2,
+.telemetryPanelPremium h3,
+.telemetryPanelPremium strong {
+  color: #f8fffb;
+}
+
+.telemetryPanelPremium p {
+  color: rgba(226, 240, 237, 0.78);
+}
+
+.telemetryPanelPremium .sectionKicker {
+  color: #8ef2d6;
+}
+
+.telemetryHeaderPremium {
+  align-items: start;
+}
+
+.telemetryHeaderPremium > div:first-child {
+  max-width: 800px;
+}
+
+.telemetryStatusStack {
+  display: grid;
+  min-width: 220px;
+  gap: 6px;
+  border: 1px solid rgba(142, 242, 214, 0.18);
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+    rgba(6, 22, 29, 0.54);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 14px;
+}
+
+.telemetryPanelPremium .telemetryStatusStack span {
+  color: #8ef2d6;
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.telemetryStatusStack strong {
+  font-size: 1rem;
+}
+
+.telemetryStatusStack small {
+  color: rgba(226, 240, 237, 0.7);
+  font-weight: 800;
+}
+
+.telemetryCockpit {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.telemetryCockpitHero,
+.telemetryKpiStack article,
+.telemetrySignalPanel,
+.telemetryEventPanelPremium,
+.telemetryUnlockPanel {
+  min-width: 0;
+  border: 1px solid rgba(142, 242, 214, 0.16);
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035)),
+    rgba(6, 22, 29, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.telemetryCockpitHero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(300px, 1.12fr);
+  gap: 20px;
+  align-items: center;
+  padding: 22px;
+}
+
+.cockpitTopline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.cockpitTopline span,
+.dashboardPanelHeader span,
+.telemetryUnlockPanel > span {
+  color: #8ef2d6;
+  font-size: 0.7rem;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cockpitTopline b {
+  border: 1px solid rgba(142, 242, 214, 0.22);
+  border-radius: 999px;
+  background: rgba(142, 242, 214, 0.1);
+  color: #f8fffb;
+  font-size: 0.78rem;
+  padding: 7px 10px;
+}
+
+.telemetryCockpitHero h3 {
+  max-width: 620px;
+  margin-bottom: 12px;
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.cockpitScene {
+  position: relative;
+  overflow: hidden;
+  min-height: 290px;
+  border: 1px solid rgba(142, 242, 214, 0.18);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 68% 26%, rgba(142, 242, 214, 0.24), transparent 11rem),
+    radial-gradient(circle at 18% 78%, rgba(245, 200, 109, 0.18), transparent 10rem),
+    linear-gradient(140deg, rgba(9, 28, 36, 0.92), rgba(10, 77, 72, 0.82));
+}
+
+.cockpitScene::before {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 30px 30px;
+  content: "";
+  mask-image: radial-gradient(circle at center, #000 22%, transparent 78%);
+}
+
+.cockpitFloor {
+  position: absolute;
+  inset: 90px 54px 42px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(142, 242, 214, 0.08)),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 36px 60px rgba(0, 0, 0, 0.28);
+  transform: rotateX(58deg) rotateZ(-35deg);
+  transform-origin: center;
+}
+
+.cockpitOrbit {
+  position: absolute;
+  border: 1px dashed rgba(142, 242, 214, 0.38);
+  border-radius: 50%;
+  transform: rotateX(58deg) rotateZ(-30deg);
+}
+
+.cockpitOrbit.orbitOne {
+  inset: 46px 90px 66px;
+}
+
+.cockpitOrbit.orbitTwo {
+  inset: 92px 140px 94px;
+  border-color: rgba(245, 200, 109, 0.34);
+}
+
+.cockpitDevice,
+.cockpitPulse {
+  position: absolute;
+  border-radius: 999px;
+  box-shadow: 0 0 28px rgba(142, 242, 214, 0.42);
+}
+
+.cockpitDevice {
+  width: 22px;
+  height: 22px;
+  border: 4px solid rgba(255, 255, 255, 0.72);
+  background: #8ef2d6;
+}
+
+.cockpitDevice.deviceOne {
+  left: 28%;
+  top: 42%;
+}
+
+.cockpitDevice.deviceTwo {
+  right: 26%;
+  top: 36%;
+  background: #9bd8ed;
+}
+
+.cockpitDevice.deviceThree {
+  left: 58%;
+  bottom: 24%;
+  background: #f5c86d;
+}
+
+.cockpitPulse {
+  width: 9px;
+  height: 9px;
+  background: #ffffff;
+}
+
+.cockpitPulse.pulseOne {
+  left: 42%;
+  top: 32%;
+}
+
+.cockpitPulse.pulseTwo {
+  right: 32%;
+  bottom: 30%;
+}
+
+.cockpitPulse.pulseThree {
+  left: 25%;
+  bottom: 25%;
+}
+
+.cockpitPath {
+  position: absolute;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(142, 242, 214, 0.9), transparent);
+  transform-origin: left center;
+}
+
+.cockpitPath.pathOne {
+  width: 210px;
+  left: 30%;
+  top: 44%;
+  transform: rotate(-8deg);
+}
+
+.cockpitPath.pathTwo {
+  width: 180px;
+  right: 24%;
+  bottom: 32%;
+  transform: rotate(28deg);
+}
+
+.telemetryKpiStack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.telemetryKpiStack article {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  padding: 18px;
+}
+
+.telemetryKpiStack span {
+  color: #8ef2d6;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 950;
+  line-height: 0.92;
+  letter-spacing: -0.07em;
+}
+
+.telemetryKpiStack p {
+  margin-bottom: 0;
+  font-size: 0.88rem;
+}
+
+.telemetryCommandGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.telemetrySignalPanel,
+.telemetryEventPanelPremium,
+.telemetryUnlockPanel {
+  padding: 18px;
+}
+
+.dashboardPanelHeader {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.dashboardPanelHeader strong {
+  text-align: right;
+}
+
+.premiumSignalList {
+  display: grid;
+  gap: 11px;
+}
+
+.premiumSignalRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(120px, 1fr) minmax(80px, auto);
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  padding: 12px;
+}
+
+.premiumSignalRow div:first-child {
+  min-width: 0;
+}
+
+.premiumSignalRow strong,
+.premiumSignalRow span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.premiumSignalRow span {
+  margin-top: 3px;
+  color: rgba(226, 240, 237, 0.66);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.premiumSignalTrack {
+  overflow: hidden;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.premiumSignalTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8ef2d6, #f5c86d);
+  box-shadow: 0 0 18px rgba(142, 242, 214, 0.38);
+}
+
+.premiumSignalRow b {
+  color: #f8fffb;
+  text-align: right;
+}
+
+.telemetryEventPanelPremium ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.telemetryEventPanelPremium li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.telemetryEventPanelPremium i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(142, 242, 214, 0.12);
+  color: #8ef2d6;
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 950;
+}
+
+.telemetryEventPanelPremium li strong,
+.telemetryEventPanelPremium li span {
+  display: block;
+}
+
+.telemetryEventPanelPremium li span {
+  margin-top: 3px;
+  color: rgba(226, 240, 237, 0.68);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.telemetryUnlockPanel {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(245, 200, 109, 0.18), transparent 12rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035)),
+    rgba(6, 22, 29, 0.5);
+}
+
+.telemetryUnlockPanel .inlineUpgradeButton {
+  width: fit-content;
+  margin-top: 4px;
+  border-color: rgba(142, 242, 214, 0.3);
+  background: #8ef2d6;
+  color: #09212a;
 }
 
 .cardsGrid {
@@ -3292,11 +4461,14 @@ textarea {
   }
 
   .audienceGrid,
+  .conductorGrid,
   .featureGrid,
   .monetizationGrid,
+  .paywallMap,
   .pricingGrid,
   .guideGrid,
   .processList,
+  .authForm,
   .workspace,
   .cardsGrid,
   .simulationGrid,
@@ -3309,8 +4481,16 @@ textarea {
     grid-template-columns: 1fr 1fr;
   }
 
+  .conductorPanel {
+    grid-template-columns: 1fr;
+  }
+
   .problemPanel {
     position: static;
+  }
+
+  .authForm {
+    align-items: stretch;
   }
 }
 
@@ -3329,6 +4509,11 @@ textarea {
     gap: 12px;
     min-height: auto;
     padding: 14px 20px;
+  }
+
+  .navRight {
+    align-items: flex-end;
+    flex-direction: column;
   }
 
   .navLinks {
@@ -3369,6 +4554,7 @@ textarea {
   }
 
   .sectionBand,
+  .conductorBand,
   .monetizationBand,
   .pricingBand,
   .exampleBand,
@@ -3376,6 +4562,7 @@ textarea {
   .studioIntro,
   .workspace,
   .finalCta,
+  .authPanel,
   .signalStrip {
     width: min(100% - 28px, 1320px);
   }
@@ -3385,26 +4572,38 @@ textarea {
   }
 
   .audienceGrid,
+  .conductorGrid,
   .featureGrid,
   .monetizationGrid,
+  .paywallMap,
   .pricingGrid,
   .guideGrid,
   .processList,
   .exampleBand,
   .promptGrid,
+  .authForm,
+  .authSignedIn,
   .workspace,
   .cardsGrid,
   .simulationGrid,
   .simOutcome,
-  .savingsGrid,
-  .savingsMetricGrid,
-  .telemetryGrid,
-  .dashboardPreviewGrid,
-  .dashboardDeliveryGrid,
-  .telemetryRows article,
-  .moduleGrid,
-  .fieldGrid,
-  .assumptionGrid,
+    .savingsGrid,
+    .savingsMetricGrid,
+    .telemetryGrid,
+    .telemetryCockpit,
+    .telemetryCockpitHero,
+    .telemetryKpiStack,
+    .telemetryCommandGrid,
+    .dashboardPreviewGrid,
+    .dashboardDeliveryGrid,
+    .telemetryRows article,
+    .premiumSignalRow,
+    .componentSiteStrip,
+    .componentFlowCore,
+    .scene3dInsightRail,
+    .moduleGrid,
+    .fieldGrid,
+    .assumptionGrid,
   .splitList,
   .riskPanel {
     grid-template-columns: 1fr;
@@ -3429,12 +4628,46 @@ textarea {
     flex-direction: column;
   }
 
+  .pricingMarketPanel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pricingMarketToggle {
+    justify-content: flex-start;
+  }
+
   .scene3dPanel {
     padding: 14px;
   }
 
   .scene3dSvg {
     min-height: 430px;
+  }
+
+  .scene3dPanelPremium .scene3dSvg {
+    min-height: 430px;
+  }
+
+  .componentTwinShell {
+    min-height: 0;
+  }
+
+  .componentDataRibbon strong {
+    text-align: left;
+  }
+
+  .cockpitScene {
+    min-height: 240px;
+  }
+
+  .telemetryStatusStack {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .premiumSignalRow b {
+    text-align: left;
   }
 
   .scene3dStage {

@@ -100,6 +100,22 @@ Proof points:
 - Next questions surfaced.
 - Safety and compliance reminders for electrical work.
 
+## Agent Conductor Narrative
+
+The agent is the conductor of the planning workflow. It does not just answer a prompt; it keeps the user problem, context, component choices, learning path, visual diagram, savings story, and handoff moments aligned.
+
+Core line:
+Describe the problem once. The conductor aligns the plan.
+
+Supporting copy:
+IoT Solution Studio turns one messy operating problem into a coordinated IoT blueprint. The agent reads the real-world constraint, lines up the practical work, and makes the next action clear when the project becomes worth saving, sharing, or handing off.
+
+Use this angle for:
+- Hero eyebrow and supporting copy.
+- Onboarding messages that explain why context fields matter.
+- Upgrade prompts for saved projects, dashboard setup, proposal exports, and supplier handoff.
+- Consultant-facing ads where the product behaves like a proposal conductor.
+
 ## Website Copy Blocks
 
 ### Hero
@@ -108,7 +124,7 @@ Headline:
 IoT Solution Studio
 
 Subheadline:
-Turn energy-usage problems into practical IoT solution plans with components, buying guidance, build steps, learning outcomes, and a visual system diagram.
+Turn energy-usage problems into practical IoT solution plans while an AI conductor keeps components, buying guidance, build steps, learning outcomes, savings logic, and visual diagrams aligned.
 
 Primary CTA:
 Plan an Energy Solution
@@ -122,6 +138,27 @@ Built for small businesses, makers, students, and consultants who need a clear f
 ### Problem Section
 
 You know something is wasting energy. You may not know which sensor to use, what controller is realistic, how the parts connect, or whether the project is beginner-friendly. IoT Solution Studio turns that uncertainty into a structured set of options you can compare.
+
+### Agent Conductor Section
+
+Kicker:
+Agent conductor
+
+Headline:
+One agent keeps the plan, learning path, and handoff in line.
+
+Body:
+Users do not need another disconnected answer. They need a conductor that turns one messy operating problem into coordinated steps they can inspect, discuss, and eventually act on.
+
+Cards:
+Intake:
+Read the real-world constraint across site, budget, skill level, region, and installation limits.
+
+Orchestrate:
+Line up components, buying guidance, risks, learning steps, savings logic, and visuals around the same recommended path.
+
+Handoff:
+Make the next action obvious with save, dashboard, proposal, and supplier handoff moments when the project becomes worth keeping.
 
 ### How It Works
 
@@ -364,4 +401,3 @@ Microcopy:
 - Use this as a planning guide, not a compliance certificate.
 - Add constraints to get a more realistic recommendation.
 - Start small, learn the system, then decide what to build next.
-

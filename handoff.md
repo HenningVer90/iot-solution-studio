@@ -1,0 +1,111 @@
+# Codex Handoff
+
+## Project Goal And Current Request
+- Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
+- Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
+- Current user request: Create this concise `handoff.md`, keep it updated after every prompt exchange going forward, commit `handoff.md`, and ensure all code is committed.
+
+## Repo / Workspace
+- Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
+- Branch: `main`
+- Remote: `origin https://github.com/HenningVer90/iot-solution-studio.git`
+- App URL during development: `http://127.0.0.1:3000/` or `http://localhost:3000/`
+- Package manager/scripts: npm via `npm.cmd`; scripts are `dev`, `build`, `lint`, `typecheck`.
+
+## Important Files
+- `src/components/SolutionWorkspace.tsx`: Main client app shell, landing page, auth UI, pricing/free usage gates, smart problem detection, guide buttons, blueprint generation flow, saved project actions, and result rendering.
+- `src/components/ThreeDScenePanel.tsx`: First visual output after a blueprint. Currently renders a clear IoT component architecture map with layers for sensors, edge control, connectivity, cloud/storage, analytics/rules, and user interface.
+- `src/components/TelemetryDashboard.tsx`: Premium simulated command-center dashboard preview generated from the detected use case.
+- `src/components/LearningPathPanel.tsx`: Guided learning path modules, completion/progress UI, lesson popout behavior.
+- `src/components/CostSavingsDashboard.tsx`: Interactive cost/savings playground.
+- `src/components/SimulationPanel.tsx`: Playable simulation for solution assumptions/outcomes.
+- `src/components/ProposalExportPanel.tsx`: Proposal preview and paid export prompts.
+- `src/app/globals.css`: Most visual styling, including landing page, auth, pricing, learning path, premium dashboard, component map, and responsive rules.
+- `src/app/api/solutions/route.ts`: Validates solution requests, calls OpenAI when configured, falls back to deterministic local solution generation when needed.
+- `src/lib/openaiClient.ts`: Reads `OPENAI_API_KEY` and `OPENAI_MODEL`; returns null when missing so fallback can run.
+- `src/lib/fallbackEngine.ts`: Demo/local solution generator.
+- `src/lib/iotUseCases.ts`: Use-case profiles used by dashboard, simulation, learning path, savings, and proposal surfaces.
+- `src/lib/authStore.ts`: File-backed auth store, password hashing, session cookie creation/validation.
+- `src/app/api/auth/*`: Signup/login/logout/current-user endpoints.
+- `src/lib/projectStore.ts`: File-backed saved project store, now owner-aware.
+- `src/app/api/projects/*`: Saved project CRUD endpoints protected by current user.
+- `src/lib/projectSchema.ts` and `src/types/project.ts`: Saved project validation/types, including user ownership.
+- `docs/*.md`: Product, architecture, monetization, marketing, API, learning, backlog, and visual design notes.
+
+## Decisions Already Made
+- Keep pricing in Rand for South African users by default, with USD toggle for international users; beginner builder pricing should be lower than intermediate/advanced.
+- Give new users 3 free blueprint generations and 4 free learning previews. Free usage is tracked per anonymous browser and per authenticated user.
+- Do not show internal founder strategy sections to clients. Removed public "Monetization timing", "Agent conductor", and related campaign/paywall-map copy.
+- Make login/signup enticing, not a systems-capability checklist. Auth should sell saved workspace value.
+- Beginner users should see beginner-appropriate upgrade copy, not intermediate plan prompts.
+- IoT visuals must not be power-only. Use generated/detected domain context across dashboard, simulation, learning, proposal, and component-map surfaces.
+- Replace abstract/unclear 3D floor blobs with a clearer IoT component architecture map inspired by common IoT component diagrams: things/sensors, edge/control, connectivity, cloud, analytics, and UI.
+- Keep first visual code-native and data-driven rather than copying external copyrighted imagery.
+
+## Changes Already Implemented
+- Added auth UI and API endpoints for signup/login/logout/current user.
+- Added file-backed auth/session handling with hashed passwords and signed session cookies.
+- Made saved projects user-owned via protected project APIs and owner-aware store functions.
+- Fixed new user free blueprint initialization so fresh accounts should start with free usage instead of zero.
+- Added/updated pricing, free usage, upgrade prompts, and plan-region logic.
+- Removed client-visible internal monetization strategy sections and replaced pricing copy with customer-facing plan language.
+- Improved smart input detection with detected context and suggested fields.
+- Added richer IoT guides and guide buttons.
+- Added learning path modules/progress and improved completion handling.
+- Added/updated simulation, savings dashboard, telemetry dashboard, proposal preview, save projects, and post-result actions.
+- Rebuilt telemetry dashboard into a premium dark command-center preview with KPIs, signal rows, event stream, cockpit graphic, and workspace unlock.
+- Replaced first generated visual with the current IoT component architecture map; old "Generated digital twin model" label is gone.
+- Updated docs for architecture, monetization, and marketing collateral.
+
+## Git Status / Notable Uncommitted Changes
+- At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
+- Notable changed files before commit:
+- `docs/architecture.md`, `docs/marketing-collateral.md`, `docs/monetization.md`
+- `src/app/api/auth/*`
+- `src/app/api/projects/*`
+- `src/app/globals.css`
+- `src/components/SolutionWorkspace.tsx`
+- `src/components/TelemetryDashboard.tsx`
+- `src/components/ThreeDScenePanel.tsx`
+- `src/lib/authStore.ts`
+- `src/lib/projectStore.ts`
+- `src/lib/projectSchema.ts`
+- `src/types/auth.ts`
+- `src/types/project.ts`
+- This handoff task should end with all of the above committed and `git status --short` clean.
+
+## Commands Run And Results
+- `git branch --show-current`: `main`
+- `git remote -v`: `origin https://github.com/HenningVer90/iot-solution-studio.git`
+- `git log --oneline -5`: only prior commit was `c33e125 Initial IoT Solution Studio`
+- `npm.cmd run typecheck`: passed after rerun. One earlier parallel run failed because `next build` was regenerating `.next/types`; rerun alone passed.
+- `npm.cmd run lint`: passed.
+- `npm.cmd run build`: passed. Next.js generated static `/` plus API routes.
+- Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
+- Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
+
+## Tests / Failures / Known Issues
+- Passing checks: `typecheck`, `lint`, `build`.
+- Browser route/generation DOM checks passed after generating a blueprint.
+- Browser screenshot capture timed out with `Timed out running CDP command "Page.captureScreenshot"` while trying to capture the new component map. DOM checks still confirmed the map rendered.
+- Browser dev logs may contain stale HMR/module errors from earlier delete/recreate edits and a historical React warning about `useEffect` dependency array size changing. Re-check in a fresh dev session if this matters before release.
+- `src/lib/sceneEngine.ts` is currently not imported after replacing the first 3D scene with the component architecture map. It may be removable if no future 3D floor-plan view is needed.
+- Auth/project storage is file-backed and suitable for prototype/dev, not production multi-instance hosting.
+- Payment integration is not implemented; paywall prompts are UI/product gates only.
+
+## Open Questions / Risks
+- Should the first visual stay as the new component architecture map, or should a true interactive 3D/digital-twin engine return later as a second/paid view?
+- Should payment be Stripe, PayFast/Paystack/Yoco for South Africa, or another provider?
+- Should project/auth persistence move to Supabase/Postgres before launch?
+- Need fresh visual QA on mobile and in the in-app browser after restarting dev server.
+- Need decide whether to push the local commit to GitHub and whether the GitHub repo is private.
+- Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
+
+## Exact Next Steps For The Next Assistant
+- First, update this `handoff.md` after reading the next user prompt, because the user explicitly requested it be updated after every prompt exchange.
+- Run `git status --short` and confirm the previous assistant committed all changes.
+- If continuing product work, start with visual QA of the new component architecture map at `#scene3d-title` after generating a blueprint.
+- If the user wants "next level" visuals again, improve the component map rather than reverting to the abstract floor slab.
+- Investigate the stale React `useEffect` dependency warning only if it appears in a fresh browser session.
+- Decide with the user whether to implement real payments, production auth/database, or interactive 3D as the next monetizable milestone.
+- Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.

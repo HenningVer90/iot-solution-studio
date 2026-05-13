@@ -11,6 +11,7 @@ export type ContextInputs = {
 
 export type SavedProject = {
   id: string;
+  ownerId?: string;
   title: string;
   savedAt: string;
   form: SolutionRequest;

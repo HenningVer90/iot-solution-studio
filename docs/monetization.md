@@ -15,9 +15,24 @@ This product sits between education, consulting, and e-commerce. The user is not
 
 ## MVP Pricing Hypothesis
 
-- Free: 3 solution generations per month.
-- Starter: saved projects, better diagrams, and exports.
-- Pro: proposal branding, advanced solution depth, and client-ready reports.
+- Free: 3 blueprint generations, 4 learning previews, basic 3D/simulation, cost-savings preview, and 1 saved project.
+- Beginner Builder: R149/month in South Africa or US$9/month internationally. This is for guided beginner learning, safe checklists, saved project history, and exports.
+- Builder/Operator: R299/month in South Africa or US$19/month internationally. This is for users who want deeper project history, dashboard setup, and full guided build mode.
+- Pro Builder: R449/month in South Africa or US$29/month internationally. This can appear when advanced users need deeper simulations and more project depth.
+- Consultant: R999/month in South Africa or US$59/month internationally. This is for branded reports, supplier handoff, installer notes, and multiple client workspaces.
+
+## Paywall Timing
+
+- Do not block the first useful answer. The user should see a credible blueprint, simulation, savings story, dashboard preview, and learning path preview before any hard ask.
+- Soft gate after the first saved project. The first save helps the product feel useful; more saved projects and history are a natural Builder upgrade.
+- Builder gate when the user wants continuity: full learning path, saved dashboard workspace, thresholds, alert rules, telemetry setup, and PDF exports.
+- Consultant gate when the user wants professional output: branded proposals, supplier handoff, installer notes, and multiple client/client-site workspaces.
+
+## Currency Strategy
+
+- Default to Rand for South African users because US$19 can feel expensive for beginners when converted locally.
+- Keep USD available for international users, landing pages, and overseas buyers.
+- Use localized pricing rather than one global price. The product can still use one payment provider if checkout supports the required currencies.
 
 ## Why Energy Usage Is A Good First Niche
 
