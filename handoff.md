@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Create this concise `handoff.md`, keep it updated after every prompt exchange going forward, commit `handoff.md`, and ensure all code is committed.
+- Current user request: Recommend a free temporary cloud hosting path, walk the user through it, ensure GitHub commits are done, and make sure the system can work in cloud like local. Must update and commit this handoff after the prompt exchange.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -41,6 +41,8 @@
 - IoT visuals must not be power-only. Use generated/detected domain context across dashboard, simulation, learning, proposal, and component-map surfaces.
 - Replace abstract/unclear 3D floor blobs with a clearer IoT component architecture map inspired by common IoT component diagrams: things/sensors, edge/control, connectivity, cloud, analytics, and UI.
 - Keep first visual code-native and data-driven rather than copying external copyrighted imagery.
+- Cloud hosting recommendation direction: Vercel is the best temporary free Next.js host for this app, but the current file-backed auth/project stores must be moved to a cloud database first if the deployed app must behave like local.
+- Recommended persistence direction: Use Supabase Postgres/free tier first, keeping the existing app API shape if speed matters; consider Supabase Auth later if replacing custom auth is desired.
 
 ## Changes Already Implemented
 - Added auth UI and API endpoints for signup/login/logout/current user.
@@ -83,6 +85,8 @@
 - `npm.cmd run build`: passed. Next.js generated static `/` plus API routes.
 - Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
+- Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
+- Web research used official docs: Vercel Hobby is free for personal/small-scale projects but restricted to non-commercial/personal use; Vercel supports Git integration, environment variables, and zero-config Next.js. Supabase provides hosted Postgres and Next.js integration guidance. Netlify and Render are viable alternatives, but Vercel + Supabase is the recommended temporary path.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -91,6 +95,7 @@
 - Browser dev logs may contain stale HMR/module errors from earlier delete/recreate edits and a historical React warning about `useEffect` dependency array size changing. Re-check in a fresh dev session if this matters before release.
 - `src/lib/sceneEngine.ts` is currently not imported after replacing the first 3D scene with the component architecture map. It may be removable if no future 3D floor-plan view is needed.
 - Auth/project storage is file-backed and suitable for prototype/dev, not production multi-instance hosting.
+- Cloud deployment blocker: Vercel/Netlify serverless deployments should not rely on writing `process.cwd()/.data/*.json`; migrate auth/project persistence before expecting cloud parity with local.
 - Payment integration is not implemented; paywall prompts are UI/product gates only.
 
 ## Open Questions / Risks
@@ -99,6 +104,7 @@
 - Should project/auth persistence move to Supabase/Postgres before launch?
 - Need fresh visual QA on mobile and in the in-app browser after restarting dev server.
 - Need decide whether to push the local commit to GitHub and whether the GitHub repo is private.
+- Need decide whether to deploy on Vercel Hobby as a prototype only, or use a paid/pro plan before any commercial/paid customer usage.
 - Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
 
 ## Exact Next Steps For The Next Assistant
@@ -108,4 +114,5 @@
 - If the user wants "next level" visuals again, improve the component map rather than reverting to the abstract floor slab.
 - Investigate the stale React `useEffect` dependency warning only if it appears in a fresh browser session.
 - Decide with the user whether to implement real payments, production auth/database, or interactive 3D as the next monetizable milestone.
+- If the user approves cloud work, implement Supabase-backed auth/project persistence or a minimal Postgres store adapter, add required env vars, run checks, commit, push to GitHub, then connect/import the GitHub repo into Vercel for a free temporary deployment.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.
