@@ -35,7 +35,21 @@ export async function POST(request: Request) {
     return Response.json({ error: validationError }, { status: 400 });
   }
 
-  const user = await authenticateUser(credentials);
+  let user;
+
+  try {
+    user = await authenticateUser(credentials);
+  } catch (error) {
+    console.error("Login failed while contacting the user store.", error);
+
+    return Response.json(
+      {
+        error:
+          "Login is temporarily unavailable. Please check the production Supabase configuration."
+      },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
     return Response.json({ error: "Email or password is incorrect." }, { status: 401 });

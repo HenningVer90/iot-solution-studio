@@ -48,14 +48,21 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Could not create the account.";
+    const isExistingAccount = message.includes("already exists");
+
+    if (!isExistingAccount) {
+      console.error("Signup failed while contacting the user store.", error);
+    }
+
     return Response.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Could not create the account."
+        error: isExistingAccount
+          ? message
+          : "Signup is temporarily unavailable. Please check the production Supabase configuration."
       },
-      { status: 409 }
+      { status: isExistingAccount ? 409 : 500 }
     );
   }
 }

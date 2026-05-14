@@ -23,7 +23,7 @@ If those variables are absent, the app falls back to the local `.data` files.
 2. Go to SQL Editor.
 3. Run the SQL in `supabase/schema.sql`.
 4. Go to Project Settings -> API.
-5. Copy the Project URL into `SUPABASE_URL`.
+5. Copy the full Project URL into `SUPABASE_URL`, including every character in the project ref.
 6. Copy the service role key into `SUPABASE_SERVICE_ROLE_KEY`.
 7. Keep the service role key server-only. Never expose it in client components or commit it.
 
@@ -51,3 +51,8 @@ Use a long random value for `AUTH_SECRET`.
 - Refresh and confirm the saved project still appears.
 - Log out and log back in.
 - Confirm saved projects remain attached to the account.
+
+## Troubleshooting
+- If login shows a JSON or server-response error, first confirm `SUPABASE_URL` exactly matches the Supabase Project URL.
+- If the Supabase project was created after April 2026, make sure `supabase/schema.sql` has been rerun so `service_role` has explicit Data API grants for `app_users` and `saved_projects`.
+- If the database is empty, accounts created locally do not automatically exist in Supabase. Create a fresh cloud test account or migrate local `.data/users.json` deliberately.

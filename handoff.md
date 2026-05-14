@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: User cannot copy their OpenAI key and asked assistant to give it to them. Do not print secrets into chat. Confirmed local `.env.local` has `OPENAI_API_KEY` set, starts with `sk-proj...`, and length is 164. Guide user to copy it locally to clipboard or create/rotate a key from OpenAI dashboard.
+- Current user request: Deployed Vercel app shows `Unexpected end of JSON input` when logging in. Root cause found: Vercel `SUPABASE_URL` screenshot used `https://lbeuhjjbhbtkaqnjtgv.supabase.co`, but the actual Supabase project ref is `lbeuhjijbhbtkaqnjtgv`, so the correct URL is `https://lbeuhjijbhbtkaqnjtgv.supabase.co`. Also harden auth/project APIs and frontend JSON parsing so production failures return readable errors.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -65,6 +65,8 @@
 - Added Supabase-backed cloud persistence for auth/users and saved projects via `src/lib/supabaseStore.ts`.
 - Added `supabase/schema.sql`, `docs/cloud-deployment.md`, and expanded `.env.example` with `AUTH_SECRET`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.
 - `AUTH_SECRET` is now required in production; local development still falls back to the development-only secret.
+- Added explicit Supabase Data API grants for `service_role` in `supabase/schema.sql` and applied them to the live Supabase project.
+- Hardened auth/project API routes and frontend response parsing so failed production API calls return useful messages instead of `Unexpected end of JSON input`.
 
 ## Git Status / Notable Uncommitted Changes
 - At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
@@ -90,6 +92,7 @@
 - `npm.cmd run typecheck`: passed after rerun. One earlier parallel run failed because `next build` was regenerating `.next/types`; rerun alone passed.
 - `npm.cmd run lint`: passed.
 - `npm.cmd run build`: passed. Next.js generated static `/` plus API routes.
+- Production login fix checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed after the Supabase grant/schema and auth error-handling changes.
 - Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
@@ -106,6 +109,7 @@
 - Current Vercel env-var review prompt: user screenshot now shows `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-5.5`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`. These names are correct, but `AUTH_SECRET` is still missing and must be added before production deploy. Also warn the user that the Supabase service role key is highly sensitive; if it was exposed in screenshots/chat, rotate it after setup.
 - Current Vercel env-var final check prompt: user screenshot now shows all five required vars: `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-5.5`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `AUTH_SECRET`, all scoped to Production and Preview. Next action is click Deploy, then verify signup/login, blueprint generation, and save project on the Vercel URL. Because `SUPABASE_SERVICE_ROLE_KEY` and `AUTH_SECRET` were visible in screenshot/chat context, recommend rotating them after the first successful deployment test.
 - Current deployment success prompt: user screenshot shows Vercel "Congratulations! You just deployed a new project" for IoT Solution Studio. Next instructions should be: click Continue to Dashboard, open/visit the deployment URL, test signup/login, generate a blueprint, save a project, reload, and confirm saved project persists. Remind that the Vercel coding agent plugin panel is optional and can be ignored for now.
+- Current production login error prompt: deployed app showed `Unexpected end of JSON input` on login. Used Supabase tools to list projects; actual project ref is `lbeuhjijbhbtkaqnjtgv`, while Vercel screenshot showed typo URL `https://lbeuhjjbhbtkaqnjtgv.supabase.co`. Correct `SUPABASE_URL` is `https://lbeuhjijbhbtkaqnjtgv.supabase.co`. Supabase tables exist but `app_users` has 0 rows, so local accounts will not exist in cloud unless recreated/migrated. Applied live migration `grant_app_tables_to_service_role`, verified service-role grants, patched auth/project APIs and frontend JSON parsing, updated docs, and reran checks.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -113,14 +117,14 @@
 - Browser screenshot capture timed out with `Timed out running CDP command "Page.captureScreenshot"` while trying to capture the new component map. DOM checks still confirmed the map rendered.
 - Browser dev logs may contain stale HMR/module errors from earlier delete/recreate edits and a historical React warning about `useEffect` dependency array size changing. Re-check in a fresh dev session if this matters before release.
 - `src/lib/sceneEngine.ts` is currently not imported after replacing the first 3D scene with the component architecture map. It may be removable if no future 3D floor-plan view is needed.
-- Auth/project storage now supports Supabase for cloud, but it is unverified against the user's live Supabase project until the SQL schema is run and Vercel env vars are added.
+- Auth/project storage now supports Supabase for cloud. Live Supabase project has required tables and service-role grants, but Vercel must be updated to the correct `SUPABASE_URL` and redeployed before production auth can be retested.
 - Local `.data/*.json` fallback remains for development when Supabase env vars are absent.
 - Payment integration is not implemented; paywall prompts are UI/product gates only.
 
 ## Open Questions / Risks
 - Should the first visual stay as the new component architecture map, or should a true interactive 3D/digital-twin engine return later as a second/paid view?
 - Should payment be Stripe, PayFast/Paystack/Yoco for South Africa, or another provider?
-- Need user to run `supabase/schema.sql` in Supabase SQL Editor and add env vars in Vercel before cloud testing. Screenshot shows Supabase project URL `https://lbeuhjjbhbtkaqnjtgv.supabase.co`, but the service role key still needs to be copied from Supabase settings.
+- Need user to update Vercel `SUPABASE_URL` to `https://lbeuhjijbhbtkaqnjtgv.supabase.co`, redeploy, then create a fresh cloud account or migrate local `.data/users.json` deliberately.
 - Need fresh visual QA on mobile and in the in-app browser after restarting dev server.
 - Need decide whether to push the local commit to GitHub and whether the GitHub repo is private.
 - Need decide whether to deploy on Vercel Hobby as a prototype only, or use a paid/pro plan before any commercial/paid customer usage.
@@ -135,5 +139,5 @@
 - If the user wants "next level" visuals again, improve the component map rather than reverting to the abstract floor slab.
 - Investigate the stale React `useEffect` dependency warning only if it appears in a fresh browser session.
 - Decide with the user whether to implement real payments, production auth/database, or interactive 3D as the next monetizable milestone.
-- After this Supabase persistence change is committed/pushed, next assistant should guide the user through running `supabase/schema.sql`, adding env vars to Vercel, redeploying, and testing signup/login/save-project on the Vercel URL.
+- Next deployment step: guide the user to Vercel Project Settings -> Environment Variables, edit `SUPABASE_URL` to `https://lbeuhjijbhbtkaqnjtgv.supabase.co`, save for Production/Preview, redeploy, then test signup/login/save-project on the Vercel URL.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.

@@ -34,3 +34,7 @@ alter table public.saved_projects enable row level security;
 
 -- No client-side RLS policies are added on purpose.
 -- Server routes use the Supabase service role key, which bypasses RLS.
+-- Supabase's Data API may require explicit grants for newly-created tables.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.app_users to service_role;
+grant select, insert, update, delete on table public.saved_projects to service_role;

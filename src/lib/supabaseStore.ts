@@ -92,7 +92,13 @@ async function supabaseRequest<T>(
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  const responseText = await response.text();
+
+  if (!responseText) {
+    return undefined as T;
+  }
+
+  return JSON.parse(responseText) as T;
 }
 
 function toUserRow(user: SupabaseStoredUser): SupabaseUserRow {

@@ -1121,6 +1121,36 @@ function extractUserFromPayload(payload: unknown) {
   return isAuthUser(user) ? user : null;
 }
 
+async function readJsonPayload(response: Response) {
+  const rawPayload = await response.text();
+
+  if (!rawPayload) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(rawPayload) as unknown;
+  } catch {
+    throw new Error(
+      response.ok
+        ? "The server returned an invalid response."
+        : `The server returned a ${response.status} response instead of JSON.`
+    );
+  }
+}
+
+function getPayloadError(payload: unknown, fallback: string) {
+  if (payload && typeof payload === "object" && "error" in payload) {
+    const error = (payload as { error: unknown }).error;
+
+    if (typeof error === "string" && error.trim()) {
+      return error;
+    }
+  }
+
+  return fallback;
+}
+
 function getSavedProjectsStorageKey(user: AuthUser | null) {
   return user
     ? `${savedProjectsStorageKey}.${user.id}`
@@ -1172,7 +1202,7 @@ export function SolutionWorkspace() {
     async function loadCurrentUser() {
       try {
         const response = await fetch("/api/auth/me", { cache: "no-store" });
-        const payload = await response.json();
+        const payload = await readJsonPayload(response);
         const user = extractUserFromPayload(payload);
 
         if (!cancelled) {
@@ -1229,7 +1259,7 @@ export function SolutionWorkspace() {
           throw new Error("Project API unavailable.");
         }
 
-        const payload = await response.json();
+        const payload = await readJsonPayload(response);
         const backendProjects = extractProjectsFromPayload(payload);
 
         if (cancelled) {
@@ -1434,10 +1464,10 @@ export function SolutionWorkspace() {
         },
         body: JSON.stringify(authForm)
       });
-      const payload = await response.json();
+      const payload = await readJsonPayload(response);
 
       if (!response.ok) {
-        throw new Error(payload.error || "Authentication failed.");
+        throw new Error(getPayloadError(payload, "Authentication failed."));
       }
 
       const user = extractUserFromPayload(payload);
@@ -1567,10 +1597,10 @@ export function SolutionWorkspace() {
         })
       });
 
-      const payload = await response.json();
+      const payload = await readJsonPayload(response);
 
       if (!response.ok) {
-        throw new Error(payload.error || "Something went wrong.");
+        throw new Error(getPayloadError(payload, "Something went wrong."));
       }
 
       setSolution(payload as SolutionResponse);
@@ -1828,10 +1858,10 @@ export function SolutionWorkspace() {
         },
         body: JSON.stringify(project)
       });
-      const payload = await response.json();
+      const payload = await readJsonPayload(response);
 
       if (!response.ok) {
-        throw new Error(payload.error || "Project API unavailable.");
+        throw new Error(getPayloadError(payload, "Project API unavailable."));
       }
 
       const savedProject = extractProjectFromPayload(payload) || project;

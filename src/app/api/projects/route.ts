@@ -6,19 +6,50 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const user = await getUserFromRequest(request);
+  let user;
+
+  try {
+    user = await getUserFromRequest(request);
+  } catch (error) {
+    console.error("Project list auth lookup failed.", error);
+
+    return Response.json(
+      { error: "Saved projects are temporarily unavailable." },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
     return Response.json({ error: "Sign in to view saved projects." }, { status: 401 });
   }
 
-  const projects = await listSavedProjects(user.id);
+  try {
+    const projects = await listSavedProjects(user.id);
 
-  return Response.json({ projects });
+    return Response.json({ projects });
+  } catch (error) {
+    console.error("Project list store lookup failed.", error);
+
+    return Response.json(
+      { error: "Saved projects are temporarily unavailable." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
-  const user = await getUserFromRequest(request);
+  let user;
+
+  try {
+    user = await getUserFromRequest(request);
+  } catch (error) {
+    console.error("Project save auth lookup failed.", error);
+
+    return Response.json(
+      { error: "Saved projects are temporarily unavailable." },
+      { status: 500 }
+    );
+  }
 
   if (!user) {
     return Response.json({ error: "Sign in to save projects." }, { status: 401 });
@@ -38,7 +69,16 @@ export async function POST(request: Request) {
     return Response.json({ error: "Saved project payload is invalid." }, { status: 400 });
   }
 
-  const savedProject = await saveSavedProject(project, user.id);
+  try {
+    const savedProject = await saveSavedProject(project, user.id);
 
-  return Response.json({ project: savedProject });
+    return Response.json({ project: savedProject });
+  } catch (error) {
+    console.error("Project save store write failed.", error);
+
+    return Response.json(
+      { error: "Saved projects are temporarily unavailable." },
+      { status: 500 }
+    );
+  }
 }
