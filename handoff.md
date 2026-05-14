@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: User shared current Supabase project dashboard screenshot and asked for guidance. They are on project `IoT-Studio`, URL shown as `https://lbeuhjjbhbtkaqnjtgv.supabase.co`. Guide them through SQL Editor/schema setup, finding Project URL/service role key, adding Vercel env vars, redeploying, and cloud testing. Must update and commit this handoff after the prompt exchange.
+- Current user request: User shared Vercel project switcher screenshot and does not see `iot-solution-studio` in the project list. Explain that Vercel projects only appear after importing/creating them; guide user to click Create Project, import the GitHub repo, and fix GitHub App permissions if the repo is missing. Must update and commit this handoff after the prompt exchange.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -98,6 +98,7 @@
 - Current Vercel troubleshooting prompt: verified `git status --short` was clean, remote is `https://github.com/HenningVer90/iot-solution-studio.git`, recent commit is `8b328a7`, and `git ls-remote --heads origin main` confirms `main` exists on GitHub. Web research found Vercel's official "Unable to find GitHub repository" guidance: if a repo is missing, configure the Vercel GitHub App permissions and grant access to the repository.
 - Current Supabase persistence prompt: implemented Supabase-backed storage while keeping local JSON fallback. Ran `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`; all passed.
 - Current Supabase screen guidance prompt: repo was clean. Read `supabase/schema.sql`; user needs to run that SQL in Supabase SQL Editor, then copy Project URL and service role key from project settings/API into Vercel env vars.
+- Current Vercel project-list prompt: repo was clean and `git ls-remote --heads origin main` confirmed `6263ef4` on GitHub. The screenshot is the Vercel project switcher showing existing projects only; `iot-solution-studio` must be imported with Create Project before it appears there.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -117,6 +118,7 @@
 - Need decide whether to push the local commit to GitHub and whether the GitHub repo is private.
 - Need decide whether to deploy on Vercel Hobby as a prototype only, or use a paid/pro plan before any commercial/paid customer usage.
 - If the repo is not visible in Vercel import, user should check correct Vercel team/scope, correct GitHub account, then GitHub Settings > Applications/Installed GitHub Apps > Vercel > Configure > Repository access and add `HenningVer90/iot-solution-studio`.
+- If the Vercel project switcher does not show the app, click Create Project; do not look for it in the switcher until it has been imported from GitHub.
 - Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
 
 ## Exact Next Steps For The Next Assistant
