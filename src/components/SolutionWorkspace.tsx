@@ -2000,7 +2000,13 @@ export function SolutionWorkspace() {
             <a href="#audiences">Audience</a>
             <a href="#pricing">Pricing</a>
             <a href="#how-it-works">Workflow</a>
-            <a href="#configurations">Configurations</a>
+            <a
+              href="/?configuratorWindow=1#configurations"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Configurations
+            </a>
             <a href="#studio">Studio</a>
             {solution ? <a href="#learning-path">Learning path</a> : null}
           </div>
