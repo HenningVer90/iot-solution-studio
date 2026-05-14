@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: User shared Vercel project switcher screenshot and does not see `iot-solution-studio` in the project list. Explain that Vercel projects only appear after importing/creating them; guide user to click Create Project, import the GitHub repo, and fix GitHub App permissions if the repo is missing. Must update and commit this handoff after the prompt exchange.
+- Current user request: User is on Vercel import/create project screen for `iot-solution-studio` with Next.js preset and environment variables panel open. Guide them through adding required env vars, confirming root/build settings, and deploying. Must update and commit this handoff after the prompt exchange.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -99,6 +99,7 @@
 - Current Supabase persistence prompt: implemented Supabase-backed storage while keeping local JSON fallback. Ran `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`; all passed.
 - Current Supabase screen guidance prompt: repo was clean. Read `supabase/schema.sql`; user needs to run that SQL in Supabase SQL Editor, then copy Project URL and service role key from project settings/API into Vercel env vars.
 - Current Vercel project-list prompt: repo was clean and `git ls-remote --heads origin main` confirmed `6263ef4` on GitHub. The screenshot is the Vercel project switcher showing existing projects only; `iot-solution-studio` must be imported with Create Project before it appears there.
+- Current Vercel import screen prompt: repo was clean. User is on correct Vercel create/import screen; project name `iot-solution-studio`, preset `Next.js`, root directory `./`. Next action is add env vars `OPENAI_API_KEY`, `OPENAI_MODEL`, `AUTH_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, then deploy.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
