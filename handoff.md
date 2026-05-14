@@ -102,6 +102,7 @@
 - Current Vercel import screen prompt: repo was clean. User is on correct Vercel create/import screen; project name `iot-solution-studio`, preset `Next.js`, root directory `./`. Next action is add env vars `OPENAI_API_KEY`, `OPENAI_MODEL`, `AUTH_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, then deploy.
 - Current OpenAI key prompt: repo was clean. Checked `.env.local` with masked output only; `OPENAI_API_KEY` exists, starts `sk-proj...`, length 164. Do not expose key in chat; safe next step is clipboard copy command or user creates a new key at OpenAI dashboard.
 - Current OpenAI key follow-up: used Vercel env-var guidance and rechecked repo state. Latest safe instruction is to copy `OPENAI_API_KEY` from `.env.local` directly to the Windows clipboard with PowerShell, then paste into Vercel; never print the key in chat or commit `.env.local`.
+- Current Vercel env-var field prompt: user screenshot showed Vercel env var key typed as `OpenAI`. Confirmed app reads `process.env.OPENAI_API_KEY` and `.env.example` lists `OPENAI_API_KEY` plus `OPENAI_MODEL=gpt-5.5`. In Vercel, `Key` must be the exact variable name `OPENAI_API_KEY`; `Value` must be the actual secret key beginning with `sk-`/`sk-proj-`.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
