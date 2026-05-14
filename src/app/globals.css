@@ -1048,6 +1048,11 @@ li {
   min-height: calc(100svh - 158px);
 }
 
+.configuratorBand.isFullscreen .devicePalette,
+.configuratorBand.isFullscreen .configurationInspector {
+  max-height: calc(100svh - 158px);
+}
+
 .configuratorIntro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1112,6 +1117,8 @@ li {
   display: grid;
   align-content: start;
   gap: 16px;
+  max-height: min(920px, calc(100svh - 190px));
+  overflow: auto;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(238, 244, 240, 0.82)),
     var(--surface);
@@ -1248,21 +1255,6 @@ li {
   mask-image: radial-gradient(circle at center, black, transparent 86%);
 }
 
-.dropZoneRail span {
-  position: absolute;
-  z-index: 2;
-  translate: -50% 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.84);
-  font-size: 0.72rem;
-  font-weight: 950;
-  letter-spacing: 0.08em;
-  padding: 7px 11px;
-  text-transform: uppercase;
-}
-
 .configurationLinks {
   position: absolute;
   inset: 0;
@@ -1272,25 +1264,43 @@ li {
   pointer-events: none;
 }
 
-.configurationLinks line {
+.configurationLinkPath {
+  fill: none;
   stroke: rgba(145, 232, 255, 0.76);
-  stroke-dasharray: 8 9;
+  stroke-dasharray: 7 8;
   stroke-linecap: round;
-  stroke-width: 3;
+  stroke-width: 0.7;
   filter: drop-shadow(0 0 9px rgba(145, 232, 255, 0.45));
+  vector-effect: non-scaling-stroke;
+}
+
+.configurationFlowPulse {
+  fill: #d9fff1;
+  filter: drop-shadow(0 0 10px rgba(122, 255, 211, 0.82));
+  opacity: 0.95;
+}
+
+.configurationFlowPulse.secondary {
+  fill: #91e8ff;
+  opacity: 0.72;
 }
 
 .canvasEmptyState {
   position: absolute;
   inset: 50% auto auto 50%;
-  z-index: 3;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  place-items: center;
   width: min(420px, calc(100% - 48px));
   translate: -50% -50%;
   border: 1px dashed rgba(255, 255, 255, 0.34);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 22px 80px rgba(0, 0, 0, 0.22);
   padding: 28px;
   text-align: center;
+  backdrop-filter: blur(14px);
 }
 
 .canvasEmptyState strong {
@@ -1520,6 +1530,110 @@ li {
   border-radius: var(--radius-sm);
   color: var(--ink);
   font-weight: 900;
+}
+
+.embeddedBuilderPanel {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  border: 1px solid rgba(13, 81, 75, 0.16);
+  border-radius: calc(var(--radius) + 8px);
+  background:
+    radial-gradient(circle at 14% 0%, rgba(22, 124, 114, 0.16), transparent 20rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(238, 244, 240, 0.74));
+  box-shadow: var(--shadow-soft);
+  padding: 22px;
+}
+
+.builderPanelHeader {
+  display: flex;
+  gap: 18px;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.builderPanelHeader p:not(.sectionKicker) {
+  max-width: 820px;
+  margin-bottom: 0;
+}
+
+.builderPanelHeader a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  border-radius: 999px;
+  background: var(--teal-deep);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 950;
+  padding: 0 16px;
+}
+
+.builderComparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.builderComparisonGrid article,
+.builderEmbedPlaceholder {
+  border: 1px solid rgba(20, 32, 38, 0.12);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.74);
+  padding: 16px;
+}
+
+.builderComparisonGrid article.isRecommended {
+  border-color: rgba(22, 124, 114, 0.36);
+  background:
+    linear-gradient(145deg, rgba(221, 245, 238, 0.92), rgba(255, 255, 255, 0.8));
+}
+
+.builderComparisonGrid span {
+  color: var(--teal-deep);
+  font-size: 0.74rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.builderComparisonGrid h4 {
+  margin: 8px 0;
+  font-size: 1.05rem;
+  text-transform: none;
+}
+
+.builderComparisonGrid p,
+.builderEmbedPlaceholder p {
+  margin-bottom: 0;
+}
+
+.builderEmbedFrame {
+  width: 100%;
+  min-height: 520px;
+  border: 1px solid rgba(20, 32, 38, 0.14);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.builderEmbedPlaceholder {
+  border-style: dashed;
+  background:
+    linear-gradient(135deg, rgba(9, 47, 49, 0.92), rgba(15, 81, 74, 0.88));
+  color: #ffffff;
+}
+
+.builderEmbedPlaceholder strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+}
+
+.builderEmbedPlaceholder code {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.9em;
+  padding: 2px 5px;
 }
 
 .hardwarePanelOverlay {
@@ -5120,6 +5234,10 @@ textarea {
     grid-template-columns: minmax(180px, 0.45fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
+  .builderComparisonGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .conductorPanel {
     grid-template-columns: 1fr;
   }
@@ -5262,6 +5380,14 @@ textarea {
 
   .configuratorActions {
     justify-content: flex-start;
+  }
+
+  .builderPanelHeader {
+    flex-direction: column;
+  }
+
+  .builderComparisonGrid {
+    grid-template-columns: 1fr;
   }
 
   .configuratorBand.isFullscreen {
@@ -5462,5 +5588,13 @@ textarea {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .configurationFlowPulse {
+    display: none;
+  }
+
+  .configurationLinkPath {
+    stroke-dasharray: none;
   }
 }

@@ -79,6 +79,7 @@
 - Added local configuration persistence so the workspace window can restore the current canvas from browser storage.
 - Updated the top nav `Configurations` link to open `/?configuratorWindow=1#configurations` in a new tab/window so it automatically loads the fullscreen configuration workspace instead of only scrolling to the section.
 - Added a dedicated `/configurations` page and changed the top nav to open that route in a new tab. This avoids ambiguity from the home-page anchor and always starts the configurator in workspace mode.
+- Replaced fixed canvas layer labels with inferred palette layers, added animated telemetry-flow SVG pulses between placed devices, added a FlowFuse/Node-RED embed recommendation panel, and moved hardware sourcing toward South African supplier-first price discovery.
 
 ## Git Status / Notable Uncommitted Changes
 - At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
@@ -108,6 +109,7 @@
 - Configuration builder checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - Fullscreen/resizable/hardware sourcing checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - New-window/Milesight checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
+- IoT builder/data-flow checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after the configurator changes. Started local dev server with hidden `npm.cmd run dev`; `Invoke-WebRequest http://localhost:3000/configurations` returned `200`. Chrome headless screenshots were captured to `%TEMP%\iot-configurations-smoke-3.png` and `%TEMP%\iot-configurations-builder-panel.png`; the first visible viewport shows the empty canvas guidance, no fixed layer rail on the canvas, and layer labels only inside the palette.
 - Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
@@ -132,6 +134,8 @@
 - Current new-window/Milesight prompt: changed the configuration action to open a real popup/browser window using `window.open(...?configuratorWindow=1#configurations...)`; if blocked, it falls back to fullscreen in-page. Added Milesight widgets and a Milesight setup doc. Verified against official Milesight docs: Milesight IoT product families include LoRaWAN sensors/gateways/controllers, and the Milesight Development Platform API requires Groups/Applications, authentication info, access token, then API requests/webhooks.
 - Current top-nav fullscreen prompt: root cause is `SolutionWorkspace` still had `<a href="#configurations">Configurations</a>`. Patched it to open `/?configuratorWindow=1#configurations` with `target="_blank"` so the nav item itself opens the dedicated fullscreen workspace route/state.
 - Current full-screen walkthrough prompt: user still reports the Configuration tab does not open fullscreen. Added dedicated `src/app/configurations/page.tsx`, changed top nav link to `/configurations`, and updated `DeviceConfigurator` to treat `/configurations` as workspace mode. This is more reliable than query-string workspace mode on `/`.
+- Current IoT builder/data-flow prompt: removed the fixed canvas layer rail (`Sense`, `Edge`, `Network`, `Cloud`, `Operate`) and moved layer intelligence into the widget palette using inferred device layers. Added animated SVG telemetry pulses between ordered placed widgets, added a FlowFuse/Node-RED builder recommendation and optional `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` embed slot, changed double-click hardware options to prioritize South African supplier searches (RS South Africa, Communica, Mantech, PiShop) before global distributor comparison, and documented the builder decision in `docs/iot-builder-embed.md`.
+- Current git status before final commit: modified `.env.example`, `docs/hardware-sourcing.md`, `docs/milesight-setup.md`, `src/app/globals.css`, `src/components/DeviceConfigurator.tsx`; new `docs/iot-builder-embed.md`; plus this `handoff.md` update.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -142,6 +146,8 @@
 - Auth/project storage now supports Supabase for cloud. Live Supabase project has required tables and service-role grants, but Vercel must be updated to the correct `SUPABASE_URL` and redeployed before production auth can be retested.
 - Local `.data/*.json` fallback remains for development when Supabase env vars are absent.
 - Payment integration is not implemented; paywall prompts are UI/product gates only.
+- FlowFuse/Node-RED is currently a documented and UI-level recommendation only. No FlowFuse account, Node-RED instance, iframe URL, or secure token exchange is wired yet.
+- Animated data-flow is visual-only and follows the ordered placed widgets by stage/x-position. It does not yet represent real telemetry values or user-drawn connection lines.
 
 ## Open Questions / Risks
 - Should the first visual stay as the new component architecture map, or should a true interactive 3D/digital-twin engine return later as a second/paid view?
@@ -154,6 +160,7 @@
 - If the Vercel project switcher does not show the app, click Create Project; do not look for it in the switcher until it has been imported from GitHub.
 - Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
 - Manual configurations are currently frontend-only. If users should keep them after payment, next step is to persist configurations with projects in Supabase.
+- Need decide whether the first embedded builder milestone is FlowFuse Cloud, self-hosted FlowFuse, or a plain Node-RED instance opened in a new tab if iframe embedding is blocked.
 
 ## Exact Next Steps For The Next Assistant
 - First, update this `handoff.md` after reading the next user prompt, because the user explicitly requested it be updated after every prompt exchange.
@@ -164,4 +171,6 @@
 - Decide with the user whether to implement real payments, production auth/database, or interactive 3D as the next monetizable milestone.
 - Next deployment step: guide the user to Vercel Project Settings -> Environment Variables, edit `SUPABASE_URL` to `https://lbeuhjijbhbtkaqnjtgv.supabase.co`, save for Production/Preview, redeploy, then test signup/login/save-project on the Vercel URL.
 - Next product step after config builder: connect manual configurations to saved projects and/or let the AI blueprint use the manually assembled device stack as context.
+- If continuing the configuration workspace, next implement real connection semantics: let users connect widgets explicitly, persist the graph in Supabase, and use that graph as context for AI blueprints and FlowFuse/Node-RED flow generation.
+- If implementing the embedded builder next, create a FlowFuse project/instance, decide whether iframe embedding is allowed, set `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` only for a public-safe editor URL, and keep any FlowFuse API token server-only.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.

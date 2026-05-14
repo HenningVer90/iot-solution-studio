@@ -52,38 +52,63 @@ type HardwareOption = {
   href: string;
 };
 
-const categories: Array<{ id: DeviceCategory; label: string; copy: string }> = [
-  {
-    id: "sensor",
-    label: "Sensors",
-    copy: "Measure the physical world."
+type DeviceLayerId =
+  | "sense"
+  | "edge"
+  | "network"
+  | "cloud"
+  | "operate"
+  | "control";
+
+type DeviceLayer = {
+  id: DeviceLayerId;
+  label: string;
+  copy: string;
+  order: number;
+};
+
+const deviceLayers: Record<DeviceLayerId, DeviceLayer> = {
+  sense: {
+    id: "sense",
+    label: "Sense",
+    copy: "Physical-world inputs: water, air, current, occupancy, vibration.",
+    order: 1
   },
-  {
-    id: "controller",
-    label: "Edge control",
-    copy: "Collect, filter, and protect signals."
+  edge: {
+    id: "edge",
+    label: "Edge",
+    copy: "Local controllers and gateways that collect, buffer, or protect signals.",
+    order: 2
   },
-  {
+  network: {
     id: "network",
-    label: "Connectivity",
-    copy: "Move telemetry from site to cloud."
+    label: "Network",
+    copy: "Connectivity between site devices, gateways, and the internet.",
+    order: 3
   },
-  {
+  cloud: {
     id: "cloud",
-    label: "Cloud and data",
-    copy: "Store readings and trigger rules."
+    label: "Cloud",
+    copy: "Storage, rules, APIs, and services that make telemetry useful.",
+    order: 4
   },
-  {
-    id: "interface",
-    label: "Dashboards",
-    copy: "Turn telemetry into decisions."
+  operate: {
+    id: "operate",
+    label: "Operate",
+    copy: "Dashboards, alerts, and user-facing control room experiences.",
+    order: 5
   },
-  {
-    id: "actuator",
-    label: "Actuators",
-    copy: "Carefully control the real world."
+  control: {
+    id: "control",
+    label: "Control",
+    copy: "Careful physical outputs like relays, valves, and actuators.",
+    order: 6
   }
-];
+};
+
+const deviceLayerOrder = Object.values(deviceLayers).sort(
+  (first, second) => first.order - second.order
+);
 
 const devicePalette: DeviceDefinition[] = [
   {
@@ -440,14 +465,7 @@ const starterKitIds = [
 ];
 
 const configurationStorageKey = "iot-solution-studio.configuration.v1";
-
-const dropZones = [
-  { label: "Sense", left: 9, top: 12 },
-  { label: "Edge", left: 27, top: 12 },
-  { label: "Network", left: 45, top: 12 },
-  { label: "Cloud", left: 63, top: 12 },
-  { label: "Operate", left: 81, top: 12 }
-];
+const flowFuseEditorUrl = process.env.NEXT_PUBLIC_FLOWFUSE_EDITOR_URL || "";
 
 const categorySearchTerms: Record<DeviceCategory, string> = {
   actuator: "industrial relay valve actuator",
@@ -472,6 +490,41 @@ function formatCurrency(value: number) {
 
 function getDevice(deviceId: string) {
   return devicePalette.find((device) => device.id === deviceId) || null;
+}
+
+function getDeviceLayer(device: DeviceDefinition) {
+  if (device.category === "sensor") {
+    return deviceLayers.sense;
+  }
+
+  if (device.category === "controller") {
+    return device.role.toLowerCase().includes("valve") ||
+      device.role.toLowerCase().includes("relay")
+      ? deviceLayers.control
+      : deviceLayers.edge;
+  }
+
+  if (device.category === "network") {
+    return deviceLayers.network;
+  }
+
+  if (device.category === "cloud") {
+    return deviceLayers.cloud;
+  }
+
+  if (device.category === "actuator") {
+    return deviceLayers.control;
+  }
+
+  return deviceLayers.operate;
+}
+
+function getLayeredPalette(layerId: DeviceLayerId) {
+  return devicePalette.filter((device) => getDeviceLayer(device).id === layerId);
+}
+
+function getIndefiniteArticle(value: string) {
+  return /^[aeiou]/i.test(value) ? "an" : "a";
 }
 
 function isPlacedDevice(value: unknown): value is PlacedDevice {
@@ -514,9 +567,22 @@ function getDefaultWidgetWidth(device: DeviceDefinition) {
 
 function buildSupplierSearchUrl(provider: string, query: string) {
   const encodedQuery = encodeURIComponent(query);
+  const plusQuery = encodedQuery.replace(/%20/g, "+");
 
   if (provider === "Milesight") {
     return `https://www.milesight.com/iot/?search=${encodedQuery}`;
+  }
+
+  if (provider === "Communica") {
+    return `https://www.communica.co.za/search?q=${encodedQuery}`;
+  }
+
+  if (provider === "Mantech") {
+    return `https://www.mantech.co.za/Stock.aspx?Query=${plusQuery}and`;
+  }
+
+  if (provider === "PiShop") {
+    return `https://www.pishop.co.za/store/index.php?rt=product/search&keyword=${encodedQuery}`;
   }
 
   if (provider === "Mouser") {
@@ -538,17 +604,59 @@ function buildHardwareOptions(device: DeviceDefinition): HardwareOption[] {
   const query = `${device.name} ${categorySearchTerms[device.category]}`;
 
   return [
+    {
+      provider: "RS South Africa",
+      title: "Local industrial supplier check",
+      price: `${formatCurrency(Math.round(device.budget * 0.95))} - ${formatCurrency(
+        Math.round(device.budget * 1.55)
+      )}`,
+      availability: "Useful for South African procurement, installer-friendly parts, and later eProcurement/PunchOut workflows.",
+      fit:
+        "Best local first stop for industrial components, enclosures, relays, networking, and installation consumables.",
+      href: buildSupplierSearchUrl("RS", query)
+    },
+    {
+      provider: "Communica",
+      title: "SA electronics and maker-supply search",
+      price: `${formatCurrency(Math.round(device.budget * 0.75))} - ${formatCurrency(
+        Math.round(device.budget * 1.35)
+      )}`,
+      availability: "Good South African stock check for sensors, IoT modules, prototyping boards, tools, and accessories.",
+      fit:
+        "Useful for early prototypes and education-friendly kits before the buyer commits to industrial hardware.",
+      href: buildSupplierSearchUrl("Communica", query)
+    },
+    {
+      provider: "Mantech",
+      title: "SA industrial and electronics stock search",
+      price: `${formatCurrency(Math.round(device.budget * 0.8))} - ${formatCurrency(
+        Math.round(device.budget * 1.45)
+      )}`,
+      availability: "Good for components, test gear, relays, sensors, automation accessories, and installer consumables.",
+      fit:
+        "Useful when the solution needs practical field parts rather than only branded IoT devices.",
+      href: buildSupplierSearchUrl("Mantech", query)
+    },
+    {
+      provider: "PiShop",
+      title: "SA Raspberry Pi and edge-compute search",
+      price: `${formatCurrency(Math.round(device.budget * 0.7))} - ${formatCurrency(
+        Math.round(device.budget * 1.3)
+      )}`,
+      availability: "Useful for Raspberry Pi, ESP32, prototyping, gateways, displays, and learning-friendly kits.",
+      fit:
+        "Best for builder-grade edge compute and proof-of-concept materials before a rugged industrial version.",
+      href: buildSupplierSearchUrl("PiShop", query)
+    },
     ...(device.brand === "Milesight"
       ? [
           {
             provider: "Milesight official",
-            title: "Official product and platform path",
-            price: `${formatCurrency(Math.round(device.budget * 0.9))} - ${formatCurrency(
-              Math.round(device.budget * 1.25)
-            )}`,
+            title: "Official product fit and datasheet path",
+            price: "Product fit, not a live SA price",
             availability: "Best for product fit, datasheets, gateways, cloud platform setup, and partner sourcing.",
             fit:
-              "Use Milesight first for branded LoRaWAN stacks, then compare distributor pricing through Octopart or local partners.",
+              "Use this to confirm the device family, then compare actual South African pricing through local suppliers or distributors.",
             href: device.sourceUrl || buildSupplierSearchUrl("Milesight", query)
           }
         ]
@@ -585,26 +693,6 @@ function buildHardwareOptions(device: DeviceDefinition): HardwareOption[] {
       fit:
         "Useful when we want purchasing automation after the planning experience proves value.",
       href: buildSupplierSearchUrl("DigiKey", query)
-    },
-    {
-      provider: "Milesight ecosystem",
-      title: "LoRaWAN sensors, gateways, and controllers",
-      price: device.brand === "Milesight" ? "Official product family" : "Brand fit check",
-      availability: "Use when the solution needs a deployable LoRaWAN hardware stack rather than raw components.",
-      fit:
-        "Good for smart building, water leak, air quality, people sensing, agriculture, and gateway-based deployments.",
-      href: buildSupplierSearchUrl("Milesight", query)
-    },
-    {
-      provider: "RS / Farnell local check",
-      title: "South Africa and regional sourcing sanity check",
-      price: `${formatCurrency(Math.round(device.budget * 1.0))} - ${formatCurrency(
-        Math.round(device.budget * 1.65)
-      )}`,
-      availability: "Use as a local availability and support path, especially for installer-friendly parts.",
-      fit:
-        "Better for local procurement context; API access may be more partner or eProcurement oriented.",
-      href: buildSupplierSearchUrl("RS", query)
     }
   ];
 }
@@ -689,22 +777,30 @@ export function DeviceConfigurator() {
 
     return total + (device?.budget || 0);
   }, 0);
-  const presentCategories = new Set(
+  const presentLayers = new Set(
     placedDevices
-      .map((placement) => getDevice(placement.deviceId)?.category)
-      .filter(Boolean)
+      .map((placement) => {
+        const device = getDevice(placement.deviceId);
+
+        return device ? getDeviceLayer(device).id : null;
+      })
+      .filter((layerId): layerId is DeviceLayerId => Boolean(layerId))
   );
-  const readiness = Math.round((presentCategories.size / categories.length) * 100);
-  const missingCategories = categories.filter(
-    (category) => !presentCategories.has(category.id)
+  const readiness = Math.round((presentLayers.size / deviceLayerOrder.length) * 100);
+  const missingLayers = deviceLayerOrder.filter(
+    (layer) => !presentLayers.has(layer.id)
   );
   const statusNotes =
-    missingCategories.length > 0
-      ? missingCategories
+    missingLayers.length > 0
+      ? missingLayers
           .slice(0, 3)
-          .map((category) => `Add ${category.label.toLowerCase()} to complete the stack.`)
+          .map((layer) => {
+            const label = layer.label.toLowerCase();
+
+            return `Add ${getIndefiniteArticle(label)} ${label} widget to complete the stack.`;
+          })
       : [
-          "This configuration has sensing, edge, connectivity, cloud, dashboard, and control coverage.",
+          "This configuration has sensing, edge, network, cloud, operator, and control coverage.",
           "Review installation safety, local regulations, and supplier availability before buying."
         ];
 
@@ -970,7 +1066,7 @@ export function DeviceConfigurator() {
       const device = getDevice(placement.deviceId);
 
       return device
-        ? `${index + 1}. ${device.name} - ${device.role}`
+        ? `${index + 1}. ${device.name} (${getDeviceLayer(device).label}) - ${device.role}`
         : `${index + 1}. Unknown device`;
     });
     const brief = [
@@ -1045,15 +1141,14 @@ export function DeviceConfigurator() {
             <p>Drag a card to the canvas or use Add for touch screens.</p>
           </div>
 
-          {categories.map((category) => (
-            <section className="paletteGroup" key={category.id}>
+          {deviceLayerOrder.map((layer) => (
+            <section className="paletteGroup" key={layer.id}>
               <div>
-                <span>{category.label}</span>
-                <small>{category.copy}</small>
+                <span>{layer.label}</span>
+                <small>{layer.copy}</small>
               </div>
               <div className="paletteDeviceList">
-                {devicePalette
-                  .filter((device) => device.category === category.id)
+                {getLayeredPalette(layer.id)
                   .map((device) => (
                     <article
                       className="deviceCard"
@@ -1068,9 +1163,11 @@ export function DeviceConfigurator() {
                         {device.name}
                       </strong>
                       <p>{device.role}</p>
-                      {device.brand ? (
-                        <small className="deviceBrand">{device.brand} product</small>
-                      ) : null}
+                      <small className="deviceBrand">
+                        {device.brand
+                          ? `${device.brand} product`
+                          : `${getDeviceLayer(device).label} layer`}
+                      </small>
                       <button type="button" onClick={() => addDevice(device.id)}>
                         Add
                       </button>
@@ -1100,29 +1197,41 @@ export function DeviceConfigurator() {
           aria-label="IoT configuration canvas"
         >
           <div className="canvasGrid" aria-hidden="true" />
-          <div className="dropZoneRail" aria-hidden="true">
-            {dropZones.map((zone) => (
-              <span
-                key={zone.label}
-                style={{ left: `${zone.left}%`, top: `${zone.top}%` }}
-              >
-                {zone.label}
-              </span>
-            ))}
-          </div>
 
-          <svg className="configurationLinks" aria-hidden="true">
+          <svg
+            className="configurationLinks"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
             {orderedPlacements.slice(0, -1).map((placement, index) => {
               const nextPlacement = orderedPlacements[index + 1];
+              const path = `M ${placement.x.toFixed(2)} ${placement.y.toFixed(
+                2
+              )} L ${nextPlacement.x.toFixed(2)} ${nextPlacement.y.toFixed(2)}`;
 
               return (
-                <line
+                <g
                   key={`${placement.instanceId}-${nextPlacement.instanceId}`}
-                  x1={`${placement.x}%`}
-                  x2={`${nextPlacement.x}%`}
-                  y1={`${placement.y}%`}
-                  y2={`${nextPlacement.y}%`}
-                />
+                >
+                  <path className="configurationLinkPath" d={path} />
+                  <circle className="configurationFlowPulse" r="1.15">
+                    <animateMotion
+                      begin={`${index * 0.35}s`}
+                      dur="2.9s"
+                      path={path}
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                  <circle className="configurationFlowPulse secondary" r="0.72">
+                    <animateMotion
+                      begin={`${index * 0.35 + 1.2}s`}
+                      dur="2.9s"
+                      path={path}
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                </g>
               );
             })}
           </svg>
@@ -1167,11 +1276,8 @@ export function DeviceConfigurator() {
                 <strong>{device.name}</strong>
                 <small>
                   {device.brand
-                    ? `${device.brand} ${categories
-                        .find((category) => category.id === device.category)
-                        ?.label.toLowerCase()}`
-                    : categories.find((category) => category.id === device.category)
-                        ?.label}
+                    ? `${device.brand} ${getDeviceLayer(device).label.toLowerCase()} layer`
+                    : `${getDeviceLayer(device).label} layer`}
                 </small>
                 <span
                   className="resizeHandle"
@@ -1209,7 +1315,7 @@ export function DeviceConfigurator() {
 
           {selectedDevice && selectedPlacement ? (
             <section className="deviceInspectorCard">
-              <span>{selectedDevice.category}</span>
+              <span>{getDeviceLayer(selectedDevice).label} layer</span>
               <h3>{selectedDevice.name}</h3>
               <p>{selectedDevice.role}</p>
               <dl>
@@ -1282,6 +1388,68 @@ export function DeviceConfigurator() {
         </aside>
       </div>
 
+      <section className="embeddedBuilderPanel" aria-label="Embedded IoT builder recommendation">
+        <div className="builderPanelHeader">
+          <div>
+            <p className="sectionKicker">Builder embed recommendation</p>
+            <h3>Use FlowFuse / Node-RED for the real automation layer.</h3>
+            <p>
+              The canvas above is the client-friendly planning view. FlowFuse gives
+              us the production builder path: Node-RED flows for MQTT, APIs,
+              databases, edge gateways, dashboards, and remote device management.
+            </p>
+          </div>
+          <a href="https://flowfuse.com/" target="_blank" rel="noreferrer">
+            Review FlowFuse
+          </a>
+        </div>
+
+        <div className="builderComparisonGrid">
+          <article className="isRecommended">
+            <span>Recommended core</span>
+            <h4>FlowFuse + Node-RED</h4>
+            <p>
+              Best fit for IoT because it starts from real device data, edge
+              runtimes, MQTT/API flows, and production instance management.
+            </p>
+          </article>
+          <article>
+            <span>Later integration</span>
+            <h4>n8n</h4>
+            <p>
+              Use after telemetry exists, when users want business workflows like
+              CRM tickets, email reports, finance sheets, or AI agent handoffs.
+            </p>
+          </article>
+          <article>
+            <span>Specialized view</span>
+            <h4>FUXA</h4>
+            <p>
+              Add for SCADA/HMI-style industrial dashboards where the client needs
+              a live plant-room or machine-control visualization.
+            </p>
+          </article>
+        </div>
+
+        {flowFuseEditorUrl ? (
+          <iframe
+            className="builderEmbedFrame"
+            src={flowFuseEditorUrl}
+            title="FlowFuse or Node-RED workspace"
+          />
+        ) : (
+          <div className="builderEmbedPlaceholder">
+            <strong>Embed slot ready</strong>
+            <p>
+              Add <code>NEXT_PUBLIC_FLOWFUSE_EDITOR_URL</code> in Vercel when the
+              FlowFuse or Node-RED workspace URL is ready. If the provider blocks
+              iframe embedding, this same card should open the authenticated
+              builder in a new tab.
+            </p>
+          </div>
+        )}
+      </section>
+
       {sourcingDevice ? (
         <div
           className="hardwarePanelOverlay"
@@ -1326,9 +1494,10 @@ export function DeviceConfigurator() {
             <div className="hardwareIntegrationNote">
               <strong>Recommended API path</strong>
               <p>
-                Start with Nexar/Octopart for broad component discovery, then add
-                direct Mouser or Digi-Key integrations when the app needs tighter
-                stock, price-break, or purchasing workflows.
+                Start with South African supplier searches so users see realistic
+                local buying paths. Add Nexar/Octopart next for multi-distributor
+                comparison, then add direct APIs where suppliers offer partner or
+                eProcurement access.
               </p>
             </div>
           </section>
