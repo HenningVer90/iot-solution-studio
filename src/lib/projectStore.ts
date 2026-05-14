@@ -1,6 +1,14 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { normalizeSavedProject } from "@/lib/projectSchema";
+import {
+  deleteSupabaseProject,
+  getSupabaseProject,
+  insertSupabaseProject,
+  isSupabaseStoreConfigured,
+  listSupabaseProjects,
+  updateSupabaseProject
+} from "@/lib/supabaseStore";
 import type { SavedProject } from "@/types/project";
 
 type ProjectStoreFile = {
@@ -87,6 +95,10 @@ async function mutateProjectStore(
 }
 
 export async function listSavedProjects(ownerId: string) {
+  if (isSupabaseStoreConfigured()) {
+    return listSupabaseProjects(ownerId);
+  }
+
   const store = await readProjectStore();
 
   return sortProjects(store.projects.filter((project) => isOwnedProject(project, ownerId)));
@@ -103,6 +115,10 @@ export async function saveSavedProject(project: SavedProject, ownerId: string) {
     ...normalizedProject,
     ownerId
   };
+
+  if (isSupabaseStoreConfigured()) {
+    return insertSupabaseProject(ownedProject, ownerId);
+  }
 
   const projects = await mutateProjectStore((currentProjects) => {
     const withoutDuplicate = currentProjects.filter(
@@ -125,6 +141,11 @@ export async function saveSavedProject(project: SavedProject, ownerId: string) {
 
 export async function getSavedProject(projectId: string, ownerId: string) {
   const cleanProjectId = projectId.trim();
+
+  if (isSupabaseStoreConfigured()) {
+    return getSupabaseProject(cleanProjectId, ownerId);
+  }
+
   const projects = await listSavedProjects(ownerId);
 
   return projects.find((project) => project.id === cleanProjectId) || null;
@@ -144,6 +165,10 @@ export async function updateSavedProject(
 
   if (!normalizedProject) {
     throw new Error("Saved project payload is invalid.");
+  }
+
+  if (isSupabaseStoreConfigured()) {
+    return updateSupabaseProject(cleanProjectId, normalizedProject, ownerId);
   }
 
   const projects = await mutateProjectStore((currentProjects) => {
@@ -173,6 +198,11 @@ export async function updateSavedProject(
 
 export async function deleteSavedProject(projectId: string, ownerId: string) {
   const cleanProjectId = projectId.trim();
+
+  if (isSupabaseStoreConfigured()) {
+    return deleteSupabaseProject(cleanProjectId, ownerId);
+  }
+
   const projects = await mutateProjectStore((currentProjects) =>
     currentProjects.filter(
       (project) => project.id !== cleanProjectId || !isOwnedProject(project, ownerId)

@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: User does not see the project in Vercel. Explain that GitHub push does not automatically create a Vercel project; walk through importing the GitHub repo and fixing GitHub App permissions/account scope if the repo is missing. Must update and commit this handoff after the prompt exchange.
+- Current user request: User created Vercel and Supabase accounts connected to GitHub and asked what the cloud persistence warning meant; implement the change so auth/projects use Supabase/Postgres in cloud instead of local `.data/*.json` files. Must update and commit this handoff after the prompt exchange.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -25,9 +25,12 @@
 - `src/lib/openaiClient.ts`: Reads `OPENAI_API_KEY` and `OPENAI_MODEL`; returns null when missing so fallback can run.
 - `src/lib/fallbackEngine.ts`: Demo/local solution generator.
 - `src/lib/iotUseCases.ts`: Use-case profiles used by dashboard, simulation, learning path, savings, and proposal surfaces.
-- `src/lib/authStore.ts`: File-backed auth store, password hashing, session cookie creation/validation.
+- `src/lib/authStore.ts`: Auth store, password hashing, session cookie creation/validation. Uses Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` exist; otherwise falls back to local `.data/users.json`.
 - `src/app/api/auth/*`: Signup/login/logout/current-user endpoints.
-- `src/lib/projectStore.ts`: File-backed saved project store, now owner-aware.
+- `src/lib/projectStore.ts`: Saved project store, now owner-aware. Uses Supabase when configured; otherwise falls back to local `.data/saved-projects.json`.
+- `src/lib/supabaseStore.ts`: Server-side Supabase REST adapter for `app_users` and `saved_projects`.
+- `supabase/schema.sql`: SQL schema to run in Supabase before Vercel deploy.
+- `docs/cloud-deployment.md`: Cloud setup steps, env vars, and deployment verification checklist.
 - `src/app/api/projects/*`: Saved project CRUD endpoints protected by current user.
 - `src/lib/projectSchema.ts` and `src/types/project.ts`: Saved project validation/types, including user ownership.
 - `docs/*.md`: Product, architecture, monetization, marketing, API, learning, backlog, and visual design notes.
@@ -43,6 +46,7 @@
 - Keep first visual code-native and data-driven rather than copying external copyrighted imagery.
 - Cloud hosting recommendation direction: Vercel is the best temporary free Next.js host for this app, but the current file-backed auth/project stores must be moved to a cloud database first if the deployed app must behave like local.
 - Recommended persistence direction: Use Supabase Postgres/free tier first, keeping the existing app API shape if speed matters; consider Supabase Auth later if replacing custom auth is desired.
+- Implemented persistence approach: keep custom auth/session cookies for now, but store users and projects in Supabase Postgres via server-side REST calls when Supabase env vars are set. This minimizes frontend/API changes and preserves local fallback.
 
 ## Changes Already Implemented
 - Added auth UI and API endpoints for signup/login/logout/current user.
@@ -58,6 +62,9 @@
 - Rebuilt telemetry dashboard into a premium dark command-center preview with KPIs, signal rows, event stream, cockpit graphic, and workspace unlock.
 - Replaced first generated visual with the current IoT component architecture map; old "Generated digital twin model" label is gone.
 - Updated docs for architecture, monetization, and marketing collateral.
+- Added Supabase-backed cloud persistence for auth/users and saved projects via `src/lib/supabaseStore.ts`.
+- Added `supabase/schema.sql`, `docs/cloud-deployment.md`, and expanded `.env.example` with `AUTH_SECRET`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.
+- `AUTH_SECRET` is now required in production; local development still falls back to the development-only secret.
 
 ## Git Status / Notable Uncommitted Changes
 - At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
@@ -89,6 +96,7 @@
 - Web research used official docs: Vercel Hobby is free for personal/small-scale projects but restricted to non-commercial/personal use; Vercel supports Git integration, environment variables, and zero-config Next.js. Supabase provides hosted Postgres and Next.js integration guidance. Netlify and Render are viable alternatives, but Vercel + Supabase is the recommended temporary path.
 - Pushed `main` to GitHub successfully after committing the cloud-hosting handoff update.
 - Current Vercel troubleshooting prompt: verified `git status --short` was clean, remote is `https://github.com/HenningVer90/iot-solution-studio.git`, recent commit is `8b328a7`, and `git ls-remote --heads origin main` confirms `main` exists on GitHub. Web research found Vercel's official "Unable to find GitHub repository" guidance: if a repo is missing, configure the Vercel GitHub App permissions and grant access to the repository.
+- Current Supabase persistence prompt: implemented Supabase-backed storage while keeping local JSON fallback. Ran `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`; all passed.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -96,14 +104,14 @@
 - Browser screenshot capture timed out with `Timed out running CDP command "Page.captureScreenshot"` while trying to capture the new component map. DOM checks still confirmed the map rendered.
 - Browser dev logs may contain stale HMR/module errors from earlier delete/recreate edits and a historical React warning about `useEffect` dependency array size changing. Re-check in a fresh dev session if this matters before release.
 - `src/lib/sceneEngine.ts` is currently not imported after replacing the first 3D scene with the component architecture map. It may be removable if no future 3D floor-plan view is needed.
-- Auth/project storage is file-backed and suitable for prototype/dev, not production multi-instance hosting.
-- Cloud deployment blocker: Vercel/Netlify serverless deployments should not rely on writing `process.cwd()/.data/*.json`; migrate auth/project persistence before expecting cloud parity with local.
+- Auth/project storage now supports Supabase for cloud, but it is unverified against the user's live Supabase project until the SQL schema is run and Vercel env vars are added.
+- Local `.data/*.json` fallback remains for development when Supabase env vars are absent.
 - Payment integration is not implemented; paywall prompts are UI/product gates only.
 
 ## Open Questions / Risks
 - Should the first visual stay as the new component architecture map, or should a true interactive 3D/digital-twin engine return later as a second/paid view?
 - Should payment be Stripe, PayFast/Paystack/Yoco for South Africa, or another provider?
-- Should project/auth persistence move to Supabase/Postgres before launch?
+- Need user to run `supabase/schema.sql` in Supabase SQL Editor and add env vars in Vercel before cloud testing.
 - Need fresh visual QA on mobile and in the in-app browser after restarting dev server.
 - Need decide whether to push the local commit to GitHub and whether the GitHub repo is private.
 - Need decide whether to deploy on Vercel Hobby as a prototype only, or use a paid/pro plan before any commercial/paid customer usage.
@@ -117,5 +125,5 @@
 - If the user wants "next level" visuals again, improve the component map rather than reverting to the abstract floor slab.
 - Investigate the stale React `useEffect` dependency warning only if it appears in a fresh browser session.
 - Decide with the user whether to implement real payments, production auth/database, or interactive 3D as the next monetizable milestone.
-- If the user approves cloud work, implement Supabase-backed auth/project persistence or a minimal Postgres store adapter, add required env vars, run checks, commit, push to GitHub, then connect/import the GitHub repo into Vercel for a free temporary deployment.
+- After this Supabase persistence change is committed/pushed, next assistant should guide the user through running `supabase/schema.sql`, adding env vars to Vercel, redeploying, and testing signup/login/save-project on the Vercel URL.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.

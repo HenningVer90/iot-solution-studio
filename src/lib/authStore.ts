@@ -7,16 +7,25 @@ import {
 } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import {
+  findSupabaseUserByEmail,
+  findSupabaseUserById,
+  insertSupabaseUser,
+  isSupabaseStoreConfigured,
+  type SupabaseStoredUser
+} from "@/lib/supabaseStore";
 import { promisify } from "util";
 import type { AuthUser } from "@/types/auth";
 
-type StoredUser = AuthUser & {
+type StoredUser = SupabaseStoredUser;
+
+type LocalStoredUser = AuthUser & {
   passwordHash: string;
   passwordSalt: string;
 };
 
 type UserStoreFile = {
-  users: StoredUser[];
+  users: LocalStoredUser[];
 };
 
 type SessionPayload = {
@@ -46,11 +55,17 @@ function normalizeEmail(email: string) {
 }
 
 function getSessionSecret() {
-  return (
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    "iot-solution-studio-local-development-secret"
-  );
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+
+  if (secret) {
+    return secret;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET is required in production.");
+  }
+
+  return "iot-solution-studio-local-development-secret";
 }
 
 function getCookieAttributes(maxAge: number) {
@@ -69,7 +84,7 @@ function publicUser(user: StoredUser): AuthUser {
   };
 }
 
-function isStoredUser(value: unknown): value is StoredUser {
+function isStoredUser(value: unknown): value is LocalStoredUser {
   if (!value || typeof value !== "object") {
     return false;
   }
@@ -286,19 +301,34 @@ export async function createUser(credentials: SignupCredentials) {
     ...passwordFields
   };
 
-  await mutateUserStore((users) => [user, ...users]);
+  if (isSupabaseStoreConfigured()) {
+    await insertSupabaseUser(user);
+  } else {
+    await mutateUserStore((users) => [user, ...users]);
+  }
 
   return publicUser(user);
 }
 
 export async function findStoredUserByEmail(email: string) {
-  const store = await readUserStore();
   const cleanEmail = normalizeEmail(email);
+
+  if (isSupabaseStoreConfigured()) {
+    return findSupabaseUserByEmail(cleanEmail);
+  }
+
+  const store = await readUserStore();
 
   return store.users.find((user) => user.email === cleanEmail) || null;
 }
 
 export async function findUserById(userId: string) {
+  if (isSupabaseStoreConfigured()) {
+    const user = await findSupabaseUserById(userId);
+
+    return user ? publicUser(user) : null;
+  }
+
   const store = await readUserStore();
   const user = store.users.find((storedUser) => storedUser.id === userId);
 
