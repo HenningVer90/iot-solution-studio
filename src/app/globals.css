@@ -1557,16 +1557,29 @@ li {
   margin-bottom: 0;
 }
 
-.builderPanelHeader a {
+.builderPanelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.builderPanelActions a,
+.builderPanelActions button {
   display: inline-flex;
   align-items: center;
   min-height: 42px;
+  border: 0;
   border-radius: 999px;
   background: var(--teal-deep);
   color: #ffffff;
   font-size: 0.86rem;
   font-weight: 950;
   padding: 0 16px;
+}
+
+.builderPanelActions button {
+  background: var(--ink);
 }
 
 .builderComparisonGrid {
@@ -5384,6 +5397,10 @@ textarea {
 
   .builderPanelHeader {
     flex-direction: column;
+  }
+
+  .builderPanelActions {
+    justify-content: flex-start;
   }
 
   .builderComparisonGrid {

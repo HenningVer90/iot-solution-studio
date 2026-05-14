@@ -21,14 +21,26 @@ Why:
 ## Implementation Notes
 
 - `DeviceConfigurator` now includes an embed panel below the planning canvas.
+- `DeviceConfigurator` can also copy the current canvas as importable Node-RED flow JSON. This is the safest first "pull through" step because the user can inspect the generated flow before deploying it.
 - Set `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` only when there is a safe browser URL to show. This value is public, so never put API tokens or credentials in it.
 - If FlowFuse or Node-RED blocks iframe embedding, keep the panel but change the CTA to open the authenticated builder in a new tab.
 - Keep any FlowFuse API token server-only in a future variable such as `FLOWFUSE_API_TOKEN`.
+- Future direct deploy can use Node-RED's Admin API or FlowFuse APIs after `NODE_RED_ADMIN_URL` and `NODE_RED_ADMIN_TOKEN` are configured server-side. Do not push directly to a live flow without a preview/confirmation step because Node-RED flow deployment can affect running automations.
+
+## Current Flow Export Behavior
+
+- Builds a Node-RED tab named `IoT Studio generated flow`.
+- Adds a safe `inject` node that simulates telemetry.
+- Converts every placed widget into a `function` node containing its layer, signal, role, and installation note.
+- Connects the nodes in the same ordered data-flow sequence used by the configuration canvas animation.
+- Ends with a `debug` node so the user can inspect the generated stack payload before wiring real MQTT, HTTP, dashboard, or device nodes.
 
 ## Sources
 
 - Node-RED official about page: https://nodered.org/about/
 - Node-RED official home page: https://nodered.org/
+- Node-RED user guide: https://nodered.org/docs/user-guide/
+- Node-RED Admin API: https://nodered.org/docs/api/admin/
 - FlowFuse platform features: https://flowfuse.com/platform/features/
 - FlowFuse Device Agent docs: https://flowfuse.com/docs/device-agent/introduction/
 - n8n docs: https://docs.n8n.io/

@@ -110,6 +110,7 @@
 - Fullscreen/resizable/hardware sourcing checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - New-window/Milesight checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - IoT builder/data-flow checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after the configurator changes. Started local dev server with hidden `npm.cmd run dev`; `Invoke-WebRequest http://localhost:3000/configurations` returned `200`. Chrome headless screenshots were captured to `%TEMP%\iot-configurations-smoke-3.png` and `%TEMP%\iot-configurations-builder-panel.png`; the first visible viewport shows the empty canvas guidance, no fixed layer rail on the canvas, and layer labels only inside the palette.
+- Node-RED pull-through checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed. Started local dev server with hidden `npm.cmd run dev`; `Invoke-WebRequest http://localhost:3000/configurations` returned `200`. Chrome headless screenshot `%TEMP%\iot-configurations-node-red-flow.png` confirmed the `Copy Node-RED flow` action is visible in the configuration workspace header.
 - Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
@@ -136,6 +137,7 @@
 - Current full-screen walkthrough prompt: user still reports the Configuration tab does not open fullscreen. Added dedicated `src/app/configurations/page.tsx`, changed top nav link to `/configurations`, and updated `DeviceConfigurator` to treat `/configurations` as workspace mode. This is more reliable than query-string workspace mode on `/`.
 - Current IoT builder/data-flow prompt: removed the fixed canvas layer rail (`Sense`, `Edge`, `Network`, `Cloud`, `Operate`) and moved layer intelligence into the widget palette using inferred device layers. Added animated SVG telemetry pulses between ordered placed widgets, added a FlowFuse/Node-RED builder recommendation and optional `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` embed slot, changed double-click hardware options to prioritize South African supplier searches (RS South Africa, Communica, Mantech, PiShop) before global distributor comparison, and documented the builder decision in `docs/iot-builder-embed.md`.
 - Current git status before final commit: modified `.env.example`, `docs/hardware-sourcing.md`, `docs/milesight-setup.md`, `src/app/globals.css`, `src/components/DeviceConfigurator.tsx`; new `docs/iot-builder-embed.md`; plus this `handoff.md` update.
+- Current Node-RED pull-through prompt: user asked whether the configured flow can pull through to Node-RED. Implemented a safe first milestone in `DeviceConfigurator`: `Copy Node-RED flow` converts placed widgets into importable Node-RED JSON with a tab, comment, simulated inject node, one function node per widget containing layer/signal/install metadata, and a debug node. Added future env placeholders `NODE_RED_ADMIN_URL` and `NODE_RED_ADMIN_TOKEN`; direct Admin API/FlowFuse deployment is not yet implemented.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -148,6 +150,7 @@
 - Payment integration is not implemented; paywall prompts are UI/product gates only.
 - FlowFuse/Node-RED is currently a documented and UI-level recommendation only. No FlowFuse account, Node-RED instance, iframe URL, or secure token exchange is wired yet.
 - Animated data-flow is visual-only and follows the ordered placed widgets by stage/x-position. It does not yet represent real telemetry values or user-drawn connection lines.
+- Node-RED export is importable JSON copied to clipboard. Direct push into a running Node-RED/FlowFuse instance still needs a server-side deploy endpoint, authentication, preview/confirmation, and merge strategy so existing live flows are not overwritten accidentally.
 
 ## Open Questions / Risks
 - Should the first visual stay as the new component architecture map, or should a true interactive 3D/digital-twin engine return later as a second/paid view?
@@ -173,4 +176,5 @@
 - Next product step after config builder: connect manual configurations to saved projects and/or let the AI blueprint use the manually assembled device stack as context.
 - If continuing the configuration workspace, next implement real connection semantics: let users connect widgets explicitly, persist the graph in Supabase, and use that graph as context for AI blueprints and FlowFuse/Node-RED flow generation.
 - If implementing the embedded builder next, create a FlowFuse project/instance, decide whether iframe embedding is allowed, set `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` only for a public-safe editor URL, and keep any FlowFuse API token server-only.
+- If implementing direct Node-RED deployment next, add a server-only API route that accepts the canvas graph, converts it to Node-RED flow JSON, authenticates with `NODE_RED_ADMIN_URL`/`NODE_RED_ADMIN_TOKEN`, previews the change, and only deploys after the user confirms.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.

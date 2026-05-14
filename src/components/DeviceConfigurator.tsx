@@ -52,6 +52,17 @@ type HardwareOption = {
   href: string;
 };
 
+type NodeRedNode = {
+  id: string;
+  type: string;
+  z?: string;
+  name?: string;
+  wires?: string[][];
+  x?: number;
+  y?: number;
+  [key: string]: unknown;
+};
+
 type DeviceLayerId =
   | "sense"
   | "edge"
@@ -525,6 +536,144 @@ function getLayeredPalette(layerId: DeviceLayerId) {
 
 function getIndefiniteArticle(value: string) {
   return /^[aeiou]/i.test(value) ? "an" : "a";
+}
+
+function buildNodeRedId(seed: string) {
+  let hash = 0;
+
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (Math.imul(31, hash) + seed.charCodeAt(index)) >>> 0;
+  }
+
+  return hash.toString(16).padStart(8, "0");
+}
+
+function buildNodeRedFunction(device: DeviceDefinition, layer: DeviceLayer, index: number) {
+  const event = {
+    deviceId: device.id,
+    name: device.name,
+    layer: layer.label,
+    role: device.role,
+    signal: device.signal,
+    installNote: device.installNote,
+    topic: `iot-studio/${layer.id}/${device.id}`,
+    sequence: index + 1
+  };
+
+  return [
+    `const event = ${JSON.stringify(event, null, 2)};`,
+    "const currentPayload = typeof msg.payload === \"object\" && msg.payload !== null ? msg.payload : {};",
+    "const previousStack = Array.isArray(currentPayload.generatedStack) ? currentPayload.generatedStack : [];",
+    "msg.topic = event.topic;",
+    "msg.payload = {",
+    "  ...currentPayload,",
+    "  lastDevice: event,",
+    "  generatedStack: previousStack.concat(event),",
+    "  source: \"IoT Solution Studio\"",
+    "};",
+    "return msg;"
+  ].join("\n");
+}
+
+function buildNodeRedFlow(placements: PlacedDevice[]) {
+  const orderedDevices = getOrderedPlacements(placements).flatMap((placement) => {
+    const device = getDevice(placement.deviceId);
+
+    return device ? [{ device, placement }] : [];
+  });
+  const flowId = buildNodeRedId(`iot-studio-flow-${orderedDevices.length}`);
+  const injectId = buildNodeRedId(`${flowId}-inject`);
+  const debugId = buildNodeRedId(`${flowId}-debug`);
+  const functionNodeIds = orderedDevices.map(({ placement }, index) =>
+    buildNodeRedId(`${placement.instanceId}-${index}`)
+  );
+  const lastPlacement = orderedDevices.at(-1)?.placement;
+  const flowNodes: NodeRedNode[] = [
+    {
+      id: flowId,
+      type: "tab",
+      label: "IoT Studio generated flow",
+      disabled: false,
+      info:
+        "Generated from IoT Solution Studio. Import this JSON into Node-RED as a starter telemetry flow, then replace simulated payloads with real MQTT/HTTP/device nodes."
+    },
+    {
+      id: buildNodeRedId(`${flowId}-comment`),
+      type: "comment",
+      z: flowId,
+      name: "Generated from IoT Solution Studio",
+      info:
+        "This flow mirrors the planned device stack. It is intentionally safe: it simulates telemetry and does not trigger physical outputs until you replace nodes deliberately.",
+      x: 250,
+      y: 60,
+      wires: []
+    },
+    {
+      id: injectId,
+      type: "inject",
+      z: flowId,
+      name: "Simulate telemetry input",
+      props: [
+        { p: "payload" },
+        { p: "topic", vt: "str" }
+      ],
+      repeat: "",
+      crontab: "",
+      once: false,
+      onceDelay: 0.1,
+      topic: "iot-studio/simulated-telemetry",
+      payload: JSON.stringify({
+        generatedAt: new Date().toISOString(),
+        source: "IoT Solution Studio",
+        deviceCount: orderedDevices.length
+      }),
+      payloadType: "json",
+      x: 140,
+      y: 150,
+      wires: [[functionNodeIds[0] || debugId]]
+    }
+  ];
+
+  orderedDevices.forEach(({ device, placement }, index) => {
+    const layer = getDeviceLayer(device);
+
+    flowNodes.push({
+      id: functionNodeIds[index],
+      type: "function",
+      z: flowId,
+      name: `${index + 1}. ${layer.label}: ${device.name}`,
+      func: buildNodeRedFunction(device, layer, index),
+      outputs: 1,
+      timeout: 0,
+      noerr: 0,
+      initialize: "",
+      finalize: "",
+      libs: [],
+      x: Math.round(160 + placement.x * 10),
+      y: Math.round(80 + placement.y * 6),
+      wires: [[functionNodeIds[index + 1] || debugId]]
+    });
+  });
+
+  flowNodes.push({
+    id: debugId,
+    type: "debug",
+    z: flowId,
+    name: "View generated IoT stack",
+    active: true,
+    tosidebar: true,
+    console: false,
+    tostatus: false,
+    complete: "payload",
+    targetType: "msg",
+    statusVal: "",
+    statusType: "auto",
+    x: lastPlacement ? Math.round(400 + lastPlacement.x * 10) : 380,
+    y: lastPlacement ? Math.round(80 + lastPlacement.y * 6) : 150,
+    wires: []
+  });
+
+  return flowNodes;
 }
 
 function isPlacedDevice(value: unknown): value is PlacedDevice {
@@ -1088,6 +1237,25 @@ export function DeviceConfigurator() {
     }
   }
 
+  async function copyNodeRedFlow() {
+    if (placedDevices.length === 0) {
+      setCopyStatus("Add at least one device before copying a Node-RED flow.");
+
+      return;
+    }
+
+    const nodeRedFlow = JSON.stringify(buildNodeRedFlow(placedDevices), null, 2);
+
+    try {
+      await navigator.clipboard.writeText(nodeRedFlow);
+      setCopyStatus(
+        "Node-RED flow JSON copied. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+      );
+    } catch {
+      setCopyStatus("Clipboard is unavailable in this browser.");
+    }
+  }
+
   return (
     <section
       className={`configuratorBand${isFullscreen ? " isFullscreen" : ""}`}
@@ -1130,6 +1298,9 @@ export function DeviceConfigurator() {
           </button>
           <button type="button" onClick={() => void copyConfigurationBrief()}>
             Copy build brief
+          </button>
+          <button type="button" onClick={() => void copyNodeRedFlow()}>
+            Copy Node-RED flow
           </button>
         </div>
       </div>
@@ -1399,9 +1570,14 @@ export function DeviceConfigurator() {
               databases, edge gateways, dashboards, and remote device management.
             </p>
           </div>
-          <a href="https://flowfuse.com/" target="_blank" rel="noreferrer">
-            Review FlowFuse
-          </a>
+          <div className="builderPanelActions">
+            <button type="button" onClick={() => void copyNodeRedFlow()}>
+              Copy Node-RED flow
+            </button>
+            <a href="https://flowfuse.com/" target="_blank" rel="noreferrer">
+              Review FlowFuse
+            </a>
+          </div>
         </div>
 
         <div className="builderComparisonGrid">
