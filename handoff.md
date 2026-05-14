@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Make the configurations/studio builder pop out fullscreen, make widgets resizable on the canvas, and recommend IoT hardware providers for double-click hardware/cost options.
+- Current user request: Fix the configurations workspace so it opens a real new browser window, add Milesight products, and guide setup step by step.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -33,6 +33,7 @@
 - `supabase/schema.sql`: SQL schema to run in Supabase before Vercel deploy.
 - `docs/cloud-deployment.md`: Cloud setup steps, env vars, and deployment verification checklist.
 - `docs/hardware-sourcing.md`: Recommendation notes for future live hardware sourcing APIs and double-click widget UX.
+- `docs/milesight-setup.md`: Step-by-step Milesight product and Development Platform API setup notes.
 - `src/app/api/projects/*`: Saved project CRUD endpoints protected by current user.
 - `src/lib/projectSchema.ts` and `src/types/project.ts`: Saved project validation/types, including user ownership.
 - `docs/*.md`: Product, architecture, monetization, marketing, API, learning, backlog, and visual design notes.
@@ -72,6 +73,9 @@
 - Added top nav `Configurations` link and a manual drag-and-drop IoT device configuration builder between the guide library and AI studio.
 - Upgraded the configuration builder with fullscreen mode, resizable placed widgets, keyboard resize shortcuts, double-click hardware sourcing panels, and static provider estimate cards.
 - Added hardware sourcing integration notes recommending Nexar/Octopart first, then Mouser/DigiKey/Farnell/RS paths.
+- Added real browser-window launch for the configuration workspace via `window.open`, with same-page fullscreen fallback if popups are blocked.
+- Added Milesight product widgets to the device palette: WS303, EM500-UDL, AM103, VS121, CT10x, UG65, UG67, UC300, and UC51x.
+- Added local configuration persistence so the workspace window can restore the current canvas from browser storage.
 
 ## Git Status / Notable Uncommitted Changes
 - At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
@@ -100,6 +104,7 @@
 - Production login fix checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed after the Supabase grant/schema and auth error-handling changes.
 - Configuration builder checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - Fullscreen/resizable/hardware sourcing checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
+- New-window/Milesight checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
@@ -121,6 +126,7 @@
 - Current deployment-flow explanation prompt: clarify that local code changes only reach Vercel production when committed and pushed to GitHub, unless manually deployed with Vercel CLI/dashboard. Supabase is separate: DB changes can happen immediately if SQL/migrations are run directly against Supabase, regardless of GitHub. Local `npm.cmd run dev` hot reload only affects localhost.
 - Current commit-for-redeploy prompt: `git status --short` was clean before updating this handoff. Latest code was already pushed through commit `101d686`; only `handoff.md` was updated for this prompt, then should be committed and pushed.
 - Current fullscreen/resizable/hardware prompt: implemented fullscreen toggle for `DeviceConfigurator`, body scroll lock/Escape close, resizable placed widgets via resize grip and +/- keyboard shortcuts, double-click sourcing panel with provider estimate cards, supplier search links, and hardware sourcing docs. Recommended provider path based on official docs: Nexar/Octopart first for multi-distributor supply data, Mouser/DigiKey direct APIs after, Farnell/element14 as additional direct catalog, RS for local/eProcurement context.
+- Current new-window/Milesight prompt: changed the configuration action to open a real popup/browser window using `window.open(...?configuratorWindow=1#configurations...)`; if blocked, it falls back to fullscreen in-page. Added Milesight widgets and a Milesight setup doc. Verified against official Milesight docs: Milesight IoT product families include LoRaWAN sensors/gateways/controllers, and the Milesight Development Platform API requires Groups/Applications, authentication info, access token, then API requests/webhooks.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.

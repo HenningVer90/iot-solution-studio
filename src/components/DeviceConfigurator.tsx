@@ -19,6 +19,7 @@ type DeviceCategory =
 type DeviceDefinition = {
   id: string;
   name: string;
+  brand?: string;
   category: DeviceCategory;
   icon: string;
   role: string;
@@ -27,6 +28,7 @@ type DeviceDefinition = {
   budget: number;
   accent: string;
   stage: number;
+  sourceUrl?: string;
 };
 
 type PlacedDevice = {
@@ -84,6 +86,76 @@ const categories: Array<{ id: DeviceCategory; label: string; copy: string }> = [
 ];
 
 const devicePalette: DeviceDefinition[] = [
+  {
+    id: "milesight-ws303",
+    name: "Milesight WS303 leak sensor",
+    brand: "Milesight",
+    category: "sensor",
+    icon: "MS",
+    role: "LoRaWAN mini leak detection sensor for pumps, pipes, tanks, restrooms, and plant rooms.",
+    signal: "Leak event, alarm status, battery, LoRaWAN uplink",
+    installNote: "Pair with a Milesight gateway or LoRaWAN network server before client deployment.",
+    budget: 760,
+    accent: "#36b4c7",
+    stage: 1,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
+    id: "milesight-em500-udl",
+    name: "Milesight EM500-UDL level sensor",
+    brand: "Milesight",
+    category: "sensor",
+    icon: "UDL",
+    role: "Ultrasonic distance and level monitoring for tanks, dams, bins, and reservoirs.",
+    signal: "Distance, fill level, low/high threshold, battery",
+    installNote: "Use the outdoor mounting guidance and verify measurement range against the site.",
+    budget: 2350,
+    accent: "#7bd38a",
+    stage: 1,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
+    id: "milesight-am103",
+    name: "Milesight AM103 IAQ sensor",
+    brand: "Milesight",
+    category: "sensor",
+    icon: "IAQ",
+    role: "LoRaWAN indoor air-quality sensor for temperature, humidity, and CO2-aware spaces.",
+    signal: "Indoor air quality, comfort trends, occupancy context",
+    installNote: "Place at breathing height and away from vents, windows, and direct sunlight.",
+    budget: 1850,
+    accent: "#8ed8ff",
+    stage: 1,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
+    id: "milesight-vs121",
+    name: "Milesight VS121 occupancy sensor",
+    brand: "Milesight",
+    category: "sensor",
+    icon: "PPL",
+    role: "AI workplace occupancy sensor for space usage, energy logic, and utilization planning.",
+    signal: "Occupancy count, people presence, utilization trend",
+    installNote: "Review privacy expectations and mounting coverage before collecting occupancy data.",
+    budget: 4200,
+    accent: "#c8b6ff",
+    stage: 1,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
+    id: "milesight-ct10x",
+    name: "Milesight CT10x current transformer",
+    brand: "Milesight",
+    category: "sensor",
+    icon: "CT",
+    role: "Smart current transformer for circuit monitoring and energy visibility.",
+    signal: "Current, circuit runtime, abnormal load trend",
+    installNote: "Use a qualified electrician for distribution-board installation.",
+    budget: 980,
+    accent: "#e3aa2f",
+    stage: 1,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
   {
     id: "water-level",
     name: "Tank or level sensor",
@@ -157,6 +229,20 @@ const devicePalette: DeviceDefinition[] = [
     stage: 1
   },
   {
+    id: "milesight-uc300",
+    name: "Milesight UC300 IoT controller",
+    brand: "Milesight",
+    category: "controller",
+    icon: "UC",
+    role: "LoRaWAN and 4G IoT controller for industrial I/O, Modbus, and field automation.",
+    signal: "Input states, output commands, controller health, Modbus values",
+    installNote: "Keep automation rules conservative until monitoring and manual overrides are proven.",
+    budget: 3300,
+    accent: "#6fa0ff",
+    stage: 2,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
     id: "esp32-node",
     name: "ESP32 sensor node",
     category: "controller",
@@ -181,6 +267,20 @@ const devicePalette: DeviceDefinition[] = [
     stage: 2
   },
   {
+    id: "milesight-uc51x",
+    name: "Milesight UC51x valve controller",
+    brand: "Milesight",
+    category: "actuator",
+    icon: "UCV",
+    role: "LoRaWAN solenoid-valve controller for irrigation, leak response, and water control.",
+    signal: "Valve command, control state, battery, manual override",
+    installNote: "Use fail-safe logic and physical bypass before controlling real water flow.",
+    budget: 2450,
+    accent: "#ffbd70",
+    stage: 6,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
     id: "relay-module",
     name: "Relay controller",
     category: "actuator",
@@ -203,6 +303,34 @@ const devicePalette: DeviceDefinition[] = [
     budget: 1450,
     accent: "#ffbd70",
     stage: 6
+  },
+  {
+    id: "milesight-ug65",
+    name: "Milesight UG65 indoor gateway",
+    brand: "Milesight",
+    category: "network",
+    icon: "UG",
+    role: "Indoor LoRaWAN gateway for smart buildings, offices, retail, and controlled spaces.",
+    signal: "LoRaWAN packets, gateway health, network server forwarding",
+    installNote: "Use PoE where possible and test coverage from the final mounting location.",
+    budget: 5200,
+    accent: "#78d2ff",
+    stage: 3,
+    sourceUrl: "https://www.milesight.com/iot/"
+  },
+  {
+    id: "milesight-ug67",
+    name: "Milesight UG67 outdoor gateway",
+    brand: "Milesight",
+    category: "network",
+    icon: "UG67",
+    role: "Outdoor LoRaWAN gateway for farms, estates, campuses, tanks, and remote sensor coverage.",
+    signal: "Wide-area LoRaWAN packets, gateway health, backhaul state",
+    installNote: "Plan antenna height, weather exposure, lightning protection, and backhaul power.",
+    budget: 7800,
+    accent: "#9b8cff",
+    stage: 3,
+    sourceUrl: "https://www.milesight.com/iot/"
   },
   {
     id: "wifi-router",
@@ -311,6 +439,8 @@ const starterKitIds = [
   "operations-dashboard"
 ];
 
+const configurationStorageKey = "iot-solution-studio.configuration.v1";
+
 const dropZones = [
   { label: "Sense", left: 9, top: 12 },
   { label: "Edge", left: 27, top: 12 },
@@ -344,6 +474,23 @@ function getDevice(deviceId: string) {
   return devicePalette.find((device) => device.id === deviceId) || null;
 }
 
+function isPlacedDevice(value: unknown): value is PlacedDevice {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const placement = value as Partial<PlacedDevice>;
+
+  return (
+    typeof placement.instanceId === "string" &&
+    typeof placement.deviceId === "string" &&
+    typeof placement.width === "number" &&
+    typeof placement.x === "number" &&
+    typeof placement.y === "number" &&
+    Boolean(getDevice(placement.deviceId))
+  );
+}
+
 function getPlacedDeviceStyle(device: DeviceDefinition, placement: PlacedDevice) {
   return {
     "--device-accent": device.accent,
@@ -368,6 +515,10 @@ function getDefaultWidgetWidth(device: DeviceDefinition) {
 function buildSupplierSearchUrl(provider: string, query: string) {
   const encodedQuery = encodeURIComponent(query);
 
+  if (provider === "Milesight") {
+    return `https://www.milesight.com/iot/?search=${encodedQuery}`;
+  }
+
   if (provider === "Mouser") {
     return `https://www.mouser.com/c/?q=${encodedQuery}`;
   }
@@ -387,6 +538,21 @@ function buildHardwareOptions(device: DeviceDefinition): HardwareOption[] {
   const query = `${device.name} ${categorySearchTerms[device.category]}`;
 
   return [
+    ...(device.brand === "Milesight"
+      ? [
+          {
+            provider: "Milesight official",
+            title: "Official product and platform path",
+            price: `${formatCurrency(Math.round(device.budget * 0.9))} - ${formatCurrency(
+              Math.round(device.budget * 1.25)
+            )}`,
+            availability: "Best for product fit, datasheets, gateways, cloud platform setup, and partner sourcing.",
+            fit:
+              "Use Milesight first for branded LoRaWAN stacks, then compare distributor pricing through Octopart or local partners.",
+            href: device.sourceUrl || buildSupplierSearchUrl("Milesight", query)
+          }
+        ]
+      : []),
     {
       provider: "Nexar / Octopart",
       title: "Compare authorized distributor offers",
@@ -419,6 +585,15 @@ function buildHardwareOptions(device: DeviceDefinition): HardwareOption[] {
       fit:
         "Useful when we want purchasing automation after the planning experience proves value.",
       href: buildSupplierSearchUrl("DigiKey", query)
+    },
+    {
+      provider: "Milesight ecosystem",
+      title: "LoRaWAN sensors, gateways, and controllers",
+      price: device.brand === "Milesight" ? "Official product family" : "Brand fit check",
+      availability: "Use when the solution needs a deployable LoRaWAN hardware stack rather than raw components.",
+      fit:
+        "Good for smart building, water leak, air quality, people sensing, agriculture, and gateway-based deployments.",
+      href: buildSupplierSearchUrl("Milesight", query)
     },
     {
       provider: "RS / Farnell local check",
@@ -460,14 +635,43 @@ function getOrderedPlacements(placements: PlacedDevice[]) {
   });
 }
 
+function getInitialPlacedDevices() {
+  if (typeof window === "undefined") {
+    return [];
+  }
+
+  try {
+    const savedConfiguration = localStorage.getItem(configurationStorageKey);
+
+    if (!savedConfiguration) {
+      return [];
+    }
+
+    const parsed = JSON.parse(savedConfiguration) as unknown;
+
+    return Array.isArray(parsed) ? parsed.filter(isPlacedDevice).slice(0, 40) : [];
+  } catch {
+    return [];
+  }
+}
+
+function shouldOpenInWorkspaceMode() {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return new URLSearchParams(window.location.search).get("configuratorWindow") === "1";
+}
+
 export function DeviceConfigurator() {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const resizeCleanupRef = useRef<(() => void) | null>(null);
-  const [placedDevices, setPlacedDevices] = useState<PlacedDevice[]>([]);
+  const [placedDevices, setPlacedDevices] =
+    useState<PlacedDevice[]>(getInitialPlacedDevices);
   const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(null);
   const [dragPayload, setDragPayload] = useState<string | null>(null);
   const [isDropTarget, setIsDropTarget] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(shouldOpenInWorkspaceMode);
   const [sourcingDeviceId, setSourcingDeviceId] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const selectedPlacement =
@@ -500,6 +704,26 @@ export function DeviceConfigurator() {
           "This configuration has sensing, edge, connectivity, cloud, dashboard, and control coverage.",
           "Review installation safety, local regulations, and supplier availability before buying."
         ];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(configurationStorageKey, JSON.stringify(placedDevices));
+    } catch {
+      console.warn("Configuration could not be saved locally.");
+    }
+  }, [placedDevices]);
+
+  useEffect(() => {
+    if (!isFullscreen) {
+      return;
+    }
+
+    window.setTimeout(() => {
+      document
+        .getElementById("configurations")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  }, [isFullscreen]);
 
   useEffect(() => {
     return () => {
@@ -672,6 +896,37 @@ export function DeviceConfigurator() {
     setCopyStatus("Opened hardware sourcing options for the selected widget.");
   }
 
+  function openWorkspaceWindow() {
+    if (typeof window === "undefined") {
+      setIsFullscreen(true);
+
+      return;
+    }
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.set("configuratorWindow", "1");
+    url.hash = "configurations";
+
+    const popup = window.open(
+      url.toString(),
+      "iot-solution-studio-configurations",
+      "popup=yes,width=1500,height=960,left=80,top=40,resizable=yes,scrollbars=yes"
+    );
+
+    if (popup) {
+      popup.focus();
+      setCopyStatus("Opened the configuration workspace in a new browser window.");
+
+      return;
+    }
+
+    setIsFullscreen(true);
+    setCopyStatus(
+      "Your browser blocked the new window, so the workspace opened fullscreen here."
+    );
+  }
+
   function getDropPosition(event: DragEvent<HTMLDivElement>) {
     const bounds = canvasRef.current?.getBoundingClientRect();
 
@@ -752,6 +1007,9 @@ export function DeviceConfigurator() {
           </p>
         </div>
         <div className="configuratorActions">
+          <button type="button" onClick={openWorkspaceWindow}>
+            Open workspace window
+          </button>
           <button
             type="button"
             aria-pressed={isFullscreen}
@@ -808,6 +1066,9 @@ export function DeviceConfigurator() {
                         {device.name}
                       </strong>
                       <p>{device.role}</p>
+                      {device.brand ? (
+                        <small className="deviceBrand">{device.brand} product</small>
+                      ) : null}
                       <button type="button" onClick={() => addDevice(device.id)}>
                         Add
                       </button>
@@ -902,7 +1163,14 @@ export function DeviceConfigurator() {
               >
                 <span className="placedDeviceNumber">{index + 1}</span>
                 <strong>{device.name}</strong>
-                <small>{categories.find((category) => category.id === device.category)?.label}</small>
+                <small>
+                  {device.brand
+                    ? `${device.brand} ${categories
+                        .find((category) => category.id === device.category)
+                        ?.label.toLowerCase()}`
+                    : categories.find((category) => category.id === device.category)
+                        ?.label}
+                </small>
                 <span
                   className="resizeHandle"
                   aria-hidden="true"

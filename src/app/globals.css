@@ -1195,6 +1195,18 @@ li {
   line-height: 1.42;
 }
 
+.deviceBrand {
+  justify-self: start;
+  border: 1px solid rgba(13, 81, 75, 0.16);
+  border-radius: 999px;
+  background: rgba(22, 124, 114, 0.08);
+  color: var(--teal-deep);
+  font-size: 0.68rem;
+  font-weight: 950;
+  padding: 5px 8px;
+  text-transform: uppercase;
+}
+
 .deviceCard button {
   justify-self: start;
   background: rgba(20, 32, 38, 0.08);

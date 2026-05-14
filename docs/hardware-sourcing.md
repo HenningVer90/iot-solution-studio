@@ -6,6 +6,7 @@ Start with Nexar/Octopart for the double-click hardware options workflow. It is 
 
 Add direct distributor APIs after the product proves demand:
 
+- Milesight Development Platform API: useful when the app needs to manage Milesight devices, monitor status, invoke device services, and receive device events through webhooks.
 - Mouser Search API: useful for exact part lookup, product detail, availability, images, datasheets, and price breaks.
 - DigiKey APIs: useful for product information, real-time price/availability, quoting, and later ordering workflows.
 - Farnell/element14 Product Search API: useful as another direct catalog path, with JSON/REST product search and pricing data.
@@ -25,6 +26,9 @@ Double-clicking a placed configuration widget should open a hardware sourcing pa
 Suggested future variables:
 
 ```env
+MILESIGHT_CLIENT_ID=
+MILESIGHT_CLIENT_SECRET=
+MILESIGHT_WEBHOOK_SECRET=
 NEXAR_CLIENT_ID=
 NEXAR_CLIENT_SECRET=
 MOUSER_API_KEY=
