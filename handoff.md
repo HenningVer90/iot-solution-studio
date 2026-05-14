@@ -138,6 +138,7 @@
 - Current IoT builder/data-flow prompt: removed the fixed canvas layer rail (`Sense`, `Edge`, `Network`, `Cloud`, `Operate`) and moved layer intelligence into the widget palette using inferred device layers. Added animated SVG telemetry pulses between ordered placed widgets, added a FlowFuse/Node-RED builder recommendation and optional `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` embed slot, changed double-click hardware options to prioritize South African supplier searches (RS South Africa, Communica, Mantech, PiShop) before global distributor comparison, and documented the builder decision in `docs/iot-builder-embed.md`.
 - Current git status before final commit: modified `.env.example`, `docs/hardware-sourcing.md`, `docs/milesight-setup.md`, `src/app/globals.css`, `src/components/DeviceConfigurator.tsx`; new `docs/iot-builder-embed.md`; plus this `handoff.md` update.
 - Current Node-RED pull-through prompt: user asked whether the configured flow can pull through to Node-RED. Implemented a safe first milestone in `DeviceConfigurator`: `Copy Node-RED flow` converts placed widgets into importable Node-RED JSON with a tab, comment, simulated inject node, one function node per widget containing layer/signal/install metadata, and a debug node. Added future env placeholders `NODE_RED_ADMIN_URL` and `NODE_RED_ADMIN_TOKEN`; direct Admin API/FlowFuse deployment is not yet implemented.
+- Current Node-RED preservation question: user asked whether the built construction can pull into Node-RED without replacing existing Node-RED components. Answer: yes, the safe design is append/merge, not replace. The next implementation should fetch existing Node-RED flows, append or update a namespaced `IoT Studio - <project>` tab/subflow with stable IDs and metadata, preserve all unrelated nodes unchanged, show a diff/preview, then deploy only after confirmation. Warn that naive full-flow POSTs can overwrite existing flows if not merged carefully.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -151,6 +152,7 @@
 - FlowFuse/Node-RED is currently a documented and UI-level recommendation only. No FlowFuse account, Node-RED instance, iframe URL, or secure token exchange is wired yet.
 - Animated data-flow is visual-only and follows the ordered placed widgets by stage/x-position. It does not yet represent real telemetry values or user-drawn connection lines.
 - Node-RED export is importable JSON copied to clipboard. Direct push into a running Node-RED/FlowFuse instance still needs a server-side deploy endpoint, authentication, preview/confirmation, and merge strategy so existing live flows are not overwritten accidentally.
+- For Node-RED integration, the main risk is accidental replacement of existing live flows. Do not implement direct deployment as a blind overwrite; use a merge strategy that only manages the IoT Studio-owned tab/subflow and backs up the current flow set first.
 
 ## Open Questions / Risks
 - Should the first visual stay as the new component architecture map, or should a true interactive 3D/digital-twin engine return later as a second/paid view?
@@ -177,4 +179,5 @@
 - If continuing the configuration workspace, next implement real connection semantics: let users connect widgets explicitly, persist the graph in Supabase, and use that graph as context for AI blueprints and FlowFuse/Node-RED flow generation.
 - If implementing the embedded builder next, create a FlowFuse project/instance, decide whether iframe embedding is allowed, set `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` only for a public-safe editor URL, and keep any FlowFuse API token server-only.
 - If implementing direct Node-RED deployment next, add a server-only API route that accepts the canvas graph, converts it to Node-RED flow JSON, authenticates with `NODE_RED_ADMIN_URL`/`NODE_RED_ADMIN_TOKEN`, previews the change, and only deploys after the user confirms.
+- Preferred Node-RED deploy behavior: create a new managed tab on first deploy, update only that managed tab on later deploys, keep user-created Node-RED nodes untouched, and offer "export only" as the fallback.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.
