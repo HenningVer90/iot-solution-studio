@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: User is on Vercel import/create project screen for `iot-solution-studio` with Next.js preset and environment variables panel open. Guide them through adding required env vars, confirming root/build settings, and deploying. Must update and commit this handoff after the prompt exchange.
+- Current user request: User cannot copy their OpenAI key and asked assistant to give it to them. Do not print secrets into chat. Confirmed local `.env.local` has `OPENAI_API_KEY` set, starts with `sk-proj...`, and length is 164. Guide user to copy it locally to clipboard or create/rotate a key from OpenAI dashboard.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -100,6 +100,7 @@
 - Current Supabase screen guidance prompt: repo was clean. Read `supabase/schema.sql`; user needs to run that SQL in Supabase SQL Editor, then copy Project URL and service role key from project settings/API into Vercel env vars.
 - Current Vercel project-list prompt: repo was clean and `git ls-remote --heads origin main` confirmed `6263ef4` on GitHub. The screenshot is the Vercel project switcher showing existing projects only; `iot-solution-studio` must be imported with Create Project before it appears there.
 - Current Vercel import screen prompt: repo was clean. User is on correct Vercel create/import screen; project name `iot-solution-studio`, preset `Next.js`, root directory `./`. Next action is add env vars `OPENAI_API_KEY`, `OPENAI_MODEL`, `AUTH_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, then deploy.
+- Current OpenAI key prompt: repo was clean. Checked `.env.local` with masked output only; `OPENAI_API_KEY` exists, starts `sk-proj...`, length 164. Do not expose key in chat; safe next step is clipboard copy command or user creates a new key at OpenAI dashboard.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
