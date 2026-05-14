@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Add a top `Configurations` tab that lets users pick IoT devices and drag/drop them into their own solution architecture.
+- Current user request: Explain why local Codex changes appear in Vercel/Supabase, and clarify when GitHub commits/pushes are required.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -114,6 +114,7 @@
 - Current deployment success prompt: user screenshot shows Vercel "Congratulations! You just deployed a new project" for IoT Solution Studio. Next instructions should be: click Continue to Dashboard, open/visit the deployment URL, test signup/login, generate a blueprint, save a project, reload, and confirm saved project persists. Remind that the Vercel coding agent plugin panel is optional and can be ignored for now.
 - Current production login error prompt: deployed app showed `Unexpected end of JSON input` on login. Used Supabase tools to list projects; actual project ref is `lbeuhjijbhbtkaqnjtgv`, while Vercel screenshot showed typo URL `https://lbeuhjjbhbtkaqnjtgv.supabase.co`. Correct `SUPABASE_URL` is `https://lbeuhjijbhbtkaqnjtgv.supabase.co`. Supabase tables exist but `app_users` has 0 rows, so local accounts will not exist in cloud unless recreated/migrated. Applied live migration `grant_app_tables_to_service_role`, verified service-role grants, patched auth/project APIs and frontend JSON parsing, updated docs, and reran checks.
 - Current configurations-builder prompt: implemented `DeviceConfigurator`, added `Configurations` nav link, inserted the builder before the studio, and styled it in `globals.css`. It supports dragging palette devices to a canvas, moving placed devices, loading a balanced starter kit, clearing the canvas, selecting/removing devices, seeing readiness/estimate, and copying a build brief.
+- Current deployment-flow explanation prompt: clarify that local code changes only reach Vercel production when committed and pushed to GitHub, unless manually deployed with Vercel CLI/dashboard. Supabase is separate: DB changes can happen immediately if SQL/migrations are run directly against Supabase, regardless of GitHub. Local `npm.cmd run dev` hot reload only affects localhost.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
