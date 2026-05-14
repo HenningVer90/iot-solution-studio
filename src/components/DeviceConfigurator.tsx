@@ -660,7 +660,10 @@ function shouldOpenInWorkspaceMode() {
     return false;
   }
 
-  return new URLSearchParams(window.location.search).get("configuratorWindow") === "1";
+  return (
+    window.location.pathname === "/configurations" ||
+    new URLSearchParams(window.location.search).get("configuratorWindow") === "1"
+  );
 }
 
 export function DeviceConfigurator() {
@@ -903,9 +906,8 @@ export function DeviceConfigurator() {
       return;
     }
 
-    const url = new URL(window.location.href);
+    const url = new URL("/configurations", window.location.origin);
 
-    url.searchParams.set("configuratorWindow", "1");
     url.hash = "configurations";
 
     const popup = window.open(

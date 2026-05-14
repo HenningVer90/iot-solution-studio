@@ -2001,7 +2001,7 @@ export function SolutionWorkspace() {
             <a href="#pricing">Pricing</a>
             <a href="#how-it-works">Workflow</a>
             <a
-              href="/?configuratorWindow=1#configurations"
+              href="/configurations"
               target="_blank"
               rel="noreferrer"
             >

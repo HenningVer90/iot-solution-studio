@@ -14,6 +14,7 @@
 
 ## Important Files
 - `src/components/SolutionWorkspace.tsx`: Main client app shell, landing page, auth UI, pricing/free usage gates, smart problem detection, guide buttons, blueprint generation flow, saved project actions, and result rendering.
+- `src/app/configurations/page.tsx`: Dedicated configuration workspace route that renders only `DeviceConfigurator`.
 - `src/components/ThreeDScenePanel.tsx`: First visual output after a blueprint. Currently renders a clear IoT component architecture map with layers for sensors, edge control, connectivity, cloud/storage, analytics/rules, and user interface.
 - `src/components/TelemetryDashboard.tsx`: Premium simulated command-center dashboard preview generated from the detected use case.
 - `src/components/DeviceConfigurator.tsx`: Manual IoT configuration builder with device palette, drag/drop canvas, starter kit, selected-device inspector, stack-readiness score, rough prototype estimate, and copyable build brief.
@@ -77,6 +78,7 @@
 - Added Milesight product widgets to the device palette: WS303, EM500-UDL, AM103, VS121, CT10x, UG65, UG67, UC300, and UC51x.
 - Added local configuration persistence so the workspace window can restore the current canvas from browser storage.
 - Updated the top nav `Configurations` link to open `/?configuratorWindow=1#configurations` in a new tab/window so it automatically loads the fullscreen configuration workspace instead of only scrolling to the section.
+- Added a dedicated `/configurations` page and changed the top nav to open that route in a new tab. This avoids ambiguity from the home-page anchor and always starts the configurator in workspace mode.
 
 ## Git Status / Notable Uncommitted Changes
 - At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
@@ -129,6 +131,7 @@
 - Current fullscreen/resizable/hardware prompt: implemented fullscreen toggle for `DeviceConfigurator`, body scroll lock/Escape close, resizable placed widgets via resize grip and +/- keyboard shortcuts, double-click sourcing panel with provider estimate cards, supplier search links, and hardware sourcing docs. Recommended provider path based on official docs: Nexar/Octopart first for multi-distributor supply data, Mouser/DigiKey direct APIs after, Farnell/element14 as additional direct catalog, RS for local/eProcurement context.
 - Current new-window/Milesight prompt: changed the configuration action to open a real popup/browser window using `window.open(...?configuratorWindow=1#configurations...)`; if blocked, it falls back to fullscreen in-page. Added Milesight widgets and a Milesight setup doc. Verified against official Milesight docs: Milesight IoT product families include LoRaWAN sensors/gateways/controllers, and the Milesight Development Platform API requires Groups/Applications, authentication info, access token, then API requests/webhooks.
 - Current top-nav fullscreen prompt: root cause is `SolutionWorkspace` still had `<a href="#configurations">Configurations</a>`. Patched it to open `/?configuratorWindow=1#configurations` with `target="_blank"` so the nav item itself opens the dedicated fullscreen workspace route/state.
+- Current full-screen walkthrough prompt: user still reports the Configuration tab does not open fullscreen. Added dedicated `src/app/configurations/page.tsx`, changed top nav link to `/configurations`, and updated `DeviceConfigurator` to treat `/configurations` as workspace mode. This is more reliable than query-string workspace mode on `/`.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
