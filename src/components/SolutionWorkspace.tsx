@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { CostSavingsDashboard } from "@/components/CostSavingsDashboard";
+import { DeviceConfigurator } from "@/components/DeviceConfigurator";
 import { LearningPathPanel } from "@/components/LearningPathPanel";
 import { ProposalExportPanel } from "@/components/ProposalExportPanel";
 import { SimulationPanel } from "@/components/SimulationPanel";
@@ -1999,6 +2000,7 @@ export function SolutionWorkspace() {
             <a href="#audiences">Audience</a>
             <a href="#pricing">Pricing</a>
             <a href="#how-it-works">Workflow</a>
+            <a href="#configurations">Configurations</a>
             <a href="#studio">Studio</a>
             {solution ? <a href="#learning-path">Learning path</a> : null}
           </div>
@@ -2359,6 +2361,8 @@ export function SolutionWorkspace() {
           ))}
         </div>
       </section>
+
+      <DeviceConfigurator />
 
       <section className="studioIntro" id="studio">
         <p className="sectionKicker">Live MVP</p>

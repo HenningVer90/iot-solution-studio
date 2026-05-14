@@ -485,6 +485,7 @@ li {
 .pricingBand,
 .exampleBand,
 .studioIntro,
+.configuratorBand,
 .workspace,
 .finalCta {
   width: min(1320px, calc(100% - 40px));
@@ -1009,6 +1010,416 @@ li {
 .signalGrid button:hover,
 .saveProjectButton:hover:not(:disabled) {
   background: var(--teal-deep);
+}
+
+.configuratorBand {
+  padding: 72px 0 30px;
+}
+
+.configuratorIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: end;
+  margin-bottom: 22px;
+}
+
+.configuratorIntro h2 {
+  max-width: 760px;
+}
+
+.configuratorIntro p:not(.sectionKicker) {
+  max-width: 780px;
+}
+
+.configuratorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.configuratorActions button,
+.deviceCard button,
+.deviceInspectorCard button {
+  min-height: 42px;
+  border-radius: 999px;
+  font-weight: 950;
+}
+
+.configuratorActions button {
+  border: 1px solid rgba(13, 81, 75, 0.18);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  padding: 0 16px;
+}
+
+.configuratorActions button:first-child,
+.configuratorActions button:last-child {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.configuratorShell {
+  display: grid;
+  grid-template-columns: minmax(270px, 320px) minmax(420px, 1fr) minmax(280px, 330px);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.devicePalette,
+.configurationCanvas,
+.configurationInspector {
+  border: 1px solid rgba(20, 32, 38, 0.14);
+  border-radius: calc(var(--radius) + 8px);
+  box-shadow: var(--shadow);
+}
+
+.devicePalette,
+.configurationInspector {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(238, 244, 240, 0.82)),
+    var(--surface);
+  padding: 18px;
+}
+
+.devicePalette h3,
+.configurationInspector h3,
+.devicePalette p,
+.configurationInspector p {
+  margin-bottom: 0;
+}
+
+.paletteGroup {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 32, 38, 0.1);
+}
+
+.paletteGroup > div:first-child {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.paletteGroup span,
+.deviceInspectorCard > span {
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.paletteGroup small {
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.paletteDeviceList {
+  display: grid;
+  gap: 8px;
+}
+
+.deviceCard {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid rgba(20, 32, 38, 0.12);
+  border-left: 5px solid var(--device-accent);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.78);
+  padding: 12px;
+}
+
+.deviceCard:hover {
+  border-color: rgba(22, 124, 114, 0.28);
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
+}
+
+.deviceCard strong {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.18;
+}
+
+.deviceCard strong span {
+  display: inline-grid;
+  min-width: 38px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--device-accent), white 34%);
+  color: var(--ink);
+  font-size: 0.66rem;
+  font-weight: 950;
+}
+
+.deviceCard p {
+  margin-bottom: 0;
+  font-size: 0.82rem;
+  line-height: 1.42;
+}
+
+.deviceCard button {
+  justify-self: start;
+  background: rgba(20, 32, 38, 0.08);
+  color: var(--ink);
+  padding: 0 13px;
+}
+
+.configurationCanvas {
+  position: relative;
+  min-height: 720px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(97, 211, 162, 0.22), transparent 15rem),
+    radial-gradient(circle at 80% 18%, rgba(142, 216, 255, 0.2), transparent 18rem),
+    linear-gradient(145deg, #092f31 0%, #0f514a 48%, #132a35 100%);
+}
+
+.configurationCanvas.isDropTarget {
+  outline: 3px solid rgba(212, 149, 31, 0.66);
+  outline-offset: 5px;
+}
+
+.canvasGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.36;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(circle at center, black, transparent 86%);
+}
+
+.dropZoneRail span {
+  position: absolute;
+  z-index: 2;
+  translate: -50% 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  padding: 7px 11px;
+  text-transform: uppercase;
+}
+
+.configurationLinks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.configurationLinks line {
+  stroke: rgba(145, 232, 255, 0.76);
+  stroke-dasharray: 8 9;
+  stroke-linecap: round;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 9px rgba(145, 232, 255, 0.45));
+}
+
+.canvasEmptyState {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 3;
+  width: min(420px, calc(100% - 48px));
+  translate: -50% -50%;
+  border: 1px dashed rgba(255, 255, 255, 0.34);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 28px;
+  text-align: center;
+}
+
+.canvasEmptyState strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffffff;
+  font-size: 1.4rem;
+}
+
+.canvasEmptyState p {
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.placedDevice {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  min-width: 142px;
+  max-width: 190px;
+  translate: -50% -50%;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 6px solid var(--device-accent);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(238, 244, 240, 0.86));
+  box-shadow:
+    0 24px 42px rgba(0, 0, 0, 0.28),
+    0 0 0 7px color-mix(in srgb, var(--device-accent), transparent 78%);
+  color: var(--ink);
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.placedDevice:hover,
+.placedDevice.isSelected {
+  box-shadow:
+    0 26px 48px rgba(0, 0, 0, 0.32),
+    0 0 0 8px color-mix(in srgb, var(--device-accent), transparent 58%);
+  transform: translateY(-2px);
+}
+
+.placedDevice span {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--device-accent), white 24%);
+  font-size: 0.76rem;
+  font-weight: 950;
+}
+
+.placedDevice strong {
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+
+.placedDevice small {
+  color: var(--muted);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.readinessGauge {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle, #ffffff 0 35%, transparent 36%),
+    conic-gradient(var(--teal) var(--readiness, 0%), rgba(20, 32, 38, 0.1) 0);
+}
+
+.readinessGauge span {
+  color: var(--teal-deep);
+  font-size: 2.7rem;
+  font-weight: 950;
+  line-height: 1;
+}
+
+.readinessGauge p {
+  margin-bottom: 0;
+  color: var(--ink);
+  font-weight: 950;
+}
+
+.configurationStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.configurationStats article,
+.deviceInspectorCard,
+.configurationChecklist {
+  border: 1px solid rgba(20, 32, 38, 0.12);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 14px;
+}
+
+.configurationStats strong {
+  display: block;
+  color: var(--teal-deep);
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.configurationStats span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.deviceInspectorCard {
+  display: grid;
+  gap: 12px;
+}
+
+.deviceInspectorCard h3,
+.deviceInspectorCard p {
+  margin-bottom: 0;
+}
+
+.deviceInspectorCard dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.deviceInspectorCard div {
+  display: grid;
+  gap: 4px;
+}
+
+.deviceInspectorCard dt {
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.deviceInspectorCard dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.deviceInspectorCard button {
+  background: var(--ink);
+  color: #ffffff;
+  padding: 0 14px;
+}
+
+.configurationChecklist {
+  display: grid;
+  gap: 10px;
+}
+
+.configurationChecklist p,
+.configurationStatus {
+  margin-bottom: 0;
+  border-left: 4px solid var(--amber);
+  background: rgba(255, 248, 238, 0.82);
+  padding: 10px 12px;
+}
+
+.configurationStatus {
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-weight: 900;
 }
 
 .studioIntro {
@@ -4481,6 +4892,15 @@ textarea {
     grid-template-columns: 1fr 1fr;
   }
 
+  .configuratorShell {
+    grid-template-columns: minmax(260px, 0.82fr) minmax(420px, 1.18fr);
+  }
+
+  .configurationInspector {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(180px, 0.45fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
   .conductorPanel {
     grid-template-columns: 1fr;
   }
@@ -4559,6 +4979,7 @@ textarea {
   .pricingBand,
   .exampleBand,
   .guideBand,
+  .configuratorBand,
   .studioIntro,
   .workspace,
   .finalCta,
@@ -4584,6 +5005,9 @@ textarea {
   .authForm,
   .authSignedIn,
   .workspace,
+  .configuratorIntro,
+  .configuratorShell,
+  .configurationInspector,
   .cardsGrid,
   .simulationGrid,
   .simOutcome,
@@ -4611,6 +5035,24 @@ textarea {
 
   .promptGrid button {
     min-height: 92px;
+  }
+
+  .configuratorIntro {
+    align-items: start;
+  }
+
+  .configuratorActions {
+    justify-content: flex-start;
+  }
+
+  .configurationCanvas {
+    min-height: 560px;
+  }
+
+  .placedDevice {
+    min-width: 124px;
+    max-width: 152px;
+    padding: 10px;
   }
 
   .emptyState {

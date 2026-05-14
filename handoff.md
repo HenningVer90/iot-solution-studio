@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Deployed Vercel app shows `Unexpected end of JSON input` when logging in. Root cause found: Vercel `SUPABASE_URL` screenshot used `https://lbeuhjjbhbtkaqnjtgv.supabase.co`, but the actual Supabase project ref is `lbeuhjijbhbtkaqnjtgv`, so the correct URL is `https://lbeuhjijbhbtkaqnjtgv.supabase.co`. Also harden auth/project APIs and frontend JSON parsing so production failures return readable errors.
+- Current user request: Add a top `Configurations` tab that lets users pick IoT devices and drag/drop them into their own solution architecture.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -16,6 +16,7 @@
 - `src/components/SolutionWorkspace.tsx`: Main client app shell, landing page, auth UI, pricing/free usage gates, smart problem detection, guide buttons, blueprint generation flow, saved project actions, and result rendering.
 - `src/components/ThreeDScenePanel.tsx`: First visual output after a blueprint. Currently renders a clear IoT component architecture map with layers for sensors, edge control, connectivity, cloud/storage, analytics/rules, and user interface.
 - `src/components/TelemetryDashboard.tsx`: Premium simulated command-center dashboard preview generated from the detected use case.
+- `src/components/DeviceConfigurator.tsx`: Manual IoT configuration builder with device palette, drag/drop canvas, starter kit, selected-device inspector, stack-readiness score, rough prototype estimate, and copyable build brief.
 - `src/components/LearningPathPanel.tsx`: Guided learning path modules, completion/progress UI, lesson popout behavior.
 - `src/components/CostSavingsDashboard.tsx`: Interactive cost/savings playground.
 - `src/components/SimulationPanel.tsx`: Playable simulation for solution assumptions/outcomes.
@@ -67,6 +68,7 @@
 - `AUTH_SECRET` is now required in production; local development still falls back to the development-only secret.
 - Added explicit Supabase Data API grants for `service_role` in `supabase/schema.sql` and applied them to the live Supabase project.
 - Hardened auth/project API routes and frontend response parsing so failed production API calls return useful messages instead of `Unexpected end of JSON input`.
+- Added top nav `Configurations` link and a manual drag-and-drop IoT device configuration builder between the guide library and AI studio.
 
 ## Git Status / Notable Uncommitted Changes
 - At handoff authoring before the requested final commit, `git status --short` showed modified docs, APIs, CSS, core components, project store/schema/types, plus new auth files.
@@ -93,6 +95,7 @@
 - `npm.cmd run lint`: passed.
 - `npm.cmd run build`: passed. Next.js generated static `/` plus API routes.
 - Production login fix checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed after the Supabase grant/schema and auth error-handling changes.
+- Configuration builder checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed.
 - Browser DOM checks confirmed the new component map renders labels: "Generated IoT component architecture", "Things and sensors", "Cloud and storage", "Rules and analytics", "User interface", "Telemetry flow".
 - Browser DOM checks confirmed old internal/client-inappropriate labels were removed: "Monetization timing", "Earn the upgrade", "Value before checkout", "Agent conductor", "Inline campaign line".
 - Current cloud-hosting planning prompt: checked `git status --short` and repo was clean before updating this handoff. Inspected `src/lib/authStore.ts`, `src/lib/projectStore.ts`, and `src/lib/openaiClient.ts`; confirmed auth/projects are file-backed under `.data` and OpenAI uses `OPENAI_API_KEY` plus `OPENAI_MODEL`.
@@ -110,6 +113,7 @@
 - Current Vercel env-var final check prompt: user screenshot now shows all five required vars: `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-5.5`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `AUTH_SECRET`, all scoped to Production and Preview. Next action is click Deploy, then verify signup/login, blueprint generation, and save project on the Vercel URL. Because `SUPABASE_SERVICE_ROLE_KEY` and `AUTH_SECRET` were visible in screenshot/chat context, recommend rotating them after the first successful deployment test.
 - Current deployment success prompt: user screenshot shows Vercel "Congratulations! You just deployed a new project" for IoT Solution Studio. Next instructions should be: click Continue to Dashboard, open/visit the deployment URL, test signup/login, generate a blueprint, save a project, reload, and confirm saved project persists. Remind that the Vercel coding agent plugin panel is optional and can be ignored for now.
 - Current production login error prompt: deployed app showed `Unexpected end of JSON input` on login. Used Supabase tools to list projects; actual project ref is `lbeuhjijbhbtkaqnjtgv`, while Vercel screenshot showed typo URL `https://lbeuhjjbhbtkaqnjtgv.supabase.co`. Correct `SUPABASE_URL` is `https://lbeuhjijbhbtkaqnjtgv.supabase.co`. Supabase tables exist but `app_users` has 0 rows, so local accounts will not exist in cloud unless recreated/migrated. Applied live migration `grant_app_tables_to_service_role`, verified service-role grants, patched auth/project APIs and frontend JSON parsing, updated docs, and reran checks.
+- Current configurations-builder prompt: implemented `DeviceConfigurator`, added `Configurations` nav link, inserted the builder before the studio, and styled it in `globals.css`. It supports dragging palette devices to a canvas, moving placed devices, loading a balanced starter kit, clearing the canvas, selecting/removing devices, seeing readiness/estimate, and copying a build brief.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -131,6 +135,7 @@
 - If the repo is not visible in Vercel import, user should check correct Vercel team/scope, correct GitHub account, then GitHub Settings > Applications/Installed GitHub Apps > Vercel > Configure > Repository access and add `HenningVer90/iot-solution-studio`.
 - If the Vercel project switcher does not show the app, click Create Project; do not look for it in the switcher until it has been imported from GitHub.
 - Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
+- Manual configurations are currently frontend-only. If users should keep them after payment, next step is to persist configurations with projects in Supabase.
 
 ## Exact Next Steps For The Next Assistant
 - First, update this `handoff.md` after reading the next user prompt, because the user explicitly requested it be updated after every prompt exchange.
@@ -140,4 +145,5 @@
 - Investigate the stale React `useEffect` dependency warning only if it appears in a fresh browser session.
 - Decide with the user whether to implement real payments, production auth/database, or interactive 3D as the next monetizable milestone.
 - Next deployment step: guide the user to Vercel Project Settings -> Environment Variables, edit `SUPABASE_URL` to `https://lbeuhjijbhbtkaqnjtgv.supabase.co`, save for Production/Preview, redeploy, then test signup/login/save-project on the Vercel URL.
+- Next product step after config builder: connect manual configurations to saved projects and/or let the AI blueprint use the manually assembled device stack as context.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.
