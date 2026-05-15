@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { CostSavingsDashboard } from "@/components/CostSavingsDashboard";
 import { DeviceConfigurator } from "@/components/DeviceConfigurator";
 import { LearningPathPanel } from "@/components/LearningPathPanel";
@@ -2283,6 +2284,7 @@ export function SolutionWorkspace() {
         <div className="navRight">
           <div className="navLinks">
             <a href="#audiences">Audience</a>
+            <Link href="/company">Company</Link>
             <a href="#pricing">Pricing</a>
             <a href="#how-it-works">Workflow</a>
             <a
