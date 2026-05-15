@@ -25,19 +25,49 @@ const workflow = [
   "Use the blueprint to discuss, prototype, or hand off the project."
 ];
 
-const sampleComponents = [
-  "Temperature and humidity sensor inside the cold room",
-  "Door-open sensor for after-hours events",
-  "LTE-M or LoRaWAN gateway depending on coverage",
-  "Alert rule for temperature rise and long door-open periods",
-  "Dashboard view for daily high, low, and incident history"
-];
-
-const sampleLearningPath = [
-  "Understand sensor placement and calibration basics",
-  "Choose connectivity based on site coverage and power",
-  "Map data flow from sensor to alert to dashboard",
-  "Create a Node-RED starter flow for escalation logic"
+const sampleBlueprints = [
+  {
+    title: "Cold-room temperature monitoring.",
+    problem: "Temperature rises after midnight and stock risk is only noticed in the morning.",
+    summary:
+      "The first blueprint would compare a simple alerting build, a dashboard-led monitoring build, and a more resilient setup with backup connectivity.",
+    components: [
+      "Temperature and humidity sensor inside the cold room",
+      "Door-open sensor for after-hours events",
+      "LTE-M or LoRaWAN gateway depending on coverage",
+      "Alert rule for temperature rise and long door-open periods",
+      "Dashboard view for daily high, low, and incident history"
+    ],
+    learningPath: [
+      "Understand sensor placement and calibration basics",
+      "Choose connectivity based on site coverage and power",
+      "Map data flow from sensor to alert to dashboard",
+      "Create a Node-RED starter flow for escalation logic"
+    ],
+    outcome:
+      "A consultant can use this as a discovery starter, while a learner gets a clear project path with sensor, connectivity, alert, and dashboard decisions explained."
+  },
+  {
+    title: "Tank-level monitoring for farms and facilities.",
+    problem: "A water tank runs low without warning and staff only react after pumps or operations are affected.",
+    summary:
+      "The first blueprint would compare ultrasonic level sensing, pressure-based measurement, and a rugged outdoor setup with low-power connectivity.",
+    components: [
+      "Ultrasonic or pressure level sensor matched to tank type",
+      "Battery or solar-powered controller for outdoor sites",
+      "LoRaWAN, Sigfox, or LTE-M connection based on coverage",
+      "Low-level and abnormal-drop alerts for operations staff",
+      "Dashboard trend for refill cycles and pump run patterns"
+    ],
+    learningPath: [
+      "Understand level-sensing tradeoffs and mounting constraints",
+      "Choose enclosure, power, and connectivity for outdoor reliability",
+      "Map alert thresholds to operational response steps",
+      "Create a Node-RED flow for low-level and rapid-drop escalation"
+    ],
+    outcome:
+      "A farm, facility, or installer can discuss sensor placement, connectivity, alerts, and maintenance before buying equipment."
+  }
 ];
 
 const signals = [
@@ -170,53 +200,48 @@ export default function CompanyPage() {
 
       <section className="companySampleBlueprint" id="sample" aria-labelledby="sample-heading">
         <div className="companySampleHeader">
-          <span>Sample Blueprint</span>
-          <h2 id="sample-heading">Cold-room temperature monitoring.</h2>
+          <span>Sample Blueprints</span>
+          <h2 id="sample-heading">Concrete examples for real monitoring problems.</h2>
           <p>
-            This is the kind of practical output a buyer, consultant, or learner
-            should understand before hardware is purchased or an installer is
-            briefed.
+            These are the kinds of practical outputs a buyer, consultant, or
+            learner should understand before hardware is purchased or an
+            installer is briefed.
           </p>
         </div>
-        <div className="companyBlueprintGrid">
-          <article className="companyBlueprintLead">
-            <span>Problem</span>
-            <h3>Temperature rises after midnight and stock risk is only noticed in the morning.</h3>
-            <p>
-              The first blueprint would compare a simple alerting build, a
-              dashboard-led monitoring build, and a more resilient setup with
-              backup connectivity.
-            </p>
-            <Link className="companyInlineLink" href="/#top">
-              Generate a similar plan
-            </Link>
-          </article>
-          <article className="companyBlueprintCard">
-            <span>Component Shortlist</span>
-            <ul>
-              {sampleComponents.map((component) => (
-                <li key={component}>{component}</li>
-              ))}
-            </ul>
-          </article>
-          <article className="companyBlueprintCard">
-            <span>Learning Path</span>
-            <ul>
-              {sampleLearningPath.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ul>
-          </article>
-          <article className="companyBlueprintCard companyBlueprintOutcome">
-            <span>Handoff</span>
-            <strong>Client-ready first discussion</strong>
-            <p>
-              A consultant can use this as a discovery starter, while a learner
-              gets a clear project path with sensor, connectivity, alert, and
-              dashboard decisions explained.
-            </p>
-          </article>
-        </div>
+        {sampleBlueprints.map((blueprint) => (
+          <div className="companyBlueprintGrid" key={blueprint.title}>
+            <article className="companyBlueprintLead">
+              <span>Problem</span>
+              <h3>{blueprint.problem}</h3>
+              <p>{blueprint.summary}</p>
+              <Link className="companyInlineLink" href="/#top">
+                Generate a similar plan
+              </Link>
+            </article>
+            <article className="companyBlueprintCard">
+              <span>Component Shortlist</span>
+              <strong>{blueprint.title}</strong>
+              <ul>
+                {blueprint.components.map((component) => (
+                  <li key={component}>{component}</li>
+                ))}
+              </ul>
+            </article>
+            <article className="companyBlueprintCard">
+              <span>Learning Path</span>
+              <ul>
+                {blueprint.learningPath.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            </article>
+            <article className="companyBlueprintCard companyBlueprintOutcome">
+              <span>Handoff</span>
+              <strong>Client-ready first discussion</strong>
+              <p>{blueprint.outcome}</p>
+            </article>
+          </div>
+        ))}
       </section>
 
       <section className="companyLearningBand" id="learning" aria-labelledby="learning-heading">

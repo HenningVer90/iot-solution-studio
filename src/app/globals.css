@@ -6312,6 +6312,11 @@ textarea {
   grid-template-columns: minmax(280px, 0.92fr) repeat(2, minmax(220px, 0.7fr));
   gap: 14px;
   align-items: stretch;
+  margin-top: 14px;
+}
+
+.companyBlueprintGrid:first-of-type {
+  margin-top: 0;
 }
 
 .companyBlueprintLead,
@@ -6356,6 +6361,12 @@ textarea {
   display: grid;
   gap: 8px;
   padding-left: 18px;
+}
+
+.companyBlueprintCard > strong {
+  color: var(--ink);
+  font-size: 1.04rem;
+  line-height: 1.25;
 }
 
 .companyBlueprintCard li {
