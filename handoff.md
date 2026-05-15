@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Fix the configuration/FlowFuse experience: prefer FlowFuse over Node-RED in the UI, make the migration buttons actually do something, clarify what the learning `Pop out` buttons do, and show completion/progress so users understand what they have achieved.
+- Current user request: Give `vermaas.henning@gmail.com` unlimited founder usage, add an admin user-management tab for that account, switch the configurator from direct FlowFuse migration to embedded Node-RED with FlowFuse as a later management handoff, auto-populate the configuration canvas from generated blueprints, and make rules/dashboard pricing quote-based rather than fake fixed hardware prices.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -80,13 +80,14 @@
 - Updated the top nav `Configurations` link to open `/?configuratorWindow=1#configurations` in a new tab/window so it automatically loads the fullscreen configuration workspace instead of only scrolling to the section.
 - Added a dedicated `/configurations` page and changed the top nav to open that route in a new tab. This avoids ambiguity from the home-page anchor and always starts the configurator in workspace mode.
 - Replaced fixed canvas layer labels with inferred palette layers, added animated telemetry-flow SVG pulses between placed devices, added a FlowFuse/Node-RED embed recommendation panel, and moved hardware sourcing toward South African supplier-first price discovery.
-- Current FlowFuse refinement: changed visible configurator copy/buttons to prefer FlowFuse, replaced `Copy Node-RED flow` CTAs with `Migrate to FlowFuse` / `Prepare migration`, added `Open FlowFuse`, added FlowFuse migration readiness percent and milestone cards, and kept the exported flow Node-RED-compatible for FlowFuse import.
+- Previous FlowFuse refinement: temporarily changed visible configurator copy/buttons to prefer FlowFuse and added FlowFuse migration readiness. This was superseded by the current Node-RED-first handoff decision below.
 - Current learning path refinement: changed unclear `Pop out` lesson buttons to `Open guide`, added active-module percent completion, and added per-lesson done/step labels so the user sees progress and button intent.
+- Current founder/admin and Node-RED refinement: added `src/lib/accountAccess.ts`, made `vermaas.henning@gmail.com` a founder account with unlimited free usage and upgrade bypasses, added `/api/admin/users` for founder-only user listing/invites/password resets/plan trial assignment, and added a founder-only `Users` admin tab in the UI. Reworked `DeviceConfigurator` so generated blueprints auto-seed the canvas, Node-RED is the embedded working flow editor, FlowFuse is the later handoff/management path, and cloud/interface items show quote-based implementation scope instead of misleading fixed prices.
 
 ## Git Status / Notable Uncommitted Changes
-- Before the current final commit, `git status --short --branch` showed `main...origin/main` with modified files: `docs/iot-builder-embed.md`, `src/app/globals.css`, `src/components/DeviceConfigurator.tsx`, `src/components/LearningPathPanel.tsx`.
+- Before the current final commit, `git status --short --branch` showed `main...origin/main` with modified `.env.example`, `docs/iot-builder-embed.md`, `handoff.md`, `src/app/globals.css`, `src/components/DeviceConfigurator.tsx`, `src/components/SolutionWorkspace.tsx`, `src/lib/authStore.ts`, `src/lib/supabaseStore.ts`, plus new `src/app/api/admin/users/route.ts` and `src/lib/accountAccess.ts`.
 - Git also prints warnings that it cannot access `C:\Users\Verma/.config/git/ignore` due permission denied; status still works.
-- This handoff task should end with the FlowFuse/learning changes and this handoff committed and pushed, leaving `git status --short` clean.
+- This handoff task should end with the founder/admin, Node-RED embed, quote-based pricing, and handoff updates committed and pushed, leaving `git status --short` clean.
 
 ## Commands Run And Results
 - `git branch --show-current`: `main`
@@ -130,7 +131,8 @@
 - Current Node-RED pull-through prompt: user asked whether the configured flow can pull through to Node-RED. Implemented a safe first milestone in `DeviceConfigurator`: `Copy Node-RED flow` converts placed widgets into importable Node-RED JSON with a tab, comment, simulated inject node, one function node per widget containing layer/signal/install metadata, and a debug node. Added future env placeholders `NODE_RED_ADMIN_URL` and `NODE_RED_ADMIN_TOKEN`; direct Admin API/FlowFuse deployment is not yet implemented.
 - Current Node-RED preservation question: user asked whether the built construction can pull into Node-RED without replacing existing Node-RED components. Answer: yes, the safe design is append/merge, not replace. The next implementation should fetch existing Node-RED flows, append or update a namespaced `IoT Studio - <project>` tab/subflow with stable IDs and metadata, preserve all unrelated nodes unchanged, show a diff/preview, then deploy only after confirmation. Warn that naive full-flow POSTs can overwrite existing flows if not merged carefully.
 - Current Node-RED install troubleshooting prompt: user pasted npm output lines into PowerShell and got parse errors. Installed Node-RED globally with `npm.cmd install -g node-red`; verified the installed shim exists at `C:\Users\Verma\AppData\Roaming\npm\node-red.cmd` and `& 'C:\Users\Verma\AppData\Roaming\npm\node-red.cmd' --version` reports Node-RED v4.1.10. If `node-red` is not recognized in a terminal, use the full shim path or restart PowerShell so PATH refreshes.
-- Current FlowFuse/preferred-builder prompt: patched `DeviceConfigurator`, `LearningPathPanel`, `globals.css`, and `docs/iot-builder-embed.md`; `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed. Started local dev server on `127.0.0.1:3000`; `Invoke-WebRequest http://127.0.0.1:3000/configurations` returned `200`, and the HTML contains `Migrate to FlowFuse` / `Prepare migration` but no longer contains `Copy Node-RED flow`.
+- Previous FlowFuse/preferred-builder prompt: patched `DeviceConfigurator`, `LearningPathPanel`, `globals.css`, and `docs/iot-builder-embed.md`; checks passed. This was superseded by the current Node-RED-first implementation.
+- Current founder/admin and Node-RED embed prompt: patched account access, auth store, Supabase store, admin API route, admin UI, configurator, docs, env example, and this handoff. `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed. Local smoke checks: `/configurations` contains `Build the working flow in Node-RED first`, `FlowFuse handoff`, and `Hardware estimate only`, and does not contain `Migrate to FlowFuse`; unauthenticated `/api/admin/users` returns `403 {"error":"Admin access required."}`.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.
@@ -141,9 +143,10 @@
 - Auth/project storage now supports Supabase for cloud. Live Supabase project has required tables and service-role grants, but Vercel must be updated to the correct `SUPABASE_URL` and redeployed before production auth can be retested.
 - Local `.data/*.json` fallback remains for development when Supabase env vars are absent.
 - Payment integration is not implemented; paywall prompts are UI/product gates only.
-- FlowFuse is now the preferred visible automation path and the app prepares a FlowFuse import package, but there is still no FlowFuse account/instance, iframe URL, secure token exchange, or direct deploy API wired yet.
+- Node-RED is now the preferred working automation builder. In development, the app defaults the Node-RED iframe/open action to `http://localhost:1880/`; in production set `NEXT_PUBLIC_NODE_RED_EDITOR_URL` to a hosted Node-RED editor URL. FlowFuse is now positioned as the managed handoff after the Node-RED flow is proven.
+- The founder/admin invite flow creates temporary credentials and copies invite text to the clipboard when available. It does not send real emails yet; wire an email provider later if automated invites are required.
 - Animated data-flow is visual-only and follows the ordered placed widgets by stage/x-position. It does not yet represent real telemetry values or user-drawn connection lines.
-- FlowFuse migration currently copies importable Node-RED-compatible JSON to the clipboard. Direct push into a running FlowFuse/Node-RED instance still needs a server-side deploy endpoint, authentication, preview/confirmation, and merge strategy so existing live flows are not overwritten accidentally.
+- Node-RED export currently copies importable JSON to the clipboard. Direct push into a running Node-RED instance still needs a server-side deploy endpoint, authentication, preview/confirmation, and merge strategy so existing live flows are not overwritten accidentally.
 - For Node-RED integration, the main risk is accidental replacement of existing live flows. Do not implement direct deployment as a blind overwrite; use a merge strategy that only manages the IoT Studio-owned tab/subflow and backs up the current flow set first.
 
 ## Open Questions / Risks
@@ -157,7 +160,7 @@
 - If the Vercel project switcher does not show the app, click Create Project; do not look for it in the switcher until it has been imported from GitHub.
 - Need avoid exhausting free blueprint counters during QA; reset storage or use a new test user/browser state if needed.
 - Manual configurations are currently frontend-only. If users should keep them after payment, next step is to persist configurations with projects in Supabase.
-- Need decide whether the first FlowFuse milestone is FlowFuse Cloud, self-hosted FlowFuse, or export-only until a managed instance exists.
+- Need decide where the hosted Node-RED instance will live for SaaS use and whether iframe embedding is allowed. FlowFuse should remain the management layer after the Node-RED build is ready.
 
 ## Exact Next Steps For The Next Assistant
 - First, update this `handoff.md` after reading the next user prompt, because the user explicitly requested it be updated after every prompt exchange.
@@ -169,7 +172,7 @@
 - Next deployment step: guide the user to Vercel Project Settings -> Environment Variables, edit `SUPABASE_URL` to `https://lbeuhjijbhbtkaqnjtgv.supabase.co`, save for Production/Preview, redeploy, then test signup/login/save-project on the Vercel URL.
 - Next product step after config builder: connect manual configurations to saved projects and/or let the AI blueprint use the manually assembled device stack as context.
 - If continuing the configuration workspace, next implement real connection semantics: let users connect widgets explicitly, persist the graph in Supabase, and use that graph as context for AI blueprints and FlowFuse/Node-RED flow generation.
-- If implementing the embedded builder next, create a FlowFuse project/instance, decide whether iframe embedding is allowed, set `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` only for a public-safe editor URL, and keep any FlowFuse API token server-only.
-- If implementing direct FlowFuse deployment next, add a server-only API route that accepts the canvas graph, converts it to Node-RED-compatible flow JSON, authenticates with FlowFuse/Node-RED credentials, previews the change, and only deploys after the user confirms.
-- Preferred FlowFuse deploy behavior: create a new managed tab on first deploy, update only that managed tab on later deploys, keep user-created FlowFuse/Node-RED nodes untouched, and offer "export only" as the fallback.
+- If implementing the hosted builder next, deploy or subscribe to a Node-RED instance, set `NEXT_PUBLIC_NODE_RED_EDITOR_URL`, and confirm whether iframe embedding works; if not, keep opening Node-RED in a new tab.
+- If implementing direct Node-RED deployment next, add a server-only API route that accepts the canvas graph, converts it to Node-RED flow JSON, authenticates with `NODE_RED_ADMIN_URL`/`NODE_RED_ADMIN_TOKEN`, previews the change, and only deploys after the user confirms.
+- Preferred Node-RED deploy behavior: create a new managed tab on first deploy, update only that managed tab on later deploys, keep user-created Node-RED nodes untouched, and offer "export only" as the fallback. FlowFuse migration should happen after the Node-RED flow is validated.
 - Before final handoff on future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.

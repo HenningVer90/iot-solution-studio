@@ -12,8 +12,11 @@ import {
   findSupabaseUserById,
   insertSupabaseUser,
   isSupabaseStoreConfigured,
+  listSupabaseUsers,
+  patchSupabaseUser,
   type SupabaseStoredUser
 } from "@/lib/supabaseStore";
+import { isFounderEmail } from "@/lib/accountAccess";
 import { promisify } from "util";
 import type { AuthUser } from "@/types/auth";
 
@@ -40,6 +43,12 @@ export type AuthCredentials = {
 
 export type SignupCredentials = AuthCredentials & {
   name: string;
+};
+
+export type AdminInviteInput = {
+  email: string;
+  name: string;
+  plan: AuthUser["plan"];
 };
 
 const scrypt = promisify(nodeScrypt);
@@ -81,6 +90,17 @@ function publicUser(user: StoredUser): AuthUser {
     name: user.name,
     createdAt: user.createdAt,
     plan: user.plan
+  };
+}
+
+function isValidPlan(value: string): value is AuthUser["plan"] {
+  return value === "free" || value === "builder" || value === "consultant";
+}
+
+function adminUser(user: StoredUser) {
+  return {
+    ...publicUser(user),
+    isFounder: isFounderEmail(user.email)
   };
 }
 
@@ -185,6 +205,10 @@ async function hashPassword(password: string) {
     passwordHash: derivedKey.toString("hex"),
     passwordSalt: salt
   };
+}
+
+function createTemporaryPassword() {
+  return `IoT-${randomBytes(9).toString("base64url")}-setup`;
 }
 
 async function verifyPassword(password: string, user: StoredUser) {
@@ -308,6 +332,150 @@ export async function createUser(credentials: SignupCredentials) {
   }
 
   return publicUser(user);
+}
+
+export function isAdminUser(user: AuthUser | null) {
+  return Boolean(user && isFounderEmail(user.email));
+}
+
+export async function listUsersForAdmin() {
+  if (isSupabaseStoreConfigured()) {
+    const users = await listSupabaseUsers();
+
+    return users.map(adminUser);
+  }
+
+  const store = await readUserStore();
+
+  return store.users.map(adminUser);
+}
+
+export async function updateUserPlan(userId: string, plan: string) {
+  if (!isValidPlan(plan)) {
+    throw new Error("Select a valid plan.");
+  }
+
+  if (isSupabaseStoreConfigured()) {
+    const updatedUser = await patchSupabaseUser(userId, { plan });
+
+    if (!updatedUser) {
+      throw new Error("User not found.");
+    }
+
+    return adminUser(updatedUser);
+  }
+
+  let updatedUser: StoredUser | null = null;
+
+  await mutateUserStore((users) =>
+    users.map((user) => {
+      if (user.id !== userId) {
+        return user;
+      }
+
+      updatedUser = {
+        ...user,
+        plan
+      };
+
+      return updatedUser;
+    })
+  );
+
+  if (!updatedUser) {
+    throw new Error("User not found.");
+  }
+
+  return adminUser(updatedUser);
+}
+
+export async function resetStoredUserPassword(userId: string) {
+  const temporaryPassword = createTemporaryPassword();
+  const passwordFields = await hashPassword(temporaryPassword);
+
+  if (isSupabaseStoreConfigured()) {
+    const updatedUser = await patchSupabaseUser(userId, passwordFields);
+
+    if (!updatedUser) {
+      throw new Error("User not found.");
+    }
+
+    return {
+      temporaryPassword,
+      user: adminUser(updatedUser)
+    };
+  }
+
+  let updatedUser: StoredUser | null = null;
+
+  await mutateUserStore((users) =>
+    users.map((user) => {
+      if (user.id !== userId) {
+        return user;
+      }
+
+      updatedUser = {
+        ...user,
+        ...passwordFields
+      };
+
+      return updatedUser;
+    })
+  );
+
+  if (!updatedUser) {
+    throw new Error("User not found.");
+  }
+
+  return {
+    temporaryPassword,
+    user: adminUser(updatedUser)
+  };
+}
+
+export async function inviteUserForAdmin(input: AdminInviteInput) {
+  const email = normalizeEmail(input.email);
+  const name = input.name.trim();
+
+  if (!name || name.length < 2) {
+    throw new Error("Enter a name with at least 2 characters.");
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Enter a valid email address.");
+  }
+
+  if (!isValidPlan(input.plan)) {
+    throw new Error("Select a valid plan.");
+  }
+
+  const existingUser = await findStoredUserByEmail(email);
+
+  if (existingUser) {
+    throw new Error("A user already exists for this email. Use reset password or assign a plan instead.");
+  }
+
+  const temporaryPassword = createTemporaryPassword();
+  const passwordFields = await hashPassword(temporaryPassword);
+  const user: StoredUser = {
+    id: randomUUID(),
+    email,
+    name: name.slice(0, 80),
+    createdAt: new Date().toISOString(),
+    plan: input.plan,
+    ...passwordFields
+  };
+
+  if (isSupabaseStoreConfigured()) {
+    await insertSupabaseUser(user);
+  } else {
+    await mutateUserStore((users) => [user, ...users]);
+  }
+
+  return {
+    temporaryPassword,
+    user: adminUser(user)
+  };
 }
 
 export async function findStoredUserByEmail(email: string) {

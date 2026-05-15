@@ -194,6 +194,51 @@ export async function insertSupabaseUser(user: SupabaseStoredUser) {
   return rows[0] ? fromUserRow(rows[0]) : user;
 }
 
+export async function listSupabaseUsers() {
+  const rows = await supabaseRequest<SupabaseUserRow[]>(
+    `app_users${buildQuery({
+      limit: "200",
+      order: "created_at.desc",
+      select: "id,email,name,created_at,plan,password_hash,password_salt"
+    })}`
+  );
+
+  return rows.map(fromUserRow);
+}
+
+export async function patchSupabaseUser(
+  userId: string,
+  update: Partial<Pick<SupabaseStoredUser, "plan" | "passwordHash" | "passwordSalt">>
+) {
+  const body: Partial<SupabaseUserRow> = {};
+
+  if (update.plan) {
+    body.plan = update.plan;
+  }
+
+  if (update.passwordHash) {
+    body.password_hash = update.passwordHash;
+  }
+
+  if (update.passwordSalt) {
+    body.password_salt = update.passwordSalt;
+  }
+
+  const rows = await supabaseRequest<SupabaseUserRow[]>(
+    `app_users${buildQuery({
+      id: `eq.${userId}`,
+      select: "id,email,name,created_at,plan,password_hash,password_salt"
+    })}`,
+    {
+      method: "PATCH",
+      body,
+      prefer: "return=representation"
+    }
+  );
+
+  return rows[0] ? fromUserRow(rows[0]) : null;
+}
+
 export async function listSupabaseProjects(ownerId: string) {
   const rows = await supabaseRequest<SupabaseProjectRow[]>(
     `saved_projects${projectSelectQuery({

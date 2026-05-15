@@ -20,6 +20,7 @@ import {
   type ContextInputs,
   type SavedProject
 } from "@/types/project";
+import { founderEmail, hasUnlimitedUsage, isFounderUser } from "@/lib/accountAccess";
 import {
   budgets,
   environments,
@@ -369,6 +370,16 @@ type AuthFormState = {
   name: string;
   email: string;
   password: string;
+};
+
+type AdminManagedUser = AuthUser & {
+  isFounder?: boolean;
+};
+
+type AdminInviteForm = {
+  email: string;
+  name: string;
+  plan: PricingPlanId;
 };
 
 function parseFreeUsage(rawValue: string | null): FreeUsage {
@@ -1112,6 +1123,10 @@ function isAuthUser(value: unknown): value is AuthUser {
   );
 }
 
+function isAdminManagedUser(value: unknown): value is AdminManagedUser {
+  return isAuthUser(value);
+}
+
 function extractUserFromPayload(payload: unknown) {
   if (!payload || typeof payload !== "object" || !("user" in payload)) {
     return null;
@@ -1120,6 +1135,51 @@ function extractUserFromPayload(payload: unknown) {
   const user = (payload as { user: unknown }).user;
 
   return isAuthUser(user) ? user : null;
+}
+
+function extractAdminUsersFromPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object" || !("users" in payload)) {
+    return [];
+  }
+
+  const users = (payload as { users: unknown }).users;
+
+  if (!Array.isArray(users)) {
+    return [];
+  }
+
+  return users.filter(isAdminManagedUser);
+}
+
+function extractAdminUserFromPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object" || !("user" in payload)) {
+    return null;
+  }
+
+  const user = (payload as { user: unknown }).user;
+
+  return isAdminManagedUser(user) ? user : null;
+}
+
+function extractTemporaryPasswordFromPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object" || !("temporaryPassword" in payload)) {
+    return "";
+  }
+
+  const temporaryPassword = (payload as { temporaryPassword: unknown })
+    .temporaryPassword;
+
+  return typeof temporaryPassword === "string" ? temporaryPassword : "";
+}
+
+function extractInviteTextFromPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object" || !("inviteText" in payload)) {
+    return "";
+  }
+
+  const inviteText = (payload as { inviteText: unknown }).inviteText;
+
+  return typeof inviteText === "string" ? inviteText : "";
 }
 
 async function readJsonPayload(response: Response) {
@@ -1196,6 +1256,14 @@ export function SolutionWorkspace() {
   });
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const [adminUsers, setAdminUsers] = useState<AdminManagedUser[]>([]);
+  const [adminStatus, setAdminStatus] = useState<string | null>(null);
+  const [adminInviteForm, setAdminInviteForm] = useState<AdminInviteForm>({
+    email: "",
+    name: "",
+    plan: "builder"
+  });
+  const [isAdminLoading, setIsAdminLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -1369,28 +1437,78 @@ export function SolutionWorkspace() {
         blueprintsUsed: 0,
         learningPreviewsUsed: 0
       };
+  const isFounderAccount = isFounderUser(authUser);
+  const hasUnlimitedFreeUsage = hasUnlimitedUsage(authUser);
   const freeBlueprintsRemaining = Math.max(
     0,
-    freeBlueprintLimit - activeFreeUsage.blueprintsUsed
+    hasUnlimitedFreeUsage
+      ? freeBlueprintLimit
+      : freeBlueprintLimit - activeFreeUsage.blueprintsUsed
   );
   const freeLearningPreviewsRemaining = Math.max(
     0,
-    freeLearningPreviewLimit - activeFreeUsage.learningPreviewsUsed
+    hasUnlimitedFreeUsage
+      ? freeLearningPreviewLimit
+      : freeLearningPreviewLimit - activeFreeUsage.learningPreviewsUsed
   );
   const freeSavedProjectsRemaining = Math.max(
     0,
-    freeSavedProjectLimit - (authUser ? savedProjects.length : 0)
+    hasUnlimitedFreeUsage
+      ? freeSavedProjectLimit
+      : freeSavedProjectLimit - (authUser ? savedProjects.length : 0)
   );
+  const freeBlueprintCounterLabel = hasUnlimitedFreeUsage
+    ? "Unlimited"
+    : `${freeBlueprintsRemaining} left`;
+  const freeLearningCounterLabel = hasUnlimitedFreeUsage
+    ? "Unlimited"
+    : `${freeLearningPreviewsRemaining} left`;
   const inferredPricingMarket = getPricingMarketFromRegion(form.region || "");
   const pricingMarket = manualPricingMarket || inferredPricingMarket;
   const pricingMarketDetails = pricingByMarket[pricingMarket];
   const builderPlanName = getBuilderPlanName(form.skillLevel);
   const builderPrice = getPlanPrice("builder", form.skillLevel, pricingMarket);
   const visibleUpgradePrompt =
-    upgradePrompt?.title === "You have used your 3 free blueprints." &&
-    freeBlueprintsRemaining > 0
+    hasUnlimitedFreeUsage ||
+    (upgradePrompt?.title === "You have used your 3 free blueprints." &&
+      freeBlueprintsRemaining > 0)
       ? null
       : upgradePrompt;
+
+  useEffect(() => {
+    const timer = window.setTimeout(async () => {
+      if (!isFounderAccount) {
+        setAdminUsers([]);
+
+        return;
+      }
+
+      setIsAdminLoading(true);
+
+      try {
+        const response = await fetch("/api/admin/users", { cache: "no-store" });
+        const payload = await readJsonPayload(response);
+
+        if (!response.ok) {
+          throw new Error(
+            getPayloadError(payload, "Admin users could not be loaded.")
+          );
+        }
+
+        setAdminUsers(extractAdminUsersFromPayload(payload));
+      } catch (adminError) {
+        setAdminStatus(
+          adminError instanceof Error
+            ? adminError.message
+            : "Admin users could not be loaded."
+        );
+      } finally {
+        setIsAdminLoading(false);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [isFounderAccount]);
 
   function buildEnrichedConstraints() {
     const extraContext = [
@@ -1412,6 +1530,13 @@ export function SolutionWorkspace() {
   }
 
   function showUpgradePrompt(prompt: UpgradePrompt) {
+    if (hasUnlimitedFreeUsage) {
+      setUpgradePrompt(null);
+      setSaveStatus(`Founder access active. ${prompt.title} ${prompt.copy}`);
+
+      return;
+    }
+
     setUpgradePrompt(prompt);
     document
       .getElementById("pricing")
@@ -1538,7 +1663,9 @@ export function SolutionWorkspace() {
     if (planId === "free") {
       document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
       setSaveStatus(
-        `${freeBlueprintsRemaining} free blueprint${freeBlueprintsRemaining === 1 ? "" : "s"} and ${freeLearningPreviewsRemaining} free learning preview${freeLearningPreviewsRemaining === 1 ? "" : "s"} remaining.`
+        hasUnlimitedFreeUsage
+          ? "Founder workspace is unlimited on the free tier while you build and test."
+          : `${freeBlueprintsRemaining} free blueprint${freeBlueprintsRemaining === 1 ? "" : "s"} and ${freeLearningPreviewsRemaining} free learning preview${freeLearningPreviewsRemaining === 1 ? "" : "s"} remaining.`
       );
       return;
     }
@@ -1562,6 +1689,132 @@ export function SolutionWorkspace() {
     });
   }
 
+  async function copyAdminInviteText(inviteText: string) {
+    if (!inviteText) {
+      return false;
+    }
+
+    try {
+      await navigator.clipboard.writeText(inviteText);
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function loadAdminUsers(showMessage = false) {
+    if (!isFounderAccount) {
+      return;
+    }
+
+    setIsAdminLoading(true);
+
+    try {
+      const response = await fetch("/api/admin/users", { cache: "no-store" });
+      const payload = await readJsonPayload(response);
+
+      if (!response.ok) {
+        throw new Error(getPayloadError(payload, "Admin users could not be loaded."));
+      }
+
+      setAdminUsers(extractAdminUsersFromPayload(payload));
+
+      if (showMessage) {
+        setAdminStatus("User list refreshed.");
+      }
+    } catch (adminError) {
+      setAdminStatus(
+        adminError instanceof Error
+          ? adminError.message
+          : "Admin users could not be loaded."
+      );
+    } finally {
+      setIsAdminLoading(false);
+    }
+  }
+
+  async function runAdminUserAction(body: Record<string, string>) {
+    setIsAdminLoading(true);
+    setAdminStatus(null);
+
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      const payload = await readJsonPayload(response);
+
+      if (!response.ok) {
+        throw new Error(getPayloadError(payload, "Admin action failed."));
+      }
+
+      const updatedUser = extractAdminUserFromPayload(payload);
+      const temporaryPassword = extractTemporaryPasswordFromPayload(payload);
+      const inviteText = extractInviteTextFromPayload(payload);
+      const copiedInvite = await copyAdminInviteText(inviteText);
+
+      if (updatedUser) {
+        setAdminUsers((current) => {
+          const withoutUpdated = current.filter((user) => user.id !== updatedUser.id);
+
+          return [updatedUser, ...withoutUpdated].sort((first, second) =>
+            second.createdAt.localeCompare(first.createdAt)
+          );
+        });
+      }
+
+      setAdminStatus(
+        temporaryPassword
+          ? `${updatedUser?.email || "User"} temporary password: ${temporaryPassword}${
+              copiedInvite ? " (invite copied to clipboard)" : ""
+            }`
+          : payload && typeof payload === "object" && "message" in payload
+            ? String((payload as { message: unknown }).message)
+            : "Admin action completed."
+      );
+    } catch (adminError) {
+      setAdminStatus(
+        adminError instanceof Error ? adminError.message : "Admin action failed."
+      );
+    } finally {
+      setIsAdminLoading(false);
+    }
+  }
+
+  async function inviteAdminUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await runAdminUserAction({
+      action: "invite",
+      email: adminInviteForm.email,
+      name: adminInviteForm.name,
+      plan: adminInviteForm.plan
+    });
+    setAdminInviteForm({
+      email: "",
+      name: "",
+      plan: "builder"
+    });
+  }
+
+  async function assignAdminPlan(userId: string, plan: PricingPlanId) {
+    await runAdminUserAction({
+      action: "assign-plan",
+      plan,
+      userId
+    });
+  }
+
+  async function resetAdminPassword(userId: string) {
+    await runAdminUserAction({
+      action: "reset-password",
+      userId
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const problem = form.problem.trim();
@@ -1572,7 +1825,7 @@ export function SolutionWorkspace() {
       return;
     }
 
-    if (activeFreeUsage.blueprintsUsed >= freeBlueprintLimit) {
+    if (!hasUnlimitedFreeUsage && activeFreeUsage.blueprintsUsed >= freeBlueprintLimit) {
       showBuilderUpgradePrompt(
         "You have used your 3 free blueprints.",
         "Your next blueprint can continue from here with saved history, proposal exports, and dashboard setup.",
@@ -1608,12 +1861,16 @@ export function SolutionWorkspace() {
       setActiveGuide(null);
       const nextBlueprintCount = activeFreeUsage.blueprintsUsed + 1;
       const remaining = Math.max(0, freeBlueprintLimit - nextBlueprintCount);
-      setFreeUsage((current) => ({
-        ...current,
-        blueprintsUsed: current.blueprintsUsed + 1
-      }));
+      if (!hasUnlimitedFreeUsage) {
+        setFreeUsage((current) => ({
+          ...current,
+          blueprintsUsed: current.blueprintsUsed + 1
+        }));
+      }
       setSaveStatus(
-        remaining > 0
+        hasUnlimitedFreeUsage
+          ? "Blueprint generated. Founder unlimited usage is active for this account."
+          : remaining > 0
           ? `${remaining} free blueprint generation${remaining === 1 ? "" : "s"} left.`
           : "You have used your free blueprint previews. Upgrade when you want more plans, saved history, and exports."
       );
@@ -1723,7 +1980,9 @@ export function SolutionWorkspace() {
     if (action === "free-blueprint") {
       document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
       setSaveStatus(
-        freeBlueprintsRemaining > 0
+        hasUnlimitedFreeUsage
+          ? "Founder unlimited usage is active. Generate as many blueprint drafts as you need while building the product."
+          : freeBlueprintsRemaining > 0
           ? `${freeBlueprintsRemaining} free blueprint generation${freeBlueprintsRemaining === 1 ? "" : "s"} available. Start with a practical plan, then save or export when it feels useful.`
           : "Your free blueprints are used. Upgrade when you are ready to keep building with saved plans and exports."
       );
@@ -1739,7 +1998,10 @@ export function SolutionWorkspace() {
         return;
       }
 
-      if (activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit) {
+      if (
+        !hasUnlimitedFreeUsage &&
+        activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit
+      ) {
         showBuilderUpgradePrompt(
           "You have used your 4 learning previews.",
           "Continue with full guided modules, notes, and progress tracking when you are ready to build.",
@@ -1750,15 +2012,19 @@ export function SolutionWorkspace() {
 
       const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
       const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
-      setFreeUsage((current) => ({
-        ...current,
-        learningPreviewsUsed: current.learningPreviewsUsed + 1
-      }));
+      if (!hasUnlimitedFreeUsage) {
+        setFreeUsage((current) => ({
+          ...current,
+          learningPreviewsUsed: current.learningPreviewsUsed + 1
+        }));
+      }
       document
         .getElementById("learning-path")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
       setSaveStatus(
-        remaining > 0
+        hasUnlimitedFreeUsage
+          ? "Learning preview opened. Founder unlimited usage is active."
+          : remaining > 0
           ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
           : "You have used your learning previews. Upgrade when you want the full guided build path."
       );
@@ -1829,7 +2095,7 @@ export function SolutionWorkspace() {
       return;
     }
 
-    if (savedProjects.length >= freeSavedProjectLimit) {
+    if (!hasUnlimitedFreeUsage && savedProjects.length >= freeSavedProjectLimit) {
       showBuilderUpgradePrompt(
         "Your first project is safely saved.",
         "Upgrade when you want a full library of projects, dashboard history, and export-ready plans.",
@@ -1932,7 +2198,10 @@ export function SolutionWorkspace() {
     }
 
     if (action === "Start learning path") {
-      if (activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit) {
+      if (
+        !hasUnlimitedFreeUsage &&
+        activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit
+      ) {
         showBuilderUpgradePrompt(
           "You have used your 4 learning previews.",
           "Continue with the full guided build path when you want lessons, notes, and progress tracking.",
@@ -1943,15 +2212,19 @@ export function SolutionWorkspace() {
 
       const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
       const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
-      setFreeUsage((current) => ({
-        ...current,
-        learningPreviewsUsed: current.learningPreviewsUsed + 1
-      }));
+      if (!hasUnlimitedFreeUsage) {
+        setFreeUsage((current) => ({
+          ...current,
+          learningPreviewsUsed: current.learningPreviewsUsed + 1
+        }));
+      }
       document
         .getElementById("learning-path")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
       setSaveStatus(
-        remaining > 0
+        hasUnlimitedFreeUsage
+          ? "Learning path opened. Founder unlimited usage is active."
+          : remaining > 0
           ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
           : "You have used your learning previews. Upgrade when you want the full guided build mode."
       );
@@ -2009,6 +2282,7 @@ export function SolutionWorkspace() {
             </a>
             <a href="#studio">Studio</a>
             {solution ? <a href="#learning-path">Learning path</a> : null}
+            {isFounderAccount ? <a href="#admin-users">Users</a> : null}
           </div>
           <div className="authNav" aria-label="Account controls">
             {!hasLoadedAuth ? (
@@ -2050,6 +2324,12 @@ export function SolutionWorkspace() {
                   drafts can stay together instead of disappearing into one-off
                   prompts.
                 </p>
+                {isFounderAccount ? (
+                  <div className="founderAccessBadge">
+                    <span>Founder access</span>
+                    <strong>Unlimited free usage is active for {founderEmail}.</strong>
+                  </div>
+                ) : null}
               </div>
               <button
                 type="button"
@@ -2146,6 +2426,133 @@ export function SolutionWorkspace() {
         </section>
       ) : null}
 
+      {isFounderAccount ? (
+        <section className="adminPanel" id="admin-users" aria-label="Admin user management">
+          <div className="adminHeader">
+            <div>
+              <p className="sectionKicker">Founder admin</p>
+              <h2>Manage users, trials, and temporary access.</h2>
+              <p>
+                This tab is only visible to {founderEmail}. Invites and resets
+                create temporary credentials you can send manually until a real
+                email provider is connected.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isAdminLoading}
+              onClick={() => void loadAdminUsers(true)}
+            >
+              {isAdminLoading ? "Refreshing..." : "Refresh users"}
+            </button>
+          </div>
+
+          <form className="adminInviteForm" onSubmit={(event) => void inviteAdminUser(event)}>
+            <label>
+              Invite name
+              <input
+                value={adminInviteForm.name}
+                onChange={(event) =>
+                  setAdminInviteForm((current) => ({
+                    ...current,
+                    name: event.target.value
+                  }))
+                }
+                placeholder="Client or tester name"
+              />
+            </label>
+            <label>
+              Invite email
+              <input
+                inputMode="email"
+                type="email"
+                value={adminInviteForm.email}
+                onChange={(event) =>
+                  setAdminInviteForm((current) => ({
+                    ...current,
+                    email: event.target.value
+                  }))
+                }
+                placeholder="person@example.com"
+              />
+            </label>
+            <label>
+              Trial plan
+              <select
+                value={adminInviteForm.plan}
+                onChange={(event) =>
+                  setAdminInviteForm((current) => ({
+                    ...current,
+                    plan: event.target.value as PricingPlanId
+                  }))
+                }
+              >
+                <option value="free">Free</option>
+                <option value="builder">Builder trial</option>
+                <option value="consultant">Consultant trial</option>
+              </select>
+            </label>
+            <button type="submit" disabled={isAdminLoading}>
+              Create invite
+            </button>
+          </form>
+
+          {adminStatus ? (
+            <p className="adminStatus" role="status" aria-live="polite">
+              {adminStatus}
+            </p>
+          ) : null}
+
+          <div className="adminUserGrid">
+            {adminUsers.map((managedUser) => (
+              <article key={managedUser.id}>
+                <div>
+                  <span>{managedUser.isFounder ? "Founder" : managedUser.plan}</span>
+                  <h3>{managedUser.name}</h3>
+                  <p>{managedUser.email}</p>
+                  <small>
+                    Joined{" "}
+                    {new Intl.DateTimeFormat("en", {
+                      dateStyle: "medium"
+                    }).format(new Date(managedUser.createdAt))}
+                  </small>
+                </div>
+                <div className="adminUserActions">
+                  <button
+                    type="button"
+                    disabled={isAdminLoading || managedUser.isFounder}
+                    onClick={() => void assignAdminPlan(managedUser.id, "free")}
+                  >
+                    Set free
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isAdminLoading}
+                    onClick={() => void assignAdminPlan(managedUser.id, "builder")}
+                  >
+                    Builder trial
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isAdminLoading}
+                    onClick={() => void assignAdminPlan(managedUser.id, "consultant")}
+                  >
+                    Consultant trial
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isAdminLoading || managedUser.isFounder}
+                    onClick={() => void resetAdminPassword(managedUser.id)}
+                  >
+                    Reset password
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="marketingHero" id="top" aria-label="IoT Solution Studio">
         <div className="heroContent">
           <p className="eyebrow">Agent-led IoT planning workspace</p>
@@ -2181,11 +2588,11 @@ export function SolutionWorkspace() {
       <section className="signalStrip" aria-label="Product positioning">
         <strong>Start free, prove the idea, then keep building when the workspace becomes useful.</strong>
         <button type="button" onClick={() => handleValueLadderAction("free-blueprint")}>
-          <span>{freeBlueprintsRemaining} left</span>
+          <span>{freeBlueprintCounterLabel}</span>
           3 free blueprints
         </button>
         <button type="button" onClick={() => handleValueLadderAction("learning-preview")}>
-          <span>{freeLearningPreviewsRemaining} left</span>
+          <span>{freeLearningCounterLabel}</span>
           4 free learning previews
         </button>
         <button type="button" onClick={() => handleValueLadderAction("dashboard-workspace")}>
@@ -2368,7 +2775,7 @@ export function SolutionWorkspace() {
         </div>
       </section>
 
-      <DeviceConfigurator />
+      <DeviceConfigurator recommended={recommended} solution={solution} />
 
       <section className="studioIntro" id="studio">
         <p className="sectionKicker">Live MVP</p>
@@ -2577,7 +2984,9 @@ export function SolutionWorkspace() {
           <button type="submit" disabled={isLoading}>
             {isLoading
               ? "Generating blueprint..."
-              : freeBlueprintsRemaining > 0
+              : hasUnlimitedFreeUsage
+                ? "Generate IoT blueprint (founder unlimited)"
+                : freeBlueprintsRemaining > 0
                 ? `Generate IoT blueprint (${freeBlueprintsRemaining} free left)`
                 : "Upgrade to generate more blueprints"}
           </button>
@@ -2600,6 +3009,8 @@ export function SolutionWorkspace() {
               <p className="paywallHint">
                 {!authUser
                   ? "Create a free account to save your first project to an account workspace."
+                  : hasUnlimitedFreeUsage
+                  ? "Founder unlimited usage is active. Save as many buildout projects as you need while testing."
                   : freeSavedProjectsRemaining > 0
                   ? `${freeSavedProjectsRemaining} free project save included. More saved projects unlock on ${builderPlanName}.`
                   : `Free project save used. More saved projects, dashboards, and history unlock on ${builderPlanName}.`}
@@ -2615,6 +3026,8 @@ export function SolutionWorkspace() {
                 ? "Saving project..."
                 : !authUser
                   ? "Create account to save"
+                  : hasUnlimitedFreeUsage
+                  ? "Save current project"
                   : freeSavedProjectsRemaining > 0
                   ? "Save current project"
                   : `Upgrade to ${builderPlanName}`}
@@ -2715,6 +3128,8 @@ export function SolutionWorkspace() {
                     ? "Saving..."
                     : !authUser
                       ? "Create account to save"
+                      : hasUnlimitedFreeUsage
+                      ? "Save blueprint"
                       : freeSavedProjectsRemaining > 0
                       ? "Save blueprint"
                       : `Upgrade to ${builderPlanName}`}

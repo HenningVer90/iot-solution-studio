@@ -7,6 +7,7 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent
 } from "react";
+import type { SolutionOption, SolutionResponse } from "@/types/solution";
 
 type DeviceCategory =
   | "sensor"
@@ -50,6 +51,11 @@ type HardwareOption = {
   availability: string;
   fit: string;
   href: string;
+};
+
+type DeviceConfiguratorProps = {
+  recommended?: SolutionOption | null;
+  solution?: SolutionResponse | null;
 };
 
 type NodeRedNode = {
@@ -477,6 +483,10 @@ const starterKitIds = [
 
 const configurationStorageKey = "iot-solution-studio.configuration.v1";
 const flowFuseEditorUrl = process.env.NEXT_PUBLIC_FLOWFUSE_EDITOR_URL || "";
+const nodeRedEditorUrl =
+  process.env.NEXT_PUBLIC_NODE_RED_EDITOR_URL ||
+  process.env.NEXT_PUBLIC_NODE_RED_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:1880/" : "");
 
 const categorySearchTerms: Record<DeviceCategory, string> = {
   actuator: "industrial relay valve actuator",
@@ -497,6 +507,62 @@ function formatCurrency(value: number) {
     maximumFractionDigits: 0,
     style: "currency"
   }).format(value);
+}
+
+function isCustomBuildDevice(device: DeviceDefinition) {
+  return device.category === "cloud" || device.category === "interface";
+}
+
+function getBuildComplexity(device: DeviceDefinition) {
+  if (device.id === "operations-dashboard") {
+    return 4;
+  }
+
+  if (device.id === "rules-engine") {
+    return 3;
+  }
+
+  if (device.category === "cloud") {
+    return 2;
+  }
+
+  if (device.category === "interface") {
+    return 2;
+  }
+
+  return 0;
+}
+
+function getBuildScopeLabel(complexityPoints: number) {
+  if (complexityPoints <= 0) {
+    return "Not scoped";
+  }
+
+  if (complexityPoints <= 3) {
+    return "Simple setup";
+  }
+
+  if (complexityPoints <= 7) {
+    return "Quoted build";
+  }
+
+  return "Custom build";
+}
+
+function getBuildScopeCopy(complexityPoints: number) {
+  if (complexityPoints <= 0) {
+    return "Software, dashboards, and rules are priced after the blueprint defines scope.";
+  }
+
+  if (complexityPoints <= 3) {
+    return "Light configuration and integration work. Quote after data sources and alerts are known.";
+  }
+
+  if (complexityPoints <= 7) {
+    return "Rules, dashboards, and alerts depend on complexity, integrations, and live data requirements.";
+  }
+
+  return "This needs scoped implementation: dashboards, workflows, access, support, and operations requirements.";
 }
 
 function getDevice(deviceId: string) {
@@ -569,7 +635,7 @@ function buildNodeRedFunction(device: DeviceDefinition, layer: DeviceLayer, inde
     "  ...currentPayload,",
     "  lastDevice: event,",
     "  generatedStack: previousStack.concat(event),",
-    "  source: \"IoT Solution Studio FlowFuse starter\"",
+    "  source: \"IoT Solution Studio Node-RED starter\"",
     "};",
     "return msg;"
   ].join("\n");
@@ -592,18 +658,18 @@ function buildNodeRedFlow(placements: PlacedDevice[]) {
     {
       id: flowId,
       type: "tab",
-      label: "IoT Studio FlowFuse starter",
+      label: "IoT Studio Node-RED starter",
       disabled: false,
       info:
-        "Generated from IoT Solution Studio. Import this JSON into the FlowFuse editor as a starter telemetry flow, then replace simulated payloads with real MQTT/HTTP/device nodes."
+        "Generated from IoT Solution Studio. Import this JSON into Node-RED as a starter telemetry flow, then replace simulated payloads with real MQTT/HTTP/device nodes."
     },
     {
       id: buildNodeRedId(`${flowId}-comment`),
       type: "comment",
       z: flowId,
-      name: "Generated for FlowFuse from IoT Solution Studio",
+      name: "Generated for Node-RED from IoT Solution Studio",
       info:
-        "This FlowFuse-ready starter mirrors the planned device stack. It is intentionally safe: it simulates telemetry and does not trigger physical outputs until you replace nodes deliberately.",
+        "This Node-RED starter mirrors the planned device stack. It is intentionally safe: it simulates telemetry and does not trigger physical outputs until you replace nodes deliberately.",
       x: 250,
       y: 60,
       wires: []
@@ -624,7 +690,7 @@ function buildNodeRedFlow(placements: PlacedDevice[]) {
       topic: "iot-studio/simulated-telemetry",
       payload: JSON.stringify({
         generatedAt: new Date().toISOString(),
-        source: "IoT Solution Studio FlowFuse starter",
+        source: "IoT Solution Studio Node-RED starter",
         deviceCount: orderedDevices.length
       }),
       payloadType: "json",
@@ -752,6 +818,41 @@ function buildSupplierSearchUrl(provider: string, query: string) {
 function buildHardwareOptions(device: DeviceDefinition): HardwareOption[] {
   const query = `${device.name} ${categorySearchTerms[device.category]}`;
 
+  if (isCustomBuildDevice(device)) {
+    return [
+      {
+        provider: "Implementation scope",
+        title: "Custom build priced after blueprint detail",
+        price: "Quote by complexity",
+        availability:
+          "Rules engines, dashboards, alerts, and integrations are not off-the-shelf hardware prices.",
+        fit:
+          "Scope this from number of sensors, data sources, alert paths, dashboard screens, users, integrations, and support expectations.",
+        href: "https://nodered.org/"
+      },
+      {
+        provider: "Node-RED prototype",
+        title: "Build the first working flow",
+        price: "Open-source runtime plus hosting",
+        availability:
+          "Good for proving flows, rules, MQTT/HTTP wiring, and dashboards before managed operations.",
+        fit:
+          "Use this as the working automation layer, then move to FlowFuse when you need managed Node-RED instances.",
+        href: "https://nodered.org/"
+      },
+      {
+        provider: "FlowFuse handoff",
+        title: "Managed Node-RED operations",
+        price: "Provider/platform pricing",
+        availability:
+          "Best considered after the Node-RED flow is proven and the user needs snapshots, teams, devices, and operations.",
+        fit:
+          "This is the management layer for Node-RED, not a replacement for scoping the custom logic.",
+        href: "https://flowfuse.com/"
+      }
+    ];
+  }
+
   return [
     {
       provider: "RS South Africa",
@@ -850,14 +951,100 @@ function buildInstanceId(deviceId: string) {
   return `${deviceId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function buildStarterKit() {
-  return starterKitIds.map((deviceId, index) => ({
+function buildPlacementsFromDeviceIds(deviceIds: string[]) {
+  return deviceIds.map((deviceId, index) => ({
     deviceId,
     instanceId: buildInstanceId(deviceId),
     width: getDefaultWidgetWidth(getDevice(deviceId) || devicePalette[0]),
     x: 12 + index * 15,
     y: index % 2 === 0 ? 42 : 62
   }));
+}
+
+function buildStarterKit() {
+  return buildPlacementsFromDeviceIds(starterKitIds);
+}
+
+function getBlueprintDeviceIds(solution?: SolutionResponse | null, recommended?: SolutionOption | null) {
+  if (!solution) {
+    return starterKitIds;
+  }
+
+  const text = [
+    solution.problemSummary,
+    recommended?.title || "",
+    recommended?.summary || "",
+    ...(recommended?.coreComponents || []),
+    ...solution.visualization.nodes.map((node) => `${node.label} ${node.type}`)
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  if (/leak|tank|dam|water|pump|overflow|irrigation/.test(text)) {
+    return [
+      "milesight-ws303",
+      "milesight-em500-udl",
+      "milesight-ug67",
+      "iot-cloud",
+      "rules-engine",
+      "operations-dashboard",
+      "mobile-alerts",
+      "milesight-uc51x"
+    ];
+  }
+
+  if (/greenhouse|climate|temperature|humidity|air quality|co2|ventilation/.test(text)) {
+    return [
+      "milesight-am103",
+      "environment-sensor",
+      "milesight-ug65",
+      "iot-cloud",
+      "rules-engine",
+      "operations-dashboard",
+      "mobile-alerts"
+    ];
+  }
+
+  if (/occupancy|access|door|restricted|motion|security|presence/.test(text)) {
+    return [
+      "milesight-vs121",
+      "occupancy-sensor",
+      "wifi-router",
+      "iot-cloud",
+      "rules-engine",
+      "operations-dashboard",
+      "mobile-alerts"
+    ];
+  }
+
+  if (/vibration|motor|machine|compressor|conveyor|asset/.test(text)) {
+    return [
+      "vibration-sensor",
+      "industrial-gateway",
+      "lte-router",
+      "iot-cloud",
+      "rules-engine",
+      "operations-dashboard",
+      "mobile-alerts"
+    ];
+  }
+
+  return [
+    "milesight-ct10x",
+    "energy-meter",
+    "esp32-node",
+    "wifi-router",
+    "iot-cloud",
+    "rules-engine",
+    "operations-dashboard",
+    "mobile-alerts"
+  ];
+}
+
+function buildBlueprintKit(solution?: SolutionResponse | null, recommended?: SolutionOption | null) {
+  return buildPlacementsFromDeviceIds(
+    getBlueprintDeviceIds(solution, recommended).filter((deviceId) => Boolean(getDevice(deviceId)))
+  );
 }
 
 function getOrderedPlacements(placements: PlacedDevice[]) {
@@ -903,9 +1090,10 @@ function shouldOpenInWorkspaceMode() {
   );
 }
 
-export function DeviceConfigurator() {
+export function DeviceConfigurator({ recommended, solution }: DeviceConfiguratorProps) {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const resizeCleanupRef = useRef<(() => void) | null>(null);
+  const loadedBlueprintRef = useRef<string | null>(null);
   const [placedDevices, setPlacedDevices] =
     useState<PlacedDevice[]>(getInitialPlacedDevices);
   const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(null);
@@ -921,11 +1109,18 @@ export function DeviceConfigurator() {
   const sourcingDevice = sourcingDeviceId ? getDevice(sourcingDeviceId) : null;
   const hardwareOptions = sourcingDevice ? buildHardwareOptions(sourcingDevice) : [];
   const orderedPlacements = getOrderedPlacements(placedDevices);
-  const totalEstimate = placedDevices.reduce((total, placement) => {
+  const hardwareEstimate = placedDevices.reduce((total, placement) => {
     const device = getDevice(placement.deviceId);
 
-    return total + (device?.budget || 0);
+    return total + (device && !isCustomBuildDevice(device) ? device.budget : 0);
   }, 0);
+  const buildComplexity = placedDevices.reduce((total, placement) => {
+    const device = getDevice(placement.deviceId);
+
+    return total + (device ? getBuildComplexity(device) : 0);
+  }, 0);
+  const buildScopeLabel = getBuildScopeLabel(buildComplexity);
+  const buildScopeCopy = getBuildScopeCopy(buildComplexity);
   const presentLayers = new Set(
     placedDevices
       .map((placement) => {
@@ -952,7 +1147,7 @@ export function DeviceConfigurator() {
           "This configuration has sensing, edge, network, cloud, operator, and control coverage.",
           "Review installation safety, local regulations, and supplier availability before buying."
         ];
-  const flowFuseMilestones = [
+  const nodeRedMilestones = [
     {
       label: "Canvas started",
       done: placedDevices.length > 0,
@@ -974,20 +1169,20 @@ export function DeviceConfigurator() {
       done: placedDevices.length > 0,
       detail:
         placedDevices.length > 0
-          ? "FlowFuse import can be copied"
+          ? "Node-RED import can be copied"
           : "Needs a canvas build first"
     },
     {
-      label: "Workspace link",
-      done: Boolean(flowFuseEditorUrl),
-      detail: flowFuseEditorUrl
-        ? "FlowFuse URL configured"
-        : "Set NEXT_PUBLIC_FLOWFUSE_EDITOR_URL later"
+      label: "Node-RED editor",
+      done: Boolean(nodeRedEditorUrl),
+      detail: nodeRedEditorUrl
+        ? "Node-RED URL configured"
+        : "Set NEXT_PUBLIC_NODE_RED_EDITOR_URL later"
     }
   ];
-  const flowFuseCompletion = Math.round(
-    (flowFuseMilestones.filter((milestone) => milestone.done).length /
-      flowFuseMilestones.length) *
+  const nodeRedCompletion = Math.round(
+    (nodeRedMilestones.filter((milestone) => milestone.done).length /
+      nodeRedMilestones.length) *
       100
   );
 
@@ -998,6 +1193,27 @@ export function DeviceConfigurator() {
       console.warn("Configuration could not be saved locally.");
     }
   }, [placedDevices]);
+
+  useEffect(() => {
+    if (!solution || loadedBlueprintRef.current === solution.generatedAt) {
+      return;
+    }
+
+    const blueprintDevices = buildBlueprintKit(solution, recommended);
+
+    if (blueprintDevices.length === 0) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      loadedBlueprintRef.current = solution.generatedAt;
+      setPlacedDevices(blueprintDevices);
+      setSelectedInstanceId(blueprintDevices[0]?.instanceId || null);
+      setCopyStatus("Loaded a configuration stack from the generated blueprint.");
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [recommended, solution]);
 
   useEffect(() => {
     if (!isFullscreen) {
@@ -1261,9 +1477,10 @@ export function DeviceConfigurator() {
       "",
       ...deviceLines,
       "",
-      `Prototype device estimate: ${formatCurrency(totalEstimate)}`,
+      `Hardware estimate: ${formatCurrency(hardwareEstimate)}`,
+      `Build scope: ${buildScopeLabel} - ${buildScopeCopy}`,
       `Stack readiness: ${readiness}%`,
-      `FlowFuse migration readiness: ${flowFuseCompletion}%`,
+      `Node-RED flow readiness: ${nodeRedCompletion}%`,
       "Next checks:",
       ...statusNotes.map((note) => `- ${note}`)
     ].join("\n");
@@ -1276,7 +1493,33 @@ export function DeviceConfigurator() {
     }
   }
 
-  function openFlowFuseWorkspace() {
+  function openNodeRedWorkspace() {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    const targetUrl = nodeRedEditorUrl || "http://localhost:1880/";
+    const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
+
+    if (!popup) {
+      setCopyStatus(
+        "Your browser blocked the Node-RED window. Use the Node-RED button again or allow popups for this site."
+      );
+
+      return false;
+    }
+
+    popup.focus();
+    setCopyStatus(
+      nodeRedEditorUrl
+        ? "Opened the configured Node-RED workspace."
+        : "Opened the local Node-RED default URL. Set NEXT_PUBLIC_NODE_RED_EDITOR_URL in Vercel when the hosted editor is ready."
+    );
+
+    return true;
+  }
+
+  function openFlowFuseHandoff() {
     if (typeof window === "undefined") {
       return false;
     }
@@ -1286,7 +1529,7 @@ export function DeviceConfigurator() {
 
     if (!popup) {
       setCopyStatus(
-        "Your browser blocked the FlowFuse window. Use the FlowFuse button again or allow popups for this site."
+        "Your browser blocked the FlowFuse window. Export the Node-RED flow, then open FlowFuse manually."
       );
 
       return false;
@@ -1294,34 +1537,43 @@ export function DeviceConfigurator() {
 
     popup.focus();
     setCopyStatus(
-      flowFuseEditorUrl
-        ? "Opened the configured FlowFuse workspace."
-        : "Opened FlowFuse Cloud. Add NEXT_PUBLIC_FLOWFUSE_EDITOR_URL later to connect a specific workspace."
+      "Opened FlowFuse for the management handoff. Export or snapshot the proven Node-RED flow before moving it into FlowFuse."
     );
 
     return true;
   }
 
-  async function prepareFlowFuseMigration(openWorkspace = false) {
+  async function copyNodeRedFlow(openWorkspace = false) {
     if (placedDevices.length === 0) {
-      setCopyStatus("Add at least one device before preparing a FlowFuse migration.");
+      setCopyStatus("Add at least one device before copying a Node-RED flow.");
 
       return;
     }
 
-    const openedWorkspace = openWorkspace ? openFlowFuseWorkspace() : false;
-    const flowFuseFlow = JSON.stringify(buildNodeRedFlow(placedDevices), null, 2);
+    const openedWorkspace = openWorkspace ? openNodeRedWorkspace() : false;
+    const nodeRedFlow = JSON.stringify(buildNodeRedFlow(placedDevices), null, 2);
 
     try {
-      await navigator.clipboard.writeText(flowFuseFlow);
+      await navigator.clipboard.writeText(nodeRedFlow);
       setCopyStatus(
         openedWorkspace
-          ? "FlowFuse migration copied. In FlowFuse, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
-          : "FlowFuse migration copied. Open FlowFuse, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+          ? "Node-RED flow copied. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+          : "Node-RED flow copied. Open Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
       );
     } catch {
       setCopyStatus("Clipboard is unavailable in this browser.");
     }
+  }
+
+  async function prepareFlowFuseHandoff() {
+    if (placedDevices.length === 0) {
+      setCopyStatus("Build the Node-RED flow first, then move the proven flow into FlowFuse.");
+
+      return;
+    }
+
+    await copyNodeRedFlow(false);
+    openFlowFuseHandoff();
   }
 
   return (
@@ -1367,8 +1619,8 @@ export function DeviceConfigurator() {
           <button type="button" onClick={() => void copyConfigurationBrief()}>
             Copy build brief
           </button>
-          <button type="button" onClick={() => void prepareFlowFuseMigration(true)}>
-            Migrate to FlowFuse
+          <button type="button" onClick={() => void copyNodeRedFlow(true)}>
+            Open Node-RED
           </button>
         </div>
       </div>
@@ -1547,8 +1799,12 @@ export function DeviceConfigurator() {
               <span>Devices placed</span>
             </article>
             <article>
-              <strong>{formatCurrency(totalEstimate)}</strong>
-              <span>Prototype estimate</span>
+              <strong>{formatCurrency(hardwareEstimate)}</strong>
+              <span>Hardware estimate only</span>
+            </article>
+            <article>
+              <strong>{buildScopeLabel}</strong>
+              <span>{buildScopeCopy}</span>
             </article>
           </div>
 
@@ -1630,20 +1886,22 @@ export function DeviceConfigurator() {
       <section className="embeddedBuilderPanel" aria-label="Embedded IoT builder recommendation">
         <div className="builderPanelHeader">
           <div>
-            <p className="sectionKicker">Builder embed recommendation</p>
-            <h3>Use FlowFuse for the real automation layer.</h3>
+            <p className="sectionKicker">Embedded automation workspace</p>
+            <h3>Build the working flow in Node-RED first.</h3>
             <p>
-              The canvas above is the client-friendly planning view. FlowFuse gives
-              us the production builder path: MQTT/API flows, edge gateways,
-              dashboards, remote device management, and team-friendly operations.
+              The canvas above is the client-friendly planning view. Node-RED is
+              where the user wires MQTT, HTTP, rules, dashboards, and device
+              nodes into a working flow. FlowFuse becomes the management layer
+              once that flow is proven and needs teams, snapshots, remote
+              instances, and operations.
             </p>
           </div>
           <div className="builderPanelActions">
-            <button type="button" onClick={() => void prepareFlowFuseMigration(true)}>
-              Migrate to FlowFuse
+            <button type="button" onClick={() => void copyNodeRedFlow(true)}>
+              Copy and open Node-RED
             </button>
-            <button type="button" onClick={openFlowFuseWorkspace}>
-              Open FlowFuse
+            <button type="button" onClick={() => void prepareFlowFuseHandoff()}>
+              FlowFuse handoff
             </button>
           </div>
         </div>
@@ -1651,26 +1909,26 @@ export function DeviceConfigurator() {
         <div className="flowFuseProgressPanel">
           <div className="flowFuseProgressHeader">
             <div>
-              <span>Migration readiness</span>
-              <strong>{flowFuseCompletion}% ready for FlowFuse</strong>
+              <span>Node-RED readiness</span>
+              <strong>{nodeRedCompletion}% ready for the working flow</strong>
               <p>
-                This turns the visual configuration into a safe FlowFuse starter.
-                It copies an importable flow now; direct deployment can be added
-                later with authentication and a preview step.
+                This turns the visual configuration into an importable Node-RED
+                starter. Users can edit the flow safely before exporting or
+                moving it into FlowFuse for managed operations.
               </p>
             </div>
-            <button type="button" onClick={() => void prepareFlowFuseMigration(true)}>
-              Prepare migration
+            <button type="button" onClick={() => void copyNodeRedFlow(true)}>
+              Import into Node-RED
             </button>
           </div>
           <div
             className="flowFuseProgressTrack"
-            aria-label={`${flowFuseCompletion}% FlowFuse migration ready`}
+            aria-label={`${nodeRedCompletion}% Node-RED flow ready`}
           >
-            <i style={{ width: `${flowFuseCompletion}%` }} />
+            <i style={{ width: `${nodeRedCompletion}%` }} />
           </div>
           <div className="flowFuseMilestoneGrid">
-            {flowFuseMilestones.map((milestone) => (
+            {nodeRedMilestones.map((milestone) => (
               <article className={milestone.done ? "isDone" : ""} key={milestone.label}>
                 <span>{milestone.done ? "Done" : "Next"}</span>
                 <strong>{milestone.label}</strong>
@@ -1682,45 +1940,45 @@ export function DeviceConfigurator() {
 
         <div className="builderComparisonGrid">
           <article className="isRecommended">
-            <span>Recommended core</span>
+            <span>Working flow</span>
+            <h4>Node-RED</h4>
+            <p>
+              Best first builder for wiring sensors, MQTT, HTTP APIs, rules,
+              dashboards, and debug views into a concrete IoT prototype.
+            </p>
+          </article>
+          <article>
+            <span>Managed handoff</span>
             <h4>FlowFuse</h4>
             <p>
-              Best fit for IoT because it starts from real device data, edge
-              runtimes, MQTT/API flows, and production instance management.
+              Use after the flow works, when the customer needs managed
+              Node-RED instances, snapshots, teams, remote devices, and support.
             </p>
           </article>
           <article>
-            <span>Later integration</span>
-            <h4>n8n</h4>
+            <span>Business workflows</span>
+            <h4>n8n later</h4>
             <p>
-              Use after telemetry exists, when users want business workflows like
-              CRM tickets, email reports, finance sheets, or AI agent handoffs.
-            </p>
-          </article>
-          <article>
-            <span>Specialized view</span>
-            <h4>FUXA</h4>
-            <p>
-              Add for SCADA/HMI-style industrial dashboards where the client needs
-              a live plant-room or machine-control visualization.
+              Add after telemetry exists, when events should create tickets,
+              emails, CRM updates, reports, or AI agent follow-up.
             </p>
           </article>
         </div>
 
-        {flowFuseEditorUrl ? (
+        {nodeRedEditorUrl ? (
           <iframe
             className="builderEmbedFrame"
-            src={flowFuseEditorUrl}
-            title="FlowFuse workspace"
+            src={nodeRedEditorUrl}
+            title="Node-RED workspace"
           />
         ) : (
           <div className="builderEmbedPlaceholder">
-            <strong>Embed slot ready</strong>
+            <strong>Node-RED embed slot ready</strong>
             <p>
-              Add <code>NEXT_PUBLIC_FLOWFUSE_EDITOR_URL</code> in Vercel when the
-              FlowFuse workspace URL is ready. If FlowFuse blocks iframe
-              embedding, this same card opens the authenticated builder in a new
-              tab while the migration button still copies the starter flow.
+              Add <code>NEXT_PUBLIC_NODE_RED_EDITOR_URL</code> in Vercel when a
+              hosted Node-RED editor is ready. If the hosted editor blocks iframe
+              embedding, the button still opens Node-RED in a new tab and copies
+              the generated import flow.
             </p>
           </div>
         )}
