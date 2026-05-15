@@ -25,6 +25,21 @@ const workflow = [
   "Use the blueprint to discuss, prototype, or hand off the project."
 ];
 
+const sampleComponents = [
+  "Temperature and humidity sensor inside the cold room",
+  "Door-open sensor for after-hours events",
+  "LTE-M or LoRaWAN gateway depending on coverage",
+  "Alert rule for temperature rise and long door-open periods",
+  "Dashboard view for daily high, low, and incident history"
+];
+
+const sampleLearningPath = [
+  "Understand sensor placement and calibration basics",
+  "Choose connectivity based on site coverage and power",
+  "Map data flow from sensor to alert to dashboard",
+  "Create a Node-RED starter flow for escalation logic"
+];
+
 const signals = [
   "Blueprint first",
   "Learning path included",
@@ -49,6 +64,7 @@ export default function CompanyPage() {
         <div className="companyNavLinks">
           <a href="#who">Who it helps</a>
           <a href="#workflow">Workflow</a>
+          <a href="#sample">Sample</a>
           <a href="#learning">Learning</a>
           <a href="#contact">Contact</a>
         </div>
@@ -150,6 +166,57 @@ export default function CompanyPage() {
             <li key={step}>{step}</li>
           ))}
         </ol>
+      </section>
+
+      <section className="companySampleBlueprint" id="sample" aria-labelledby="sample-heading">
+        <div className="companySampleHeader">
+          <span>Sample Blueprint</span>
+          <h2 id="sample-heading">Cold-room temperature monitoring.</h2>
+          <p>
+            This is the kind of practical output a buyer, consultant, or learner
+            should understand before hardware is purchased or an installer is
+            briefed.
+          </p>
+        </div>
+        <div className="companyBlueprintGrid">
+          <article className="companyBlueprintLead">
+            <span>Problem</span>
+            <h3>Temperature rises after midnight and stock risk is only noticed in the morning.</h3>
+            <p>
+              The first blueprint would compare a simple alerting build, a
+              dashboard-led monitoring build, and a more resilient setup with
+              backup connectivity.
+            </p>
+            <Link className="companyInlineLink" href="/#top">
+              Generate a similar plan
+            </Link>
+          </article>
+          <article className="companyBlueprintCard">
+            <span>Component Shortlist</span>
+            <ul>
+              {sampleComponents.map((component) => (
+                <li key={component}>{component}</li>
+              ))}
+            </ul>
+          </article>
+          <article className="companyBlueprintCard">
+            <span>Learning Path</span>
+            <ul>
+              {sampleLearningPath.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ul>
+          </article>
+          <article className="companyBlueprintCard companyBlueprintOutcome">
+            <span>Handoff</span>
+            <strong>Client-ready first discussion</strong>
+            <p>
+              A consultant can use this as a discovery starter, while a learner
+              gets a clear project path with sensor, connectivity, alert, and
+              dashboard decisions explained.
+            </p>
+          </article>
+        </div>
       </section>
 
       <section className="companyLearningBand" id="learning" aria-labelledby="learning-heading">

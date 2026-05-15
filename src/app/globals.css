@@ -6275,6 +6275,106 @@ textarea {
   align-items: stretch;
 }
 
+.companySampleBlueprint {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 78px 0 0;
+}
+
+.companySampleHeader {
+  max-width: 760px;
+  margin-bottom: 24px;
+}
+
+.companySampleHeader span,
+.companyBlueprintCard span,
+.companyBlueprintLead span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.companySampleHeader h2 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.02;
+}
+
+.companySampleHeader p {
+  margin-bottom: 0;
+}
+
+.companyBlueprintGrid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.92fr) repeat(2, minmax(220px, 0.7fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.companyBlueprintLead,
+.companyBlueprintCard {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+}
+
+.companyBlueprintLead {
+  display: grid;
+  align-content: start;
+  grid-row: span 2;
+  border-top: 5px solid var(--coral);
+  background:
+    linear-gradient(135deg, rgba(223, 105, 77, 0.1), rgba(255, 255, 255, 0.82)),
+    var(--surface);
+}
+
+.companyBlueprintLead h3 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.08;
+}
+
+.companyBlueprintLead p,
+.companyBlueprintCard p {
+  margin-bottom: 0;
+}
+
+.companyBlueprintCard {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 220px;
+  box-shadow: none;
+}
+
+.companyBlueprintCard ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+}
+
+.companyBlueprintCard li {
+  margin-bottom: 0;
+}
+
+.companyBlueprintOutcome {
+  grid-column: span 2;
+  border-color: rgba(212, 149, 31, 0.32);
+  background:
+    linear-gradient(135deg, rgba(212, 149, 31, 0.14), rgba(255, 255, 255, 0.82)),
+    var(--surface);
+}
+
+.companyBlueprintOutcome strong {
+  color: var(--ink);
+  font-size: 1.35rem;
+}
+
 .companyLearningCopy {
   border-left: 5px solid var(--amber);
   background: rgba(255, 248, 238, 0.54);
@@ -6445,10 +6545,19 @@ textarea {
   .companyHero,
   .companyProofBand,
   .companySplitSection,
+  .companyBlueprintGrid,
   .companyLearningBand,
   .companyTrustSection,
   .companyFinalCta {
     grid-template-columns: 1fr;
+  }
+
+  .companyBlueprintLead {
+    grid-row: auto;
+  }
+
+  .companyBlueprintOutcome {
+    grid-column: auto;
   }
 
   .companyHero {
@@ -6472,6 +6581,7 @@ textarea {
   .companyProofBand,
   .companySection,
   .companySplitSection,
+  .companySampleBlueprint,
   .companyLearningBand,
   .companyTrustSection,
   .companyFinalCta {
@@ -6509,6 +6619,8 @@ textarea {
   .companySignalRow,
   .companySignalRow span,
   .companyUseCaseGrid article,
+  .companyBlueprintLead,
+  .companyBlueprintCard,
   .companyLearningGrid article,
   .companyWorkflowList li,
   .companyContactForm {
@@ -6532,6 +6644,7 @@ textarea {
 
   .companySection,
   .companySplitSection,
+  .companySampleBlueprint,
   .companyLearningBand,
   .companyTrustSection {
     padding-top: 58px;
