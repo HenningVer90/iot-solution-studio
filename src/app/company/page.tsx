@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanyContactForm } from "@/components/CompanyContactForm";
 
 const useCases = [
   {
@@ -193,21 +194,22 @@ export default function CompanyPage() {
         </div>
       </section>
 
-      <section className="companyFinalCta" id="contact" aria-label="Get started">
-        <h2>Bring one monitoring problem. Leave with a plan.</h2>
-        <p>
-          Start with water leaks, tank levels, cold rooms, office air quality,
-          after-hours energy use, or any practical environment where sensing,
-          alerts, and dashboards could help.
-        </p>
-        <div className="companyHeroActions">
-          <Link className="primaryCta" href="/#studio">
-            Open IoT Solution Studio
-          </Link>
-          <Link className="secondaryCta" href="/#pricing">
-            View Pricing
-          </Link>
+      <section className="companyFinalCta" id="contact" aria-label="Contact IoT Solution Studio">
+        <div className="companyContactCopy">
+          <span>Contact</span>
+          <h2>Bring one monitoring problem. Leave with a plan.</h2>
+          <p>
+            Share your details and the IoT problem you are exploring. The form
+            sends your request directly to IoT Solution Studio so you can follow
+            up on demos, early access, client projects, or training use cases.
+          </p>
+          <div className="companyHeroActions">
+            <Link className="secondaryCta" href="/#studio">
+              Open Studio Instead
+            </Link>
+          </div>
         </div>
+        <CompanyContactForm />
       </section>
     </main>
   );
