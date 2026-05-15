@@ -346,6 +346,16 @@ export function LearningPathPanel({
           progress.completedLessons[getLessonId(activeModuleIndex, lessonIndex)]
       )
     : false;
+  const activeModuleCompletedCount = activeModule
+    ? activeModule.lessons.filter(
+        (_lesson, lessonIndex) =>
+          progress.completedLessons[getLessonId(activeModuleIndex, lessonIndex)]
+      ).length
+    : 0;
+  const activeModuleProgressPercent =
+    activeModule && activeModule.lessons.length > 0
+      ? Math.round((activeModuleCompletedCount / activeModule.lessons.length) * 100)
+      : 0;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -525,6 +535,22 @@ export function LearningPathPanel({
               </button>
             </div>
 
+            <div className="learningModuleProgressCard">
+              <div>
+                <strong>{activeModuleProgressPercent}% complete</strong>
+                <span>
+                  {activeModuleCompletedCount}/{activeModule.lessons.length} lessons
+                  checked off in this module
+                </span>
+              </div>
+              <div
+                className="learningProgressTrack"
+                aria-label={`${activeModuleProgressPercent}% active module complete`}
+              >
+                <i style={{ width: `${activeModuleProgressPercent}%` }} />
+              </div>
+            </div>
+
             <div className="learningContextCard">
               <div>
                 <span>Project brief</span>
@@ -539,16 +565,24 @@ export function LearningPathPanel({
             <div className="learningChecklist">
               {activeModule.lessons.map((lesson, lessonIndex) => {
                 const lessonId = getLessonId(activeModuleIndex, lessonIndex);
+                const isLessonComplete = Boolean(progress.completedLessons[lessonId]);
 
                 return (
                   <div className="learningLessonItem" key={lessonId}>
                     <label>
                       <input
-                        checked={Boolean(progress.completedLessons[lessonId])}
+                        checked={isLessonComplete}
                         type="checkbox"
                         onChange={() => toggleLesson(activeModuleIndex, lessonIndex)}
                       />
-                      <span>{lesson}</span>
+                      <span className="lessonCopy">
+                        <span>{lesson}</span>
+                        <small>
+                          {isLessonComplete
+                            ? "Done"
+                            : `Step ${lessonIndex + 1} of ${activeModule.lessons.length}`}
+                        </small>
+                      </span>
                     </label>
                     <button
                       type="button"
@@ -560,7 +594,7 @@ export function LearningPathPanel({
                         })
                       }
                     >
-                      Pop out
+                      Open guide
                     </button>
                   </div>
                 );

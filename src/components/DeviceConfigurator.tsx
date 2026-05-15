@@ -569,7 +569,7 @@ function buildNodeRedFunction(device: DeviceDefinition, layer: DeviceLayer, inde
     "  ...currentPayload,",
     "  lastDevice: event,",
     "  generatedStack: previousStack.concat(event),",
-    "  source: \"IoT Solution Studio\"",
+    "  source: \"IoT Solution Studio FlowFuse starter\"",
     "};",
     "return msg;"
   ].join("\n");
@@ -592,18 +592,18 @@ function buildNodeRedFlow(placements: PlacedDevice[]) {
     {
       id: flowId,
       type: "tab",
-      label: "IoT Studio generated flow",
+      label: "IoT Studio FlowFuse starter",
       disabled: false,
       info:
-        "Generated from IoT Solution Studio. Import this JSON into Node-RED as a starter telemetry flow, then replace simulated payloads with real MQTT/HTTP/device nodes."
+        "Generated from IoT Solution Studio. Import this JSON into the FlowFuse editor as a starter telemetry flow, then replace simulated payloads with real MQTT/HTTP/device nodes."
     },
     {
       id: buildNodeRedId(`${flowId}-comment`),
       type: "comment",
       z: flowId,
-      name: "Generated from IoT Solution Studio",
+      name: "Generated for FlowFuse from IoT Solution Studio",
       info:
-        "This flow mirrors the planned device stack. It is intentionally safe: it simulates telemetry and does not trigger physical outputs until you replace nodes deliberately.",
+        "This FlowFuse-ready starter mirrors the planned device stack. It is intentionally safe: it simulates telemetry and does not trigger physical outputs until you replace nodes deliberately.",
       x: 250,
       y: 60,
       wires: []
@@ -624,7 +624,7 @@ function buildNodeRedFlow(placements: PlacedDevice[]) {
       topic: "iot-studio/simulated-telemetry",
       payload: JSON.stringify({
         generatedAt: new Date().toISOString(),
-        source: "IoT Solution Studio",
+        source: "IoT Solution Studio FlowFuse starter",
         deviceCount: orderedDevices.length
       }),
       payloadType: "json",
@@ -952,6 +952,44 @@ export function DeviceConfigurator() {
           "This configuration has sensing, edge, network, cloud, operator, and control coverage.",
           "Review installation safety, local regulations, and supplier availability before buying."
         ];
+  const flowFuseMilestones = [
+    {
+      label: "Canvas started",
+      done: placedDevices.length > 0,
+      detail:
+        placedDevices.length > 0
+          ? `${placedDevices.length} widget${placedDevices.length === 1 ? "" : "s"} placed`
+          : "Add at least one widget"
+    },
+    {
+      label: "Layer coverage",
+      done: missingLayers.length === 0,
+      detail:
+        missingLayers.length === 0
+          ? "All IoT layers represented"
+          : `${presentLayers.size}/${deviceLayerOrder.length} layers covered`
+    },
+    {
+      label: "Migration package",
+      done: placedDevices.length > 0,
+      detail:
+        placedDevices.length > 0
+          ? "FlowFuse import can be copied"
+          : "Needs a canvas build first"
+    },
+    {
+      label: "Workspace link",
+      done: Boolean(flowFuseEditorUrl),
+      detail: flowFuseEditorUrl
+        ? "FlowFuse URL configured"
+        : "Set NEXT_PUBLIC_FLOWFUSE_EDITOR_URL later"
+    }
+  ];
+  const flowFuseCompletion = Math.round(
+    (flowFuseMilestones.filter((milestone) => milestone.done).length /
+      flowFuseMilestones.length) *
+      100
+  );
 
   useEffect(() => {
     try {
@@ -1225,6 +1263,7 @@ export function DeviceConfigurator() {
       "",
       `Prototype device estimate: ${formatCurrency(totalEstimate)}`,
       `Stack readiness: ${readiness}%`,
+      `FlowFuse migration readiness: ${flowFuseCompletion}%`,
       "Next checks:",
       ...statusNotes.map((note) => `- ${note}`)
     ].join("\n");
@@ -1237,19 +1276,48 @@ export function DeviceConfigurator() {
     }
   }
 
-  async function copyNodeRedFlow() {
+  function openFlowFuseWorkspace() {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    const targetUrl = flowFuseEditorUrl || "https://app.flowfuse.com/";
+    const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
+
+    if (!popup) {
+      setCopyStatus(
+        "Your browser blocked the FlowFuse window. Use the FlowFuse button again or allow popups for this site."
+      );
+
+      return false;
+    }
+
+    popup.focus();
+    setCopyStatus(
+      flowFuseEditorUrl
+        ? "Opened the configured FlowFuse workspace."
+        : "Opened FlowFuse Cloud. Add NEXT_PUBLIC_FLOWFUSE_EDITOR_URL later to connect a specific workspace."
+    );
+
+    return true;
+  }
+
+  async function prepareFlowFuseMigration(openWorkspace = false) {
     if (placedDevices.length === 0) {
-      setCopyStatus("Add at least one device before copying a Node-RED flow.");
+      setCopyStatus("Add at least one device before preparing a FlowFuse migration.");
 
       return;
     }
 
-    const nodeRedFlow = JSON.stringify(buildNodeRedFlow(placedDevices), null, 2);
+    const openedWorkspace = openWorkspace ? openFlowFuseWorkspace() : false;
+    const flowFuseFlow = JSON.stringify(buildNodeRedFlow(placedDevices), null, 2);
 
     try {
-      await navigator.clipboard.writeText(nodeRedFlow);
+      await navigator.clipboard.writeText(flowFuseFlow);
       setCopyStatus(
-        "Node-RED flow JSON copied. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+        openedWorkspace
+          ? "FlowFuse migration copied. In FlowFuse, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+          : "FlowFuse migration copied. Open FlowFuse, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
       );
     } catch {
       setCopyStatus("Clipboard is unavailable in this browser.");
@@ -1299,8 +1367,8 @@ export function DeviceConfigurator() {
           <button type="button" onClick={() => void copyConfigurationBrief()}>
             Copy build brief
           </button>
-          <button type="button" onClick={() => void copyNodeRedFlow()}>
-            Copy Node-RED flow
+          <button type="button" onClick={() => void prepareFlowFuseMigration(true)}>
+            Migrate to FlowFuse
           </button>
         </div>
       </div>
@@ -1563,27 +1631,59 @@ export function DeviceConfigurator() {
         <div className="builderPanelHeader">
           <div>
             <p className="sectionKicker">Builder embed recommendation</p>
-            <h3>Use FlowFuse / Node-RED for the real automation layer.</h3>
+            <h3>Use FlowFuse for the real automation layer.</h3>
             <p>
               The canvas above is the client-friendly planning view. FlowFuse gives
-              us the production builder path: Node-RED flows for MQTT, APIs,
-              databases, edge gateways, dashboards, and remote device management.
+              us the production builder path: MQTT/API flows, edge gateways,
+              dashboards, remote device management, and team-friendly operations.
             </p>
           </div>
           <div className="builderPanelActions">
-            <button type="button" onClick={() => void copyNodeRedFlow()}>
-              Copy Node-RED flow
+            <button type="button" onClick={() => void prepareFlowFuseMigration(true)}>
+              Migrate to FlowFuse
             </button>
-            <a href="https://flowfuse.com/" target="_blank" rel="noreferrer">
-              Review FlowFuse
-            </a>
+            <button type="button" onClick={openFlowFuseWorkspace}>
+              Open FlowFuse
+            </button>
+          </div>
+        </div>
+
+        <div className="flowFuseProgressPanel">
+          <div className="flowFuseProgressHeader">
+            <div>
+              <span>Migration readiness</span>
+              <strong>{flowFuseCompletion}% ready for FlowFuse</strong>
+              <p>
+                This turns the visual configuration into a safe FlowFuse starter.
+                It copies an importable flow now; direct deployment can be added
+                later with authentication and a preview step.
+              </p>
+            </div>
+            <button type="button" onClick={() => void prepareFlowFuseMigration(true)}>
+              Prepare migration
+            </button>
+          </div>
+          <div
+            className="flowFuseProgressTrack"
+            aria-label={`${flowFuseCompletion}% FlowFuse migration ready`}
+          >
+            <i style={{ width: `${flowFuseCompletion}%` }} />
+          </div>
+          <div className="flowFuseMilestoneGrid">
+            {flowFuseMilestones.map((milestone) => (
+              <article className={milestone.done ? "isDone" : ""} key={milestone.label}>
+                <span>{milestone.done ? "Done" : "Next"}</span>
+                <strong>{milestone.label}</strong>
+                <p>{milestone.detail}</p>
+              </article>
+            ))}
           </div>
         </div>
 
         <div className="builderComparisonGrid">
           <article className="isRecommended">
             <span>Recommended core</span>
-            <h4>FlowFuse + Node-RED</h4>
+            <h4>FlowFuse</h4>
             <p>
               Best fit for IoT because it starts from real device data, edge
               runtimes, MQTT/API flows, and production instance management.
@@ -1611,16 +1711,16 @@ export function DeviceConfigurator() {
           <iframe
             className="builderEmbedFrame"
             src={flowFuseEditorUrl}
-            title="FlowFuse or Node-RED workspace"
+            title="FlowFuse workspace"
           />
         ) : (
           <div className="builderEmbedPlaceholder">
             <strong>Embed slot ready</strong>
             <p>
               Add <code>NEXT_PUBLIC_FLOWFUSE_EDITOR_URL</code> in Vercel when the
-              FlowFuse or Node-RED workspace URL is ready. If the provider blocks
-              iframe embedding, this same card should open the authenticated
-              builder in a new tab.
+              FlowFuse workspace URL is ready. If FlowFuse blocks iframe
+              embedding, this same card opens the authenticated builder in a new
+              tab while the migration button still copies the starter flow.
             </p>
           </div>
         )}
