@@ -1176,8 +1176,8 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       label: "Node-RED editor",
       done: Boolean(nodeRedEditorUrl),
       detail: nodeRedEditorUrl
-        ? "Node-RED URL configured"
-        : "Set NEXT_PUBLIC_NODE_RED_EDITOR_URL later"
+        ? "Hosted automation workspace connected"
+        : "Hosted workspace will be provisioned"
     }
   ];
   const nodeRedCompletion = Math.round(
@@ -1498,7 +1498,15 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       return false;
     }
 
-    const targetUrl = nodeRedEditorUrl || "http://localhost:1880/";
+    if (!nodeRedEditorUrl) {
+      setCopyStatus(
+        "The hosted automation workspace is not provisioned yet. The starter flow can still be copied for setup."
+      );
+
+      return false;
+    }
+
+    const targetUrl = nodeRedEditorUrl;
     const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
 
     if (!popup) {
@@ -1510,11 +1518,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
     }
 
     popup.focus();
-    setCopyStatus(
-      nodeRedEditorUrl
-        ? "Opened the configured Node-RED workspace."
-        : "Opened the local Node-RED default URL. Set NEXT_PUBLIC_NODE_RED_EDITOR_URL in Vercel when the hosted editor is ready."
-    );
+    setCopyStatus("Opened the hosted automation workspace.");
 
     return true;
   }
@@ -1556,7 +1560,9 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
     try {
       await navigator.clipboard.writeText(nodeRedFlow);
       setCopyStatus(
-        openedWorkspace
+        openWorkspace && !nodeRedEditorUrl
+          ? "Starter flow copied. Your hosted automation workspace will open here once it is provisioned."
+          : openedWorkspace
           ? "Node-RED flow copied. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
           : "Node-RED flow copied. Open Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
       );
@@ -1973,12 +1979,12 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
           />
         ) : (
           <div className="builderEmbedPlaceholder">
-            <strong>Node-RED embed slot ready</strong>
+            <strong>Automation workspace will appear here</strong>
             <p>
-              Add <code>NEXT_PUBLIC_NODE_RED_EDITOR_URL</code> in Vercel when a
-              hosted Node-RED editor is ready. If the hosted editor blocks iframe
-              embedding, the button still opens Node-RED in a new tab and copies
-              the generated import flow.
+              The generated starter flow is ready. Once this project has a hosted
+              automation workspace, this panel opens it directly so the user can
+              review, test, and hand off the working flow without seeing setup
+              details.
             </p>
           </div>
         )}

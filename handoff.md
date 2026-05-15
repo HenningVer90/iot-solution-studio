@@ -3,7 +3,7 @@
 ## Project Goal And Current Request
 - Goal: Build an IoT Solution Studio SaaS/learning platform where users describe an operational problem, receive AI/demo IoT solution options, see component guidance, learning paths, simulations, savings dashboards, proposal previews, and save projects behind auth/paywall moments.
 - Product direction: The SaaS must feel premium and client-facing. Avoid exposing internal monetization strategy copy to customers. IoT scope must cover more than energy/power: water, access, climate, agriculture, safety, assets, etc.
-- Current user request: Give `vermaas.henning@gmail.com` unlimited founder usage, add an admin user-management tab for that account, switch the configurator from direct FlowFuse migration to embedded Node-RED with FlowFuse as a later management handoff, auto-populate the configuration canvas from generated blueprints, and make rules/dashboard pricing quote-based rather than fake fixed hardware prices.
+- Current user request: Fix founder/client-facing wording. Founder account should not see language implying payment is needed, and client-facing automation workspace UI must not show Vercel/env-var setup instructions.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -83,11 +83,12 @@
 - Previous FlowFuse refinement: temporarily changed visible configurator copy/buttons to prefer FlowFuse and added FlowFuse migration readiness. This was superseded by the current Node-RED-first handoff decision below.
 - Current learning path refinement: changed unclear `Pop out` lesson buttons to `Open guide`, added active-module percent completion, and added per-lesson done/step labels so the user sees progress and button intent.
 - Current founder/admin and Node-RED refinement: added `src/lib/accountAccess.ts`, made `vermaas.henning@gmail.com` a founder account with unlimited free usage and upgrade bypasses, added `/api/admin/users` for founder-only user listing/invites/password resets/plan trial assignment, and added a founder-only `Users` admin tab in the UI. Reworked `DeviceConfigurator` so generated blueprints auto-seed the canvas, Node-RED is the embedded working flow editor, FlowFuse is the later handoff/management path, and cloud/interface items show quote-based implementation scope instead of misleading fixed prices.
+- Current client/founder wording fix: founder value-strip and pricing-plan CTAs now say `Unlocked`, `Founder access active`, or `Use ... tools` instead of `Upgrade` / `Paid exports` for `vermaas.henning@gmail.com`. The Node-RED placeholder no longer exposes `NEXT_PUBLIC_NODE_RED_EDITOR_URL` or Vercel setup copy; it now says the hosted automation workspace will appear when provisioned.
 
 ## Git Status / Notable Uncommitted Changes
-- Before the current final commit, `git status --short --branch` showed `main...origin/main` with modified `.env.example`, `docs/iot-builder-embed.md`, `handoff.md`, `src/app/globals.css`, `src/components/DeviceConfigurator.tsx`, `src/components/SolutionWorkspace.tsx`, `src/lib/authStore.ts`, `src/lib/supabaseStore.ts`, plus new `src/app/api/admin/users/route.ts` and `src/lib/accountAccess.ts`.
+- Before the current final commit, `git status --short --branch` showed `main...origin/main` with modified `src/components/DeviceConfigurator.tsx`, `src/components/SolutionWorkspace.tsx`, and this `handoff.md`.
 - Git also prints warnings that it cannot access `C:\Users\Verma/.config/git/ignore` due permission denied; status still works.
-- This handoff task should end with the founder/admin, Node-RED embed, quote-based pricing, and handoff updates committed and pushed, leaving `git status --short` clean.
+- This handoff task should end with the founder/client wording fixes and this handoff committed and pushed, leaving `git status --short` clean.
 
 ## Commands Run And Results
 - `git branch --show-current`: `main`
@@ -133,6 +134,7 @@
 - Current Node-RED install troubleshooting prompt: user pasted npm output lines into PowerShell and got parse errors. Installed Node-RED globally with `npm.cmd install -g node-red`; verified the installed shim exists at `C:\Users\Verma\AppData\Roaming\npm\node-red.cmd` and `& 'C:\Users\Verma\AppData\Roaming\npm\node-red.cmd' --version` reports Node-RED v4.1.10. If `node-red` is not recognized in a terminal, use the full shim path or restart PowerShell so PATH refreshes.
 - Previous FlowFuse/preferred-builder prompt: patched `DeviceConfigurator`, `LearningPathPanel`, `globals.css`, and `docs/iot-builder-embed.md`; checks passed. This was superseded by the current Node-RED-first implementation.
 - Current founder/admin and Node-RED embed prompt: patched account access, auth store, Supabase store, admin API route, admin UI, configurator, docs, env example, and this handoff. `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed. Local smoke checks: `/configurations` contains `Build the working flow in Node-RED first`, `FlowFuse handoff`, and `Hardware estimate only`, and does not contain `Migrate to FlowFuse`; unauthenticated `/api/admin/users` returns `403 {"error":"Admin access required."}`.
+- Current no-payment/client-facing prompt: patched `SolutionWorkspace` founder value/pricing labels and `DeviceConfigurator` hosted-workspace placeholder/open messages. `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` all passed. Local smoke check against `/configurations` confirmed the page no longer contains `NEXT_PUBLIC_NODE_RED_EDITOR_URL` or `Node-RED embed slot ready`.
 
 ## Tests / Failures / Known Issues
 - Passing checks: `typecheck`, `lint`, `build`.

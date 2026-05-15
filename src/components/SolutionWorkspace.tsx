@@ -164,6 +164,18 @@ const pricingPlans: PricingPlan[] = [
   }
 ];
 
+function getFounderPlanAction(planId: PricingPlanId) {
+  if (planId === "free") {
+    return "Founder access active";
+  }
+
+  if (planId === "builder") {
+    return "Use builder tools";
+  }
+
+  return "Use consultant tools";
+}
+
 const pricingByMarket: Record<
   PricingMarket,
   {
@@ -2586,7 +2598,11 @@ export function SolutionWorkspace() {
       </section>
 
       <section className="signalStrip" aria-label="Product positioning">
-        <strong>Start free, prove the idea, then keep building when the workspace becomes useful.</strong>
+        <strong>
+          {hasUnlimitedFreeUsage
+            ? "Founder access active: build, test, export, and hand off without paywall friction."
+            : "Start free, prove the idea, then keep building when the workspace becomes useful."}
+        </strong>
         <button type="button" onClick={() => handleValueLadderAction("free-blueprint")}>
           <span>{freeBlueprintCounterLabel}</span>
           3 free blueprints
@@ -2596,15 +2612,15 @@ export function SolutionWorkspace() {
           4 free learning previews
         </button>
         <button type="button" onClick={() => handleValueLadderAction("dashboard-workspace")}>
-          <span>Builder</span>
+          <span>{hasUnlimitedFreeUsage ? "Unlocked" : "Builder"}</span>
           Working dashboard
         </button>
         <button type="button" onClick={() => handleValueLadderAction("paid-exports")}>
-          <span>Upgrade</span>
-          Paid exports
+          <span>{hasUnlimitedFreeUsage ? "Unlocked" : "Upgrade"}</span>
+          {hasUnlimitedFreeUsage ? "Exports" : "Paid exports"}
         </button>
         <button type="button" onClick={() => handleValueLadderAction("supplier-handoff")}>
-          <span>Upgrade</span>
+          <span>{hasUnlimitedFreeUsage ? "Unlocked" : "Upgrade"}</span>
           Supplier handoff
         </button>
       </section>
@@ -2632,12 +2648,15 @@ export function SolutionWorkspace() {
       <section className="pricingBand" id="pricing" aria-label="Pricing">
         <div className="sectionIntro">
           <p className="sectionKicker">Plans</p>
-          <h2>Start free. Upgrade when you want a workspace for the real build.</h2>
+          <h2>
+            {hasUnlimitedFreeUsage
+              ? "Founder access is unlocked for buildout and testing."
+              : "Start free. Upgrade when you want a workspace for the real build."}
+          </h2>
           <p>
-            Try the studio with free blueprints, a learning preview, a generated
-            3D model, and the savings playground. Paid plans add saved history,
-            full learning paths, dashboard setup, proposal exports, buying lists,
-            and handoff tools for serious projects.
+            {hasUnlimitedFreeUsage
+              ? "You can use the paid-plan surfaces without checkout while refining the product experience, testing workflows, and preparing demos."
+              : "Try the studio with free blueprints, a learning preview, a generated 3D model, and the savings playground. Paid plans add saved history, full learning paths, dashboard setup, proposal exports, buying lists, and handoff tools for serious projects."}
           </p>
         </div>
 
@@ -2684,9 +2703,16 @@ export function SolutionWorkspace() {
                     name: builderPlanName,
                     description: getBuilderPlanDescription(form.skillLevel),
                     features: getBuilderPlanFeatures(form.skillLevel),
-                    action: `Upgrade ${builderPlanName.toLowerCase()}`
+                    action: hasUnlimitedFreeUsage
+                      ? getFounderPlanAction("builder")
+                      : `Upgrade ${builderPlanName.toLowerCase()}`
                   }
-                : plan;
+                : {
+                    ...plan,
+                    action: hasUnlimitedFreeUsage
+                      ? getFounderPlanAction(plan.id)
+                      : plan.action
+                  };
 
             return (
               <article
