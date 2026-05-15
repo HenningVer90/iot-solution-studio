@@ -32,12 +32,12 @@ import type { AuthFormMode, AuthUser } from "@/types/auth";
 
 const defaultRequest: SolutionRequest = {
   problem:
-    "I want to reduce wasted electricity in a small retail store. Lights are sometimes left on overnight, and I want alerts when energy usage stays high after closing.",
-  environment: "small_business",
-  budget: "medium",
+    "I want to monitor air quality in an office and get suggestions when ventilation or humidity needs attention.",
+  environment: "office",
+  budget: "low",
   skillLevel: "beginner",
   region: "",
-  constraints: "I do not want to rewire the whole store for the first version."
+  constraints: "Use visible dashboard recommendations before automating HVAC."
 };
 
 const labels: Record<string, string> = {
@@ -65,7 +65,7 @@ const audienceCards = [
   {
     title: "Small business operators",
     copy:
-      "Turn after-hours energy waste, workshop usage, or office monitoring needs into a practical first plan."
+      "Turn comfort, water, access, asset, energy, or office monitoring needs into a practical first plan."
   },
   {
     title: "Makers and students",
@@ -317,17 +317,18 @@ const freeSavedProjectLimit = 1;
 const freeUsageStorageKey = "iot-solution-studio.free-usage.v1";
 
 const processSteps = [
-  "Describe the energy problem",
+  "Describe the real-world IoT problem",
   "Add budget, skill, location, and constraints",
   "Compare practical IoT solution paths",
   "Review components, risks, and the system diagram"
 ];
 
 const examplePrompts = [
-  "My shop lights are often left on overnight, and I want alerts when usage stays high after closing.",
-  "I run a small workshop and want to track which machines are using the most electricity.",
-  "I want a beginner-friendly home energy monitoring project that does not require rewiring.",
-  "My farm pump runs longer than expected, and I want a simple way to detect unusual power use."
+  "I want to monitor air quality in an office and get suggestions when ventilation or humidity needs attention.",
+  "I want an IoT system that detects water leaks and monitors tank levels before damage or shortages happen.",
+  "I want to monitor a greenhouse and get suggestions when temperature, humidity, or soil moisture moves outside the ideal range.",
+  "I want to monitor fridge and freezer temperatures and receive alerts before stock is damaged.",
+  "My shop lights are often left on overnight, and I want alerts when usage stays high after closing."
 ];
 
 type IoTGuide = {
@@ -598,7 +599,6 @@ const keywordSignals: KeywordSignal[] = [
       "lights",
       "lighting",
       "aircon",
-      "hvac",
       "kwh",
       "kw",
       "load",
@@ -2570,9 +2570,9 @@ export function SolutionWorkspace() {
           <p className="eyebrow">Agent-led IoT planning workspace</p>
           <h1>IoT Solution Studio</h1>
           <p>
-            Start with energy usage, then let the AI conductor align the
-            practical work: components, buying guidance, build steps, learning
-            outcomes, savings logic, and visual system diagrams.
+            Start with any practical IoT use case, then let the AI conductor
+            align the components, buying guidance, build steps, learning
+            outcomes, value logic, and visual system diagrams to that domain.
           </p>
           <div className="heroActions">
             <a href="#studio" className="primaryCta">
@@ -2852,7 +2852,7 @@ export function SolutionWorkspace() {
               aria-invalid={Boolean(error && form.problem.trim().length < 10)}
               aria-describedby="problem-help error-status save-status"
               rows={7}
-              placeholder="Example: My store uses too much electricity after hours..."
+              placeholder="Example: I want to monitor air quality in an office..."
             />
             <small id="problem-help">
               Use at least 10 characters. Mention the site, the risk, and any
@@ -2985,9 +2985,9 @@ export function SolutionWorkspace() {
               </>
             ) : (
               <p>
-                Start typing words like energy, pump, leak, dam, freezer,
-                greenhouse, door, air quality, or vibration and the studio will
-                suggest extra planning inputs.
+                Start typing words like air quality, ventilation, leak, tank,
+                freezer, greenhouse, door, vibration, pump, or energy and the
+                studio will suggest extra planning inputs.
               </p>
             )}
 

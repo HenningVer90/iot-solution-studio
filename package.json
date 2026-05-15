@@ -2,7 +2,7 @@
   "name": "iot-solution-studio",
   "version": "0.1.0",
   "private": true,
-  "description": "GPT-driven IoT solution planner and visualizer for practical energy-usage projects.",
+  "description": "GPT-driven IoT solution planner and visualizer for practical real-world use cases.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

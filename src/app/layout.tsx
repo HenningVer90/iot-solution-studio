@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IoT Solution Studio | Energy IoT Planning",
+  title: "IoT Solution Studio | Practical IoT Planning",
   description:
-    "Turn energy-usage problems into practical IoT solution plans with component guidance, build steps, learning outcomes, and visual system diagrams."
+    "Turn practical IoT use cases into solution plans with component guidance, build steps, learning outcomes, dashboards, and visual system diagrams."
 };
 
 export default function RootLayout({

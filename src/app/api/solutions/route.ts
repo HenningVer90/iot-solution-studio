@@ -1,7 +1,8 @@
 import { buildFallbackSolution } from "@/lib/fallbackEngine";
+import { solutionMismatchesRequestedUseCase } from "@/lib/iotUseCases";
 import { generateAiSolution } from "@/lib/openaiClient";
 import { validateSolutionRequest } from "@/lib/schemas";
-import type { SkillLevel, SolutionResponse } from "@/types/solution";
+import type { Budget, SkillLevel, SolutionResponse } from "@/types/solution";
 
 export const runtime = "nodejs";
 
@@ -11,26 +12,43 @@ const skillRank: Record<SkillLevel, number> = {
   advanced: 2
 };
 
-function alignRecommendedPathToSkill(
+const budgetRank: Record<Budget, number> = {
+  low: 0,
+  medium: 1,
+  high: 2
+};
+
+function alignRecommendedPathToContext(
   solution: SolutionResponse,
-  skillLevel: SkillLevel
+  skillLevel: SkillLevel,
+  budget: Budget
 ): SolutionResponse {
   const recommended = solution.options.find(
     (option) => option.id === solution.recommendedPathId
   );
 
-  if (!recommended || skillRank[recommended.complexity] <= skillRank[skillLevel]) {
+  if (
+    !recommended ||
+    (skillRank[recommended.complexity] <= skillRank[skillLevel] &&
+      budgetRank[recommended.estimatedBudget] <= budgetRank[budget])
+  ) {
     return solution;
   }
 
-  const saferOption = solution.options.find(
+  const safestOption = solution.options.find(
+    (option) =>
+      skillRank[option.complexity] <= skillRank[skillLevel] &&
+      budgetRank[option.estimatedBudget] <= budgetRank[budget]
+  );
+  const skillSafeOption = solution.options.find(
     (option) => skillRank[option.complexity] <= skillRank[skillLevel]
   );
+  const nextRecommended = safestOption || skillSafeOption;
 
-  return saferOption
+  return nextRecommended
     ? {
         ...solution,
-        recommendedPathId: saferOption.id
+        recommendedPathId: nextRecommended.id
       }
     : solution;
 }
@@ -54,8 +72,18 @@ export async function POST(request: Request) {
     const aiSolution = await generateAiSolution(validation.data);
 
     if (aiSolution) {
-      return Response.json(
-        alignRecommendedPathToSkill(aiSolution, validation.data.skillLevel)
+      const alignedAiSolution = alignRecommendedPathToContext(
+        aiSolution,
+        validation.data.skillLevel,
+        validation.data.budget
+      );
+
+      if (!solutionMismatchesRequestedUseCase(validation.data, alignedAiSolution)) {
+        return Response.json(alignedAiSolution);
+      }
+
+      console.warn(
+        "AI solution domain did not match the requested IoT use case. Falling back to local domain engine."
       );
     }
   } catch (error) {
@@ -63,9 +91,10 @@ export async function POST(request: Request) {
   }
 
   return Response.json(
-    alignRecommendedPathToSkill(
+    alignRecommendedPathToContext(
       buildFallbackSolution(validation.data),
-      validation.data.skillLevel
+      validation.data.skillLevel,
+      validation.data.budget
     )
   );
 }

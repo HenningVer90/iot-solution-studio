@@ -10,6 +10,7 @@ const domainCoverage = [
 
 const solutionQualityCriteria = [
   "Each option must solve the user's stated problem, not just describe generic IoT parts.",
+  "Do not assume this is an energy project. Detect the requested IoT use case first and keep every output aligned to that domain.",
   "Prefer measurement, alerts, and human review before automation or physical control.",
   "Explain tradeoffs in plain language: reliability, installation difficulty, privacy, maintenance, power, connectivity, calibration, and total ownership effort.",
   "Make the recommended option practical for the user's budget, skill level, environment, region, and constraints.",
@@ -24,6 +25,8 @@ const buyerGuidanceCriteria = [
 ] as const;
 
 const outputDetailCriteria = [
+  "Every panel must stay domain-specific: recommendation, components, data flow, visualization, course, simulation signals, dashboard rows, risks, and proposal story.",
+  "If the problem is about indoor air quality, ventilation, humidity, CO2, VOC, PM2.5, or comfort, use IAQ sensors, room placement, ventilation rules, comfort dashboards, and advisory HVAC handoff. Do not recommend current clamps, kWh savings, load monitoring, or circuit monitoring unless the user explicitly asks about energy.",
   "Build steps should be ordered as: clarify site conditions, choose a small pilot, install safely, connect data, configure alerts/dashboard, test thresholds, then expand.",
   "Data flow should include sensor readings, gateway or network path, storage/dashboard destination, alert logic, and optional control points.",
   "Dashboard ideas should be implied through the option, dataFlow, visualization, and course: current state, historical trend, threshold status, alert log, device health, battery/connectivity, and next action.",
@@ -77,7 +80,7 @@ Context:
 - Region: ${request.region || "Not specified"}
 - Constraints: ${request.constraints || "Not specified"}
 
-The first product niche is energy usage, but the app should adapt to the user's real domain when the problem asks for adjacent IoT guide areas such as water leaks, tank levels, greenhouse climate, cold-chain monitoring, access awareness, air quality, pumps, and small-business telemetry.
+Detect the user's real IoT domain before generating anything. Energy is only one supported domain, not the default. The app must also handle indoor air quality and ventilation, water leaks and tank levels, greenhouse climate, cold-chain monitoring, access awareness, pumps, industrial assets, and small-business telemetry.
 Return 2 to 4 options and choose one recommendedPathId.
 Make recommendedPathId exactly match one option id.
 If the user's skill level is beginner, include a beginner option and make the recommendedPathId point to a beginner option unless every safe option truly requires professional help.
@@ -90,7 +93,7 @@ For the recommended option:
 - Make dataFlow detailed enough to drive a simulation: what is measured, when readings change, where data goes, what threshold or anomaly triggers an alert, and what optional control happens.
 - Make visualization include the physical environment, sensors, controller/gateway, network/cloud/dashboard, user alert destination, and optional actuator/control points where relevant.
 - Place physical devices inside the site using varied x/y positions, and place cloud/user/dashboard destinations toward the right side so the frontend can render them as off-site destinations in a 3D model.
-- Use short hardware-style labels for visualization nodes, such as "Door sensor", "Gateway", "Energy dashboard", "Phone alerts", "Valve", "Pump relay", or "Cold room".
+- Use short hardware-style labels for visualization nodes that match the detected domain, such as "IAQ sensor", "CO2 display", "Ventilation rules", "Water level sensor", "Door sensor", "Gateway", "Phone alerts", "Valve", "Pump relay", or "Cold room".
 - Ensure risks and nextQuestions help the user validate assumptions before spending money or automating anything.
 `;
 }

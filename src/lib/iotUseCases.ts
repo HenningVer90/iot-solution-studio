@@ -1,4 +1,4 @@
-import type { SolutionOption, SolutionResponse } from "@/types/solution";
+import type { SolutionOption, SolutionRequest, SolutionResponse } from "@/types/solution";
 
 export type IoTUseCase =
   | "energy"
@@ -45,13 +45,104 @@ export type SimulationValues = {
 };
 
 const useCaseKeywords: Record<IoTUseCase, string[]> = {
-  energy: ["energy", "electric", "power", "kw", "kwh", "load", "lighting", "fridge"],
-  water: ["water", "leak", "tank", "pump", "flow", "valve", "irrigation", "pipe"],
-  agriculture: ["greenhouse", "soil", "crop", "farm", "humidity", "moisture", "irrigation"],
-  cold_chain: ["cold", "freezer", "fridge", "refrigeration", "temperature", "stock"],
-  security: ["security", "access", "door", "entry", "restricted", "motion", "occupancy"],
-  air_quality: ["air quality", "co2", "ventilation", "particulate", "indoor air", "comfort"],
-  industrial: ["machine", "asset", "vibration", "maintenance", "production", "workshop"],
+  energy: [
+    "energy",
+    "electricity",
+    "power bill",
+    "power usage",
+    "kwh",
+    "kw",
+    "current clamp",
+    "current transformer",
+    "circuit",
+    "load monitoring",
+    "after-hours energy",
+    "lighting usage"
+  ],
+  water: [
+    "water",
+    "leak",
+    "tank",
+    "pump",
+    "flow",
+    "valve",
+    "pipe",
+    "dam",
+    "basin",
+    "spillway",
+    "overflow",
+    "level sensor",
+    "water consumption"
+  ],
+  agriculture: [
+    "greenhouse",
+    "soil",
+    "crop",
+    "farm",
+    "soil moisture",
+    "fertigation",
+    "irrigation schedule",
+    "growing",
+    "nursery",
+    "shade"
+  ],
+  cold_chain: [
+    "cold chain",
+    "cold-chain",
+    "freezer",
+    "fridge",
+    "refrigeration",
+    "temperature compliance",
+    "stock loss",
+    "food safety",
+    "vaccine",
+    "chiller"
+  ],
+  security: [
+    "security",
+    "access",
+    "door",
+    "entry",
+    "restricted",
+    "motion",
+    "occupancy",
+    "gate",
+    "intruder",
+    "unauthorized",
+    "after-hours access"
+  ],
+  air_quality: [
+    "air quality",
+    "iaq",
+    "co2",
+    "carbon dioxide",
+    "ventilation",
+    "humidity",
+    "humid",
+    "particulate",
+    "pm2.5",
+    "pm10",
+    "voc",
+    "indoor air",
+    "stale air",
+    "comfort",
+    "mold",
+    "mould",
+    "hvac"
+  ],
+  industrial: [
+    "machine",
+    "asset",
+    "vibration",
+    "maintenance",
+    "production",
+    "workshop",
+    "motor",
+    "compressor",
+    "bearing",
+    "runtime",
+    "equipment"
+  ],
   generic: []
 };
 
@@ -378,11 +469,34 @@ export const useCaseProfiles: Record<IoTUseCase, UseCaseProfile> = {
   }
 };
 
+function countKeywordMatches(text: string, keyword: string) {
+  const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const matcher = new RegExp(`(^|[^a-z0-9])${escapedKeyword}([^a-z0-9]|$)`, "g");
+
+  return Array.from(text.matchAll(matcher)).length;
+}
+
 function scoreUseCase(text: string, useCase: IoTUseCase) {
-  return useCaseKeywords[useCase].reduce(
-    (score, keyword) => score + (text.includes(keyword) ? 1 : 0),
-    0
-  );
+  const keywordScore = useCaseKeywords[useCase].reduce((score, keyword) => {
+    const matches = countKeywordMatches(text, keyword);
+    const weight = keyword.includes(" ") ? 3 : keyword.length > 5 ? 2 : 1;
+
+    return score + matches * weight;
+  }, 0);
+
+  if (useCase === "air_quality" && /\boffice|classroom|clinic|salon|meeting room\b/.test(text)) {
+    return keywordScore + (/air quality|co2|ventilation|humidity|indoor air|stale air|hvac/.test(text) ? 4 : 0);
+  }
+
+  if (useCase === "agriculture" && /greenhouse|crop|soil|farm|nursery/.test(text)) {
+    return keywordScore + 3;
+  }
+
+  if (useCase === "water" && /tank|leak|pump|dam|overflow|flow/.test(text)) {
+    return keywordScore + 3;
+  }
+
+  return keywordScore;
 }
 
 export function getSolutionText(solution?: SolutionResponse, recommended?: SolutionOption) {
@@ -400,11 +514,13 @@ export function getSolutionText(solution?: SolutionResponse, recommended?: Solut
     .toLowerCase();
 }
 
-export function identifyUseCase(
-  solution?: SolutionResponse,
-  recommended?: SolutionOption
-): IoTUseCase {
-  const text = getSolutionText(solution, recommended);
+export function identifyUseCaseFromText(rawText: string): IoTUseCase {
+  const text = rawText.toLowerCase();
+
+  if (text.trim().length < 3) {
+    return "generic";
+  }
+
   const ranked = (Object.keys(useCaseKeywords) as IoTUseCase[])
     .filter((useCase) => useCase !== "generic")
     .map((useCase) => ({ useCase, score: scoreUseCase(text, useCase) }))
@@ -413,9 +529,55 @@ export function identifyUseCase(
   return ranked[0]?.score ? ranked[0].useCase : "generic";
 }
 
+export function identifyUseCaseFromRequest(request: SolutionRequest): IoTUseCase {
+  return identifyUseCaseFromText(
+    [
+      request.problem,
+      request.environment,
+      request.constraints,
+      request.region
+    ]
+      .filter(Boolean)
+      .join(" ")
+  );
+}
+
+export function identifyUseCase(
+  solution?: SolutionResponse,
+  recommended?: SolutionOption
+): IoTUseCase {
+  return identifyUseCaseFromText(getSolutionText(solution, recommended));
+}
+
 export function getUseCaseProfile(
   solution?: SolutionResponse,
   recommended?: SolutionOption
 ) {
   return useCaseProfiles[identifyUseCase(solution, recommended)];
+}
+
+export function solutionMismatchesRequestedUseCase(
+  request: SolutionRequest,
+  solution: SolutionResponse
+) {
+  const requestedUseCase = identifyUseCaseFromRequest(request);
+
+  if (requestedUseCase === "generic") {
+    return false;
+  }
+
+  const recommended =
+    solution.options.find((option) => option.id === solution.recommendedPathId) ||
+    solution.options[0];
+  const solutionText = getSolutionText(solution, recommended);
+  const generatedUseCase = identifyUseCase(solution, recommended);
+
+  if (generatedUseCase === requestedUseCase) {
+    return false;
+  }
+
+  const requestedScore = scoreUseCase(solutionText, requestedUseCase);
+  const energyScore = scoreUseCase(solutionText, "energy");
+
+  return requestedUseCase !== "energy" && energyScore > requestedScore + 2;
 }
