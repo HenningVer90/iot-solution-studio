@@ -596,8 +596,24 @@ function getDeviceLayer(device: DeviceDefinition) {
   return deviceLayers.operate;
 }
 
-function getLayeredPalette(layerId: DeviceLayerId) {
-  return devicePalette.filter((device) => getDeviceLayer(device).id === layerId);
+function getVisiblePalette(solution?: SolutionResponse | null, recommended?: SolutionOption | null) {
+  if (!solution) {
+    return devicePalette;
+  }
+
+  const blueprintDeviceIds = new Set(getBlueprintDeviceIds(solution, recommended));
+
+  return devicePalette.filter((device) => blueprintDeviceIds.has(device.id));
+}
+
+function getLayeredPalette(
+  layerId: DeviceLayerId,
+  solution?: SolutionResponse | null,
+  recommended?: SolutionOption | null
+) {
+  return getVisiblePalette(solution, recommended).filter(
+    (device) => getDeviceLayer(device).id === layerId
+  );
 }
 
 function getIndefiniteArticle(value: string) {
@@ -1638,15 +1654,21 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
             <p>Drag a card to the canvas or use Add for touch screens.</p>
           </div>
 
-          {deviceLayerOrder.map((layer) => (
-            <section className="paletteGroup" key={layer.id}>
-              <div>
-                <span>{layer.label}</span>
-                <small>{layer.copy}</small>
-              </div>
-              <div className="paletteDeviceList">
-                {getLayeredPalette(layer.id)
-                  .map((device) => (
+          {deviceLayerOrder.map((layer) => {
+            const layerDevices = getLayeredPalette(layer.id, solution, recommended);
+
+            if (layerDevices.length === 0) {
+              return null;
+            }
+
+            return (
+              <section className="paletteGroup" key={layer.id}>
+                <div>
+                  <span>{layer.label}</span>
+                  <small>{layer.copy}</small>
+                </div>
+                <div className="paletteDeviceList">
+                  {layerDevices.map((device) => (
                     <article
                       className="deviceCard"
                       draggable
@@ -1670,9 +1692,10 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
                       </button>
                     </article>
                   ))}
-              </div>
-            </section>
-          ))}
+                </div>
+              </section>
+            );
+          })}
         </aside>
 
         <div
