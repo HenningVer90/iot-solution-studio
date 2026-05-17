@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { BuilderToolsPanel } from "@/components/BuilderToolsPanel";
 import { CostSavingsDashboard } from "@/components/CostSavingsDashboard";
 import { DeviceConfigurator } from "@/components/DeviceConfigurator";
 import { LearningPathPanel } from "@/components/LearningPathPanel";
@@ -1452,29 +1453,39 @@ export function SolutionWorkspace() {
       };
   const isFounderAccount = isFounderUser(authUser);
   const hasUnlimitedFreeUsage = hasUnlimitedUsage(authUser);
+  const hasBuilderAccess =
+    hasUnlimitedFreeUsage ||
+    authUser?.plan === "builder" ||
+    authUser?.plan === "consultant";
+  const hasConsultantAccess =
+    hasUnlimitedFreeUsage || authUser?.plan === "consultant";
   const freeBlueprintsRemaining = Math.max(
     0,
-    hasUnlimitedFreeUsage
+    hasBuilderAccess
       ? freeBlueprintLimit
       : freeBlueprintLimit - activeFreeUsage.blueprintsUsed
   );
   const freeLearningPreviewsRemaining = Math.max(
     0,
-    hasUnlimitedFreeUsage
+    hasBuilderAccess
       ? freeLearningPreviewLimit
       : freeLearningPreviewLimit - activeFreeUsage.learningPreviewsUsed
   );
   const freeSavedProjectsRemaining = Math.max(
     0,
-    hasUnlimitedFreeUsage
-      ? freeSavedProjectLimit
+    hasBuilderAccess
+      ? 20 - savedProjects.length
       : freeSavedProjectLimit - (authUser ? savedProjects.length : 0)
   );
-  const freeBlueprintCounterLabel = hasUnlimitedFreeUsage
-    ? "Unlimited"
+  const freeBlueprintCounterLabel = hasBuilderAccess
+    ? hasUnlimitedFreeUsage
+      ? "Unlimited"
+      : "Builder"
     : `${freeBlueprintsRemaining} left`;
-  const freeLearningCounterLabel = hasUnlimitedFreeUsage
-    ? "Unlimited"
+  const freeLearningCounterLabel = hasBuilderAccess
+    ? hasUnlimitedFreeUsage
+      ? "Unlimited"
+      : "Builder"
     : `${freeLearningPreviewsRemaining} left`;
   const inferredPricingMarket = getPricingMarketFromRegion(form.region || "");
   const pricingMarket = manualPricingMarket || inferredPricingMarket;
@@ -1563,6 +1574,94 @@ export function SolutionWorkspace() {
       copy: `${copy} When you are ready, ${builderPlanName} is ${builderPrice}/month.`,
       planHint: getBuilderUpgradeHint(form.skillLevel, benefit)
     });
+  }
+
+  function requestBuilderAccess(title = `${builderPlanName} unlocks this workspace.`) {
+    showBuilderUpgradePrompt(
+      title,
+      "The paid workspace includes guided build checkpoints, saved project history, dashboard setup, and PDF proposal exports.",
+      "beginner-safe guided builds, checkpoints, saved history, and PDF exports"
+    );
+  }
+
+  function openBuilderTools(message?: string) {
+    if (!solution) {
+      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+      setSaveStatus(
+        message || "Generate a blueprint first, then Builder tools can turn it into a guided workspace."
+      );
+
+      return;
+    }
+
+    document
+      .getElementById("builder-tools")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSaveStatus(message || `${builderPlanName} tools opened for this blueprint.`);
+  }
+
+  function openLearningPath(usePreviewCredit: boolean) {
+    if (!solution) {
+      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+      setSaveStatus("Generate a blueprint first, then users can open the guided learning path.");
+      return;
+    }
+
+    if (
+      usePreviewCredit &&
+      !hasBuilderAccess &&
+      activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit
+    ) {
+      showBuilderUpgradePrompt(
+        "You have used your 4 learning previews.",
+        "Continue with full guided modules, notes, and progress tracking when you are ready to build.",
+        "full modules, notes, progress sync, and saved learning history"
+      );
+      return;
+    }
+
+    if (usePreviewCredit && !hasBuilderAccess) {
+      const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
+      const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
+
+      setFreeUsage((current) => ({
+        ...current,
+        learningPreviewsUsed: current.learningPreviewsUsed + 1
+      }));
+      setSaveStatus(
+        remaining > 0
+          ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
+          : "You have used your learning previews. Upgrade when you want the full guided build mode."
+      );
+    } else {
+      setSaveStatus(
+        hasBuilderAccess
+          ? `${builderPlanName} guided build opened. Progress and notes are available.`
+          : "Learning path opened."
+      );
+    }
+
+    document
+      .getElementById("learning-path")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function exportProposalAsPdf() {
+    if (!solution) {
+      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+      setSaveStatus("Generate a blueprint before exporting a proposal.");
+      return;
+    }
+
+    if (!hasBuilderAccess) {
+      requestBuilderAccess("Proposal exports are available in Builder.");
+      return;
+    }
+
+    setSaveStatus(
+      "Opening the browser print dialog. Choose Save as PDF to export the proposal."
+    );
+    window.setTimeout(() => window.print(), 80);
   }
 
   function openAuthPanel(mode: AuthFormMode, message?: string) {
@@ -1680,6 +1779,21 @@ export function SolutionWorkspace() {
           ? "Founder workspace is unlimited on the free tier while you build and test."
           : `${freeBlueprintsRemaining} free blueprint${freeBlueprintsRemaining === 1 ? "" : "s"} and ${freeLearningPreviewsRemaining} free learning preview${freeLearningPreviewsRemaining === 1 ? "" : "s"} remaining.`
       );
+      return;
+    }
+
+    if (planId === "builder" && hasBuilderAccess) {
+      openBuilderTools(
+        `${builderPlanName} access is active. Use the guided checkpoints, saved history, dashboard setup, and PDF export tools.`
+      );
+      return;
+    }
+
+    if (planId === "consultant" && hasConsultantAccess) {
+      document
+        .getElementById("proposal-export")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setSaveStatus("Consultant access is active for branded handoff work.");
       return;
     }
 
@@ -1838,7 +1952,7 @@ export function SolutionWorkspace() {
       return;
     }
 
-    if (!hasUnlimitedFreeUsage && activeFreeUsage.blueprintsUsed >= freeBlueprintLimit) {
+    if (!hasBuilderAccess && activeFreeUsage.blueprintsUsed >= freeBlueprintLimit) {
       showBuilderUpgradePrompt(
         "You have used your 3 free blueprints.",
         "Your next blueprint can continue from here with saved history, proposal exports, and dashboard setup.",
@@ -1874,7 +1988,7 @@ export function SolutionWorkspace() {
       setActiveGuide(null);
       const nextBlueprintCount = activeFreeUsage.blueprintsUsed + 1;
       const remaining = Math.max(0, freeBlueprintLimit - nextBlueprintCount);
-      if (!hasUnlimitedFreeUsage) {
+      if (!hasBuilderAccess) {
         setFreeUsage((current) => ({
           ...current,
           blueprintsUsed: current.blueprintsUsed + 1
@@ -1883,6 +1997,8 @@ export function SolutionWorkspace() {
       setSaveStatus(
         hasUnlimitedFreeUsage
           ? "Blueprint generated. Founder unlimited usage is active for this account."
+          : hasBuilderAccess
+          ? `Blueprint generated. ${builderPlanName} access is active for this account.`
           : remaining > 0
           ? `${remaining} free blueprint generation${remaining === 1 ? "" : "s"} left.`
           : "You have used your free blueprint previews. Upgrade when you want more plans, saved history, and exports."
@@ -1995,6 +2111,8 @@ export function SolutionWorkspace() {
       setSaveStatus(
         hasUnlimitedFreeUsage
           ? "Founder unlimited usage is active. Generate as many blueprint drafts as you need while building the product."
+          : hasBuilderAccess
+          ? `${builderPlanName} access is active. Blueprint generation is no longer limited by the free preview counter.`
           : freeBlueprintsRemaining > 0
           ? `${freeBlueprintsRemaining} free blueprint generation${freeBlueprintsRemaining === 1 ? "" : "s"} available. Start with a practical plan, then save or export when it feels useful.`
           : "Your free blueprints are used. Upgrade when you are ready to keep building with saved plans and exports."
@@ -2003,54 +2121,31 @@ export function SolutionWorkspace() {
     }
 
     if (action === "learning-preview") {
-      if (!solution) {
-        document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
-        setSaveStatus(
-          "Generate a blueprint first, then users can open a free learning preview."
-        );
-        return;
-      }
-
-      if (
-        !hasUnlimitedFreeUsage &&
-        activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit
-      ) {
-        showBuilderUpgradePrompt(
-          "You have used your 4 learning previews.",
-          "Continue with full guided modules, notes, and progress tracking when you are ready to build.",
-          "full modules, notes, progress sync, and saved learning history"
-        );
-        return;
-      }
-
-      const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
-      const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
-      if (!hasUnlimitedFreeUsage) {
-        setFreeUsage((current) => ({
-          ...current,
-          learningPreviewsUsed: current.learningPreviewsUsed + 1
-        }));
-      }
-      document
-        .getElementById("learning-path")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSaveStatus(
-        hasUnlimitedFreeUsage
-          ? "Learning preview opened. Founder unlimited usage is active."
-          : remaining > 0
-          ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
-          : "You have used your learning previews. Upgrade when you want the full guided build path."
-      );
+      openLearningPath(true);
       return;
     }
 
-    if (action === "paid-exports" && solution) {
-      document
-        .getElementById("proposal-export")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSaveStatus(
-        `Proposal preview opened. The preview is free; PDF export is the ${builderPlanName} upgrade.`
-      );
+    if (action === "paid-exports") {
+      if (!solution) {
+        document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+        setSaveStatus(
+          hasBuilderAccess
+            ? "Generate a blueprint first, then Builder can export the proposal PDF."
+            : `Generate a blueprint first, then ${builderPlanName} can unlock PDF export.`
+        );
+        return;
+      }
+
+      if (hasBuilderAccess) {
+        exportProposalAsPdf();
+      } else {
+        document
+          .getElementById("proposal-export")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setSaveStatus(
+          `Proposal preview opened. The preview is free; PDF export is the ${builderPlanName} upgrade.`
+        );
+      }
       return;
     }
 
@@ -2063,11 +2158,26 @@ export function SolutionWorkspace() {
         return;
       }
 
+      if (hasBuilderAccess) {
+        openBuilderTools(
+          `${builderPlanName} dashboard setup is active. Use Builder tools to track thresholds, notes, and project history.`
+        );
+        return;
+      }
+
       showBuilderUpgradePrompt(
         "Working dashboard is a paid workspace.",
         "The preview shows what your future control room could feel like. Unlock a saved dashboard when you want thresholds, alerts, setup notes, and telemetry history.",
         "saved dashboard workspace, thresholds, alerts, and telemetry setup"
       );
+      return;
+    }
+
+    if (action === "supplier-handoff" && hasConsultantAccess) {
+      document
+        .getElementById("proposal-export")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setSaveStatus("Consultant handoff access is active for supplier and installer packaging.");
       return;
     }
 
@@ -2108,7 +2218,7 @@ export function SolutionWorkspace() {
       return;
     }
 
-    if (!hasUnlimitedFreeUsage && savedProjects.length >= freeSavedProjectLimit) {
+    if (!hasBuilderAccess && savedProjects.length >= freeSavedProjectLimit) {
       showBuilderUpgradePrompt(
         "Your first project is safely saved.",
         "Upgrade when you want a full library of projects, dashboard history, and export-ready plans.",
@@ -2211,46 +2321,21 @@ export function SolutionWorkspace() {
     }
 
     if (action === "Start learning path") {
-      if (
-        !hasUnlimitedFreeUsage &&
-        activeFreeUsage.learningPreviewsUsed >= freeLearningPreviewLimit
-      ) {
-        showBuilderUpgradePrompt(
-          "You have used your 4 learning previews.",
-          "Continue with the full guided build path when you want lessons, notes, and progress tracking.",
-          "full learning paths, notes, and progress sync"
-        );
-        return;
-      }
-
-      const nextCount = activeFreeUsage.learningPreviewsUsed + 1;
-      const remaining = Math.max(0, freeLearningPreviewLimit - nextCount);
-      if (!hasUnlimitedFreeUsage) {
-        setFreeUsage((current) => ({
-          ...current,
-          learningPreviewsUsed: current.learningPreviewsUsed + 1
-        }));
-      }
-      document
-        .getElementById("learning-path")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSaveStatus(
-        hasUnlimitedFreeUsage
-          ? "Learning path opened. Founder unlimited usage is active."
-          : remaining > 0
-          ? `${remaining} free learning preview${remaining === 1 ? "" : "s"} left.`
-          : "You have used your learning previews. Upgrade when you want the full guided build mode."
-      );
+      openLearningPath(true);
       return;
     }
 
     if (action === "Export proposal") {
-      document
-        .getElementById("proposal-export")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSaveStatus(
-        `Proposal preview opened. Exporting the PDF is a clean ${builderPlanName} upgrade moment.`
-      );
+      if (hasBuilderAccess) {
+        exportProposalAsPdf();
+      } else {
+        document
+          .getElementById("proposal-export")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setSaveStatus(
+          `Proposal preview opened. Exporting the PDF is a clean ${builderPlanName} upgrade moment.`
+        );
+      }
       return;
     }
 
@@ -2296,6 +2381,7 @@ export function SolutionWorkspace() {
             </a>
             <a href="#studio">Studio</a>
             {solution ? <a href="#learning-path">Learning path</a> : null}
+            {solution ? <a href="#builder-tools">Builder tools</a> : null}
             {isFounderAccount ? <a href="#admin-users">Users</a> : null}
           </div>
           <div className="authNav" aria-label="Account controls">
@@ -2614,15 +2700,15 @@ export function SolutionWorkspace() {
           4 free learning previews
         </button>
         <button type="button" onClick={() => handleValueLadderAction("dashboard-workspace")}>
-          <span>{hasUnlimitedFreeUsage ? "Unlocked" : "Builder"}</span>
+          <span>{hasBuilderAccess ? "Unlocked" : "Builder"}</span>
           Working dashboard
         </button>
         <button type="button" onClick={() => handleValueLadderAction("paid-exports")}>
-          <span>{hasUnlimitedFreeUsage ? "Unlocked" : "Upgrade"}</span>
-          {hasUnlimitedFreeUsage ? "Exports" : "Paid exports"}
+          <span>{hasBuilderAccess ? "Unlocked" : "Upgrade"}</span>
+          {hasBuilderAccess ? "Exports" : "Paid exports"}
         </button>
         <button type="button" onClick={() => handleValueLadderAction("supplier-handoff")}>
-          <span>{hasUnlimitedFreeUsage ? "Unlocked" : "Upgrade"}</span>
+          <span>{hasConsultantAccess ? "Unlocked" : "Upgrade"}</span>
           Supplier handoff
         </button>
       </section>
@@ -2705,13 +2791,15 @@ export function SolutionWorkspace() {
                     name: builderPlanName,
                     description: getBuilderPlanDescription(form.skillLevel),
                     features: getBuilderPlanFeatures(form.skillLevel),
-                    action: hasUnlimitedFreeUsage
+                    action: hasBuilderAccess
                       ? getFounderPlanAction("builder")
                       : `Upgrade ${builderPlanName.toLowerCase()}`
                   }
                 : {
                     ...plan,
-                    action: hasUnlimitedFreeUsage
+                    action: hasConsultantAccess && plan.id === "consultant"
+                      ? getFounderPlanAction(plan.id)
+                      : hasUnlimitedFreeUsage
                       ? getFounderPlanAction(plan.id)
                       : plan.action
                   };
@@ -3039,6 +3127,8 @@ export function SolutionWorkspace() {
                   ? "Create a free account to save your first project to an account workspace."
                   : hasUnlimitedFreeUsage
                   ? "Founder unlimited usage is active. Save as many buildout projects as you need while testing."
+                  : hasBuilderAccess
+                  ? `${builderPlanName} history is active. Save project versions as the build develops.`
                   : freeSavedProjectsRemaining > 0
                   ? `${freeSavedProjectsRemaining} free project save included. More saved projects unlock on ${builderPlanName}.`
                   : `Free project save used. More saved projects, dashboards, and history unlock on ${builderPlanName}.`}
@@ -3056,6 +3146,8 @@ export function SolutionWorkspace() {
                   ? "Create account to save"
                   : hasUnlimitedFreeUsage
                   ? "Save current project"
+                  : hasBuilderAccess
+                  ? "Save to project history"
                   : freeSavedProjectsRemaining > 0
                   ? "Save current project"
                   : `Upgrade to ${builderPlanName}`}
@@ -3158,6 +3250,8 @@ export function SolutionWorkspace() {
                       ? "Create account to save"
                       : hasUnlimitedFreeUsage
                       ? "Save blueprint"
+                      : hasBuilderAccess
+                      ? "Save to history"
                       : freeSavedProjectsRemaining > 0
                       ? "Save blueprint"
                       : `Upgrade to ${builderPlanName}`}
@@ -3196,6 +3290,24 @@ export function SolutionWorkspace() {
                 </div>
               ) : null}
 
+              <BuilderToolsPanel
+                builderPlanName={builderPlanName}
+                canUseBuilderTools={hasBuilderAccess}
+                generatedTime={generatedTime}
+                recommended={recommended}
+                savedProjectCount={savedProjects.length}
+                solution={solution}
+                onExportProposal={exportProposalAsPdf}
+                onOpenDashboard={() =>
+                  document
+                    .getElementById("dashboard-preview")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                onOpenLearningPath={() => openLearningPath(false)}
+                onSaveProject={() => void saveCurrentProject()}
+                onUpgradeRequest={() => requestBuilderAccess()}
+              />
+
               <LearningPathPanel
                 key={`${solution.generatedAt}-learning`}
                 recommended={recommended}
@@ -3221,6 +3333,7 @@ export function SolutionWorkspace() {
 
               <ProposalExportPanel
                 builderPlanName={builderPlanName}
+                canExportProposal={hasBuilderAccess}
                 generatedTime={generatedTime}
                 recommended={recommended}
                 solution={solution}
@@ -3233,18 +3346,7 @@ export function SolutionWorkspace() {
                       "Consultant unlocks branded proposals, supplier notes, and client workspaces."
                   })
                 }
-                onExportRequest={() =>
-                  showUpgradePrompt({
-                    title: "Your proposal export is ready.",
-                    copy:
-                      `Export this as a PDF when you want to share the blueprint, compare options, or start a real build conversation.`,
-                    planHint:
-                      getBuilderUpgradeHint(
-                        form.skillLevel,
-                        "PDF exports and saved project history"
-                      )
-                  })
-                }
+                onExportRequest={exportProposalAsPdf}
               />
 
               <TelemetryDashboard
@@ -3252,11 +3354,15 @@ export function SolutionWorkspace() {
                 solution={solution}
                 recommended={recommended}
                 onDashboardUpgrade={() =>
-                  showBuilderUpgradePrompt(
-                    "Working dashboard is a paid workspace.",
-                    "The free preview shows what you will monitor. Unlock the workspace when you want saved metrics, thresholds, alert rules, and telemetry setup.",
-                    "saved dashboard workspace, thresholds, alerts, and telemetry setup"
-                  )
+                  hasBuilderAccess
+                    ? openBuilderTools(
+                        `${builderPlanName} dashboard setup is active. Use the Builder checklist and notes to define thresholds and alert rules.`
+                      )
+                    : showBuilderUpgradePrompt(
+                        "Working dashboard is a paid workspace.",
+                        "The free preview shows what you will monitor. Unlock the workspace when you want saved metrics, thresholds, alert rules, and telemetry setup.",
+                        "saved dashboard workspace, thresholds, alerts, and telemetry setup"
+                      )
                 }
               />
 

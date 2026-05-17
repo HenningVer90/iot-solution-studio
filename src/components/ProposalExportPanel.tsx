@@ -9,6 +9,7 @@ import type { SolutionOption, SolutionResponse } from "@/types/solution";
 
 type ProposalExportPanelProps = {
   builderPlanName: string;
+  canExportProposal: boolean;
   generatedTime: string | null;
   recommended?: SolutionOption;
   solution: SolutionResponse;
@@ -41,6 +42,7 @@ function listText(items: string[], limit = 4) {
 
 export function ProposalExportPanel({
   builderPlanName,
+  canExportProposal,
   generatedTime,
   recommended,
   solution,
@@ -106,8 +108,9 @@ export function ProposalExportPanel({
           <p className="sectionKicker">Proposal export</p>
           <h2>Turn the blueprint into something a buyer can say yes to.</h2>
           <p>
-            Free users can preview the client-ready story. Exporting the PDF,
-            branding it, and using it for paid client work are the upgrade moments.
+            {canExportProposal
+              ? "Builder users can export the proposal story as a browser PDF and keep it with the saved project history."
+              : "Free users can preview the client-ready story. Exporting the PDF is a Builder upgrade moment."}
           </p>
         </div>
         <span>{useCase.label}</span>
@@ -115,7 +118,7 @@ export function ProposalExportPanel({
 
       <div className="proposalActions" aria-label="Proposal actions">
         <button className="primary" type="button" onClick={onExportRequest}>
-          Export PDF ({builderPlanName})
+          {canExportProposal ? "Export PDF now" : `Export PDF (${builderPlanName})`}
         </button>
         <button type="button" onClick={() => void copyExecutiveSummary()}>
           Copy executive summary
@@ -207,7 +210,7 @@ export function ProposalExportPanel({
 
         <div className="proposalLockedGrid">
           <article>
-            <span>Paid export includes</span>
+            <span>{canExportProposal ? "Builder export active" : "Paid export includes"}</span>
             <strong>PDF-ready proposal package</strong>
             <p>
               Cover page, recommendation, system scope, component table, savings
