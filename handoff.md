@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and get domain-specific solution options, components, learning path, simulation, dashboard preview, proposal preview, saved projects, and configuration workspace.
-- Current request: Wire the supplied Paystack plan link `https://paystack.shop/pay/mjlgivb7ym` into the app so clients can pay after 3 free blueprints or when choosing the R149/month `Beginner Builder` plan.
+- Current request: Clarify that the Builder button behaves differently for the founder account: founder access bypasses Paystack and routes to the Builder tools/page section, while normal unpaid users should be sent to Paystack.
 - Product stance: This is not an energy-only builder. Energy is one supported domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -29,6 +29,7 @@
 ## Decisions Already Made
 - Vercel + Supabase is the current cloud path; local JSON fallback remains for development.
 - Founder account `vermaas.henning@gmail.com` has unlimited/free buildout access and admin user-management surfaces.
+- Founder account should not be forced through Paystack. Founder can test paid tools directly; use a non-founder/free account or incognito/new account to test the client payment path.
 - Auth plans are currently `free`, `builder`, and `consultant`; admin trial assignment uses these same plan values.
 - New free users get 3 free blueprints and 4 free learning previews.
 - Builder/Consultant/founder users should not be blocked by free blueprint counters.
@@ -52,18 +53,16 @@
 - Consultant pricing button now reads as usable tooling for Consultant/founder access instead of still looking like an upgrade.
 
 ## Latest Prompt Notes
-- User supplied the live Paystack plan link: `https://paystack.shop/pay/mjlgivb7ym`.
-- Implemented hosted-checkout behavior now; webhook-based automatic activation is still a next step.
-- Builder pricing-card clicks open Paystack directly for unpaid users.
-- Builder/free-limit upgrade prompts now show a `Pay with Paystack` CTA in addition to `Dismiss`.
+- User noted that, as founder, the Builder button does not open Paystack and instead sends them to a specific part of the page.
+- This is expected: `hasBuilderAccess` is true for founder/unlimited accounts, so `handlePricingAction("builder")` calls `openBuilderTools(...)`.
+- For real unpaid users, Builder pricing-card clicks should still open Paystack directly.
+- To test the client payment path, sign out and use a non-founder/free account, or test in an incognito browser with a newly registered user.
 
 ## Current Git Status / Uncommitted Changes
 - Before final commit for the latest prompt, expected changes are:
   - `handoff.md`
-  - `src/components/SolutionWorkspace.tsx`
-  - `src/app/globals.css`
-- Code changes were made for the latest Paystack hosted-checkout integration.
-- No unrelated user changes were observed during the latest prompt.
+- No code changes were needed for this clarification.
+- Untracked unrelated docs observed and left untouched: `docs/second-wave-marketing-leads-2026-05-18.csv` and `docs/second-wave-outreach-email-2026-05-18.md`.
 - After final commit/push for this turn, `git status --short --branch` should be clean on `main...origin/main`.
 
 ## Commands Run And Results
@@ -80,6 +79,7 @@
 - `rg` checks confirmed the new paid Builder UI strings exist: `Builder tools are unlocked`, `This is what paid Builder users get next`, `Export PDF now`, `Builder export active`, `Save to project history`, `Use builder tools`, and `Use consultant tools`.
 - Browser automation was requested via tool discovery, but a Browser/Chrome automation tool was not exposed in this session. Verification used local HTTP/API/build/source checks instead.
 - Latest prompt changed checkout UI code; typecheck, lint, build, homepage smoke, and source checks passed.
+- Latest clarification prompt required no code tests; handoff was updated only.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, homepage HTTP smoke, previous API smoke for IAQ fallback, and source checks for Builder Paystack checkout UI.
