@@ -1094,6 +1094,7 @@ li {
 .simulationPanel,
 .costSavingsPanel,
 .proposalPanel,
+.consultantToolsPanel,
 .telemetryPanel {
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -2957,6 +2958,257 @@ textarea {
 .builderCheckpointList input:disabled {
   cursor: not-allowed;
   opacity: 0.62;
+}
+
+.consultantToolsPanel {
+  display: grid;
+  gap: 18px;
+  overflow: hidden;
+  border-color: rgba(13, 81, 75, 0.2);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(13, 81, 75, 0.18), transparent 28rem),
+    radial-gradient(circle at 100% 12%, rgba(212, 149, 31, 0.2), transparent 24rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(239, 247, 244, 0.82));
+  padding: clamp(18px, 3vw, 26px);
+}
+
+.consultantToolsPanel.locked {
+  border-color: rgba(212, 149, 31, 0.36);
+}
+
+.consultantToolsPanel.unlocked {
+  border-color: rgba(13, 81, 75, 0.38);
+}
+
+.consultantHero,
+.consultantCardHeader {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.consultantHero > div:first-child {
+  max-width: 780px;
+}
+
+.consultantSeal {
+  display: grid;
+  min-width: 190px;
+  align-content: start;
+  gap: 6px;
+  border: 1px solid rgba(13, 81, 75, 0.18);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.76);
+  padding: 12px 14px;
+}
+
+.consultantSeal span,
+.consultantBrandCard span,
+.consultantRoiCard > span,
+.consultantCardHeader span {
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.consultantSeal strong {
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.consultantSeal small {
+  color: var(--muted);
+  font-weight: 850;
+}
+
+.consultantStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.consultantStats article,
+.consultantBrandCard,
+.consultantRoiCard,
+.consultantSupplierCard {
+  min-width: 0;
+  border: 1px solid rgba(20, 32, 38, 0.12);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 16px;
+}
+
+.consultantStats span {
+  display: block;
+  color: var(--teal-deep);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+  font-weight: 950;
+  line-height: 1;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.consultantStats strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.consultantStats p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.consultantActionBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.consultantActionBar button {
+  flex: 1 1 180px;
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 950;
+  overflow-wrap: anywhere;
+  padding: 0 14px;
+}
+
+.consultantActionBar .primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.consultantStatus {
+  margin: 0;
+  border: 1px solid rgba(13, 81, 75, 0.18);
+  border-radius: 18px;
+  background: rgba(13, 81, 75, 0.08);
+  color: var(--teal-deep);
+  font-weight: 900;
+  padding: 10px 12px;
+}
+
+.consultantGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.85fr);
+  gap: 14px;
+}
+
+.consultantBrandCard,
+.consultantRoiCard,
+.consultantSupplierCard {
+  display: grid;
+  gap: 14px;
+}
+
+.consultantBrandCard h3,
+.consultantRoiCard h3,
+.consultantSupplierCard h3 {
+  margin: 6px 0 0;
+}
+
+.consultantFormGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.consultantFormGrid label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.consultantFormGrid input {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  padding: 11px 12px;
+  text-transform: none;
+}
+
+.consultantFormGrid input:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.consultantRoiRange {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.consultantRoiRange strong {
+  color: var(--teal-deep);
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 950;
+  white-space: nowrap;
+}
+
+.consultantRoiRange i {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+}
+
+.supplierHandoffTable {
+  display: grid;
+  gap: 10px;
+}
+
+.supplierHandoffTable section {
+  display: grid;
+  gap: 6px;
+  border: 1px solid rgba(20, 32, 38, 0.1);
+  border-radius: 18px;
+  background: rgba(241, 247, 243, 0.74);
+  padding: 12px;
+}
+
+.supplierHandoffTable section > div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.supplierHandoffTable strong {
+  color: var(--ink);
+}
+
+.supplierHandoffTable span {
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.supplierHandoffTable p,
+.supplierHandoffTable small {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 800;
+  line-height: 1.45;
 }
 
 .scene3dPanel {
@@ -5797,6 +6049,8 @@ textarea {
   .telemetryGrid,
   .builderToolsStats,
   .builderToolsGrid,
+  .consultantStats,
+  .consultantGrid,
   .learningProgressGrid,
   .learningWorkspace,
   .learningOutcomeGrid,
@@ -5957,6 +6211,11 @@ textarea {
     .builderCardHeader,
     .builderToolsStats,
     .builderToolsGrid,
+    .consultantHero,
+    .consultantCardHeader,
+    .consultantStats,
+    .consultantGrid,
+    .consultantFormGrid,
     .componentSiteStrip,
     .componentFlowCore,
     .scene3dInsightRail,

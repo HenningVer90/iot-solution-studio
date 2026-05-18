@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BuilderToolsPanel } from "@/components/BuilderToolsPanel";
+import { ConsultantToolsPanel } from "@/components/ConsultantToolsPanel";
 import { CostSavingsDashboard } from "@/components/CostSavingsDashboard";
 import { DeviceConfigurator } from "@/components/DeviceConfigurator";
 import { LearningPathPanel } from "@/components/LearningPathPanel";
@@ -167,6 +168,7 @@ const pricingPlans: PricingPlan[] = [
 ];
 
 const defaultBuilderPaymentUrl = "https://paystack.shop/pay/mjlgivb7ym";
+const defaultConsultantPaymentUrl = "";
 
 function getFounderPlanAction(planId: PricingPlanId) {
   if (planId === "free") {
@@ -1499,6 +1501,9 @@ export function SolutionWorkspace() {
   const builderPaymentUrl =
     process.env.NEXT_PUBLIC_PAYSTACK_BUILDER_URL?.trim() ||
     defaultBuilderPaymentUrl;
+  const consultantPaymentUrl =
+    process.env.NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL?.trim() ||
+    defaultConsultantPaymentUrl;
   const visibleUpgradePrompt =
     hasUnlimitedFreeUsage ||
     (upgradePrompt?.title === "You have used your 3 free blueprints." &&
@@ -1597,6 +1602,58 @@ export function SolutionWorkspace() {
       builderPaymentUrl,
       `${source} opened in Paystack. Once payment is confirmed, Builder access can be activated for your account.`
     );
+  }
+
+  function openConsultantTools(message?: string) {
+    if (!solution) {
+      document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" });
+      setSaveStatus(
+        message ||
+          "Generate a blueprint first, then Consultant can package it for client handoff."
+      );
+
+      return;
+    }
+
+    document
+      .getElementById("consultant-tools")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSaveStatus(message || "Consultant workspace opened for this blueprint.");
+  }
+
+  function requestConsultantAccess(
+    title = "Consultant unlocks professional client handoff."
+  ) {
+    showUpgradePrompt({
+      title,
+      copy:
+        `Create branded proposals, supplier handoff packs, multi-client project files, and advanced ROI views for ${getPlanPrice("consultant", form.skillLevel, pricingMarket)}/month.`,
+      planHint:
+        "Consultant unlocks branded reports, supplier packaging, client workspaces, and ROI/dashboard views.",
+      actionLabel: consultantPaymentUrl ? "Pay with Paystack" : undefined,
+      actionUrl: consultantPaymentUrl || undefined
+    });
+  }
+
+  function openConsultantCheckout(source = "Consultant checkout") {
+    if (hasConsultantAccess) {
+      openConsultantTools(
+        "Consultant access is active. Use the branded handoff workspace here."
+      );
+
+      return;
+    }
+
+    if (consultantPaymentUrl) {
+      openCheckoutUrl(
+        consultantPaymentUrl,
+        `${source} opened in Paystack. Once payment is confirmed, Consultant access can be activated for your account.`
+      );
+
+      return;
+    }
+
+    requestConsultantAccess("Consultant checkout is being prepared.");
   }
 
   function showBuilderUpgradePrompt(title: string, copy: string, benefit: string) {
@@ -1828,10 +1885,12 @@ export function SolutionWorkspace() {
     }
 
     if (planId === "consultant" && hasConsultantAccess) {
-      document
-        .getElementById("proposal-export")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSaveStatus("Consultant access is active for branded handoff work.");
+      openConsultantTools("Consultant access is active for branded handoff work.");
+      return;
+    }
+
+    if (planId === "consultant") {
+      openConsultantCheckout("Consultant payment");
       return;
     }
 
@@ -2212,10 +2271,9 @@ export function SolutionWorkspace() {
     }
 
     if (action === "supplier-handoff" && hasConsultantAccess) {
-      document
-        .getElementById("proposal-export")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setSaveStatus("Consultant handoff access is active for supplier and installer packaging.");
+      openConsultantTools(
+        "Consultant handoff access is active for supplier and installer packaging."
+      );
       return;
     }
 
@@ -2237,7 +2295,10 @@ export function SolutionWorkspace() {
             title: "Supplier handoff belongs in the Consultant plan.",
             copy:
               "When you are ready to involve suppliers or installers, Consultant gives you the handoff layer.",
-            planHint: "Consultant unlocks buying lists, branded reports, and supplier handoff."
+            planHint:
+              "Consultant unlocks buying lists, branded reports, client workspaces, and supplier handoff.",
+            actionLabel: consultantPaymentUrl ? "Pay with Paystack" : undefined,
+            actionUrl: consultantPaymentUrl || undefined
           }
     );
   }
@@ -2377,6 +2438,24 @@ export function SolutionWorkspace() {
       return;
     }
 
+    if (action === "Create buying list" || action === "Send to installer") {
+      if (hasConsultantAccess) {
+        openConsultantTools(
+          action === "Create buying list"
+            ? "Consultant supplier and buying-list handoff is active."
+            : "Consultant installer handoff is active."
+        );
+      } else {
+        requestConsultantAccess(
+          action === "Create buying list"
+            ? "Buying-list handoff belongs in Consultant."
+            : "Installer handoff belongs in Consultant."
+        );
+      }
+
+      return;
+    }
+
     showUpgradePrompt(
       action === "Create buying list"
           ? {
@@ -2420,6 +2499,7 @@ export function SolutionWorkspace() {
             <a href="#studio">Studio</a>
             {solution ? <a href="#learning-path">Learning path</a> : null}
             {solution ? <a href="#builder-tools">Builder tools</a> : null}
+            {solution ? <a href="#consultant-tools">Consultant tools</a> : null}
             {isFounderAccount ? <a href="#admin-users">Users</a> : null}
           </div>
           <div className="authNav" aria-label="Account controls">
@@ -2855,6 +2935,10 @@ export function SolutionWorkspace() {
                       ? getFounderPlanAction(plan.id)
                       : hasUnlimitedFreeUsage
                       ? getFounderPlanAction(plan.id)
+                      : plan.id === "consultant" && consultantPaymentUrl
+                      ? "Pay with Paystack"
+                      : plan.id === "consultant"
+                      ? "Unlock consultant tools"
                       : plan.action
                   };
 
@@ -3293,6 +3377,7 @@ export function SolutionWorkspace() {
                 </a>
                 <a href="#dashboard-preview">Dashboard preview</a>
                 <a href="#proposal-export">Preview proposal</a>
+                <a href="#consultant-tools">Consultant handoff</a>
                 <button
                   type="button"
                   disabled={!solution || isSavingProject}
@@ -3392,15 +3477,33 @@ export function SolutionWorkspace() {
                 recommended={recommended}
                 solution={solution}
                 onBrandingRequest={() =>
-                  showUpgradePrompt({
-                    title: "Branding belongs in the Consultant plan.",
-                    copy:
-                      "Add your brand when you want the proposal to feel ready for a client or installer.",
-                    planHint:
-                      "Consultant unlocks branded proposals, supplier notes, and client workspaces."
-                  })
+                  hasConsultantAccess
+                    ? openConsultantTools(
+                        "Consultant branding tools are active for this proposal."
+                      )
+                    : requestConsultantAccess("Branding belongs in the Consultant plan.")
                 }
                 onExportRequest={exportProposalAsPdf}
+              />
+
+              <ConsultantToolsPanel
+                canUseConsultantTools={hasConsultantAccess}
+                generatedTime={generatedTime}
+                recommended={recommended}
+                savedProjectCount={savedProjects.length}
+                solution={solution}
+                onOpenConfigurator={() =>
+                  document
+                    .getElementById("configurations")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                onOpenProposal={() =>
+                  document
+                    .getElementById("proposal-export")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                onSaveProject={() => void saveCurrentProject()}
+                onUpgradeRequest={() => requestConsultantAccess()}
               />
 
               <TelemetryDashboard
