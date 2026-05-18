@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and get domain-specific solution options, components, learning path, simulation, dashboard preview, proposal preview, saved projects, and configuration workspace.
-- Current request: Decide what free-to-start payment service clients can pay through once 3 free blueprints are used or when they choose the R149/month `Beginner Builder` plan.
+- Current request: Wire the supplied Paystack plan link `https://paystack.shop/pay/mjlgivb7ym` into the app so clients can pay after 3 free blueprints or when choosing the R149/month `Beginner Builder` plan.
 - Product stance: This is not an energy-only builder. Energy is one supported domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -34,6 +34,7 @@
 - Builder/Consultant/founder users should not be blocked by free blueprint counters.
 - Pricing remains Rand-first for South Africa with international/USD support.
 - Recommended payment path: use Paystack first because it is free to set up, South Africa friendly, supports recurring/subscription billing, and can start with a hosted Payment Page/link before deeper webhook integration. Transaction fees still apply.
+- Paystack Builder checkout URL is currently hardcoded as the fallback public hosted link and can be overridden with `NEXT_PUBLIC_PAYSTACK_BUILDER_URL`.
 - Node-RED is the working automation builder; FlowFuse is positioned as the later management/handoff layer.
 - Direct Node-RED deployment must use a merge/managed-tab strategy, never blind overwrite of existing flows.
 - The app should avoid client-visible internal monetization strategy copy.
@@ -51,22 +52,26 @@
 - Consultant pricing button now reads as usable tooling for Consultant/founder access instead of still looking like an upgrade.
 
 ## Latest Prompt Notes
-- User asked what free service clients can pay through when the 3 free blueprints are reached or when they want the R149 Builder plan.
-- Recommendation: Paystack Payment Pages/Subscriptions now, then Paystack API/webhooks later.
-- Reason: no setup/monthly fee, supports South African Rand payments, supports recurring plans/subscriptions, and avoids building full billing before validating demand.
+- User supplied the live Paystack plan link: `https://paystack.shop/pay/mjlgivb7ym`.
+- Implemented hosted-checkout behavior now; webhook-based automatic activation is still a next step.
+- Builder pricing-card clicks open Paystack directly for unpaid users.
+- Builder/free-limit upgrade prompts now show a `Pay with Paystack` CTA in addition to `Dismiss`.
 
 ## Current Git Status / Uncommitted Changes
 - Before final commit for the latest prompt, expected changes are:
   - `handoff.md`
-- No code changes were made for the latest payment-provider recommendation.
+  - `src/components/SolutionWorkspace.tsx`
+  - `src/app/globals.css`
+- Code changes were made for the latest Paystack hosted-checkout integration.
 - No unrelated user changes were observed during the latest prompt.
 - After final commit/push for this turn, `git status --short --branch` should be clean on `main...origin/main`.
 
 ## Commands Run And Results
-- `npm.cmd run typecheck`: passed after the final patch.
-- `npm.cmd run lint`: passed after the final patch.
-- `npm.cmd run build`: passed after the final patch with Next.js 16.2.6/Turbopack.
-- `Invoke-WebRequest -Uri 'http://localhost:3000/' -UseBasicParsing`: returned HTTP `200`.
+- `npm.cmd run typecheck`: passed after the Paystack integration.
+- `npm.cmd run lint`: passed after the Paystack integration.
+- `npm.cmd run build`: passed after the Paystack integration with Next.js 16.2.6/Turbopack.
+- `npm.cmd run dev`: started successfully on `http://localhost:3000`, then was stopped after smoke testing.
+- `Invoke-WebRequest -Uri 'http://localhost:3000/' -UseBasicParsing`: returned HTTP `200` after starting the dev server.
 - API smoke test against `http://localhost:3000/api/solutions` with an office air-quality/ventilation prompt returned:
   - source: `fallback`
   - recommended: `portable-iaq-display`
@@ -74,12 +79,12 @@
   - visualization: `Recommended IAQ And Ventilation Monitoring Setup`
 - `rg` checks confirmed the new paid Builder UI strings exist: `Builder tools are unlocked`, `This is what paid Builder users get next`, `Export PDF now`, `Builder export active`, `Save to project history`, `Use builder tools`, and `Use consultant tools`.
 - Browser automation was requested via tool discovery, but a Browser/Chrome automation tool was not exposed in this session. Verification used local HTTP/API/build/source checks instead.
-- Latest prompt did web research against payment-provider sources and updated this handoff only; no code tests were needed for the handoff-only commit.
+- Latest prompt changed checkout UI code; typecheck, lint, build, homepage smoke, and source checks passed.
 
 ## Tests / Known Issues
-- Passing: typecheck, lint, production build, homepage HTTP smoke, API smoke for IAQ fallback, and source checks for Builder subscription UI.
+- Passing: typecheck, lint, production build, homepage HTTP smoke, previous API smoke for IAQ fallback, and source checks for Builder Paystack checkout UI.
 - PDF export is currently browser print/save-as-PDF, not a generated server-side PDF file.
-- Payment integration is still UI/admin-plan gated only; no real checkout or subscription billing is connected yet. Recommended next implementation is Paystack hosted payment links first.
+- Payment integration now opens the hosted Paystack payment link for Builder upgrades, but account activation is still admin/manual until Paystack webhook verification is implemented.
 - Builder notes/checkpoint progress persist in `localStorage` keyed by generated solution, not yet in Supabase.
 - Existing docs still contain older energy-first marketing/product notes in some files; runtime UI and generator are fixed first. Consider cleaning docs next.
 - Node-RED direct deployment is not implemented; current flow export is copy/import style.
@@ -95,8 +100,7 @@
 ## Exact Next Steps For The Next Assistant
 - First update this `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm the latest commit/push is present.
-- If continuing paid functionality, add a Paystack Builder payment URL environment variable and route locked upgrade buttons/free-limit prompts to the hosted payment link.
-- Then implement Paystack webhook verification so successful R149 subscriptions automatically set `authUser.plan = "builder"`.
+- If continuing paid functionality, implement Paystack webhook verification so successful R149 subscriptions automatically set `authUser.plan = "builder"`.
 - Then persist Builder checklist progress/notes to Supabase saved projects.
 - Then improve PDF export from browser print to a branded, generated PDF.
 - Before finalizing future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, update this handoff, commit, and push.

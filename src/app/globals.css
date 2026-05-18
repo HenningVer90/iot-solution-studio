@@ -905,6 +905,14 @@ li {
   color: var(--ink);
 }
 
+.upgradePromptActions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
 .upgradePrompt button {
   flex: 0 0 auto;
   min-height: 40px;
@@ -914,6 +922,12 @@ li {
   color: var(--ink);
   font-weight: 950;
   padding: 0 14px;
+}
+
+.upgradePrompt .inlineUpgradeButton {
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+  color: #ffffff;
 }
 
 .pricingGrid article {

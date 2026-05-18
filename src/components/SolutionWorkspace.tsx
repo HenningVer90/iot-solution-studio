@@ -166,6 +166,8 @@ const pricingPlans: PricingPlan[] = [
   }
 ];
 
+const defaultBuilderPaymentUrl = "https://paystack.shop/pay/mjlgivb7ym";
+
 function getFounderPlanAction(planId: PricingPlanId) {
   if (planId === "free") {
     return "Founder access active";
@@ -379,6 +381,8 @@ type UpgradePrompt = {
   title: string;
   copy: string;
   planHint: string;
+  actionLabel?: string;
+  actionUrl?: string;
 };
 
 type AuthFormState = {
@@ -1492,6 +1496,9 @@ export function SolutionWorkspace() {
   const pricingMarketDetails = pricingByMarket[pricingMarket];
   const builderPlanName = getBuilderPlanName(form.skillLevel);
   const builderPrice = getPlanPrice("builder", form.skillLevel, pricingMarket);
+  const builderPaymentUrl =
+    process.env.NEXT_PUBLIC_PAYSTACK_BUILDER_URL?.trim() ||
+    defaultBuilderPaymentUrl;
   const visibleUpgradePrompt =
     hasUnlimitedFreeUsage ||
     (upgradePrompt?.title === "You have used your 3 free blueprints." &&
@@ -1568,11 +1575,37 @@ export function SolutionWorkspace() {
     setSaveStatus(prompt.copy);
   }
 
+  function openCheckoutUrl(url: string, status: string) {
+    setSaveStatus(status);
+    const checkoutWindow = window.open(url, "_blank", "noopener,noreferrer");
+
+    if (!checkoutWindow) {
+      window.location.assign(url);
+    }
+  }
+
+  function openBuilderCheckout(source = "Builder checkout") {
+    if (hasBuilderAccess) {
+      openBuilderTools(
+        `${builderPlanName} access is active. Use the paid workspace tools here.`
+      );
+
+      return;
+    }
+
+    openCheckoutUrl(
+      builderPaymentUrl,
+      `${source} opened in Paystack. Once payment is confirmed, Builder access can be activated for your account.`
+    );
+  }
+
   function showBuilderUpgradePrompt(title: string, copy: string, benefit: string) {
     showUpgradePrompt({
       title,
       copy: `${copy} When you are ready, ${builderPlanName} is ${builderPrice}/month.`,
-      planHint: getBuilderUpgradeHint(form.skillLevel, benefit)
+      planHint: getBuilderUpgradeHint(form.skillLevel, benefit),
+      actionLabel: "Pay with Paystack",
+      actionUrl: builderPaymentUrl
     });
   }
 
@@ -1786,6 +1819,11 @@ export function SolutionWorkspace() {
       openBuilderTools(
         `${builderPlanName} access is active. Use the guided checkpoints, saved history, dashboard setup, and PDF export tools.`
       );
+      return;
+    }
+
+    if (planId === "builder") {
+      openBuilderCheckout(`${builderPlanName} payment`);
       return;
     }
 
@@ -2776,9 +2814,25 @@ export function SolutionWorkspace() {
               <p>{visibleUpgradePrompt.copy}</p>
               <strong>{visibleUpgradePrompt.planHint}</strong>
             </div>
-            <button type="button" onClick={() => setUpgradePrompt(null)}>
-              Dismiss
-            </button>
+            <div className="upgradePromptActions">
+              {visibleUpgradePrompt.actionUrl ? (
+                <button
+                  className="inlineUpgradeButton"
+                  type="button"
+                  onClick={() =>
+                    openCheckoutUrl(
+                      visibleUpgradePrompt.actionUrl || builderPaymentUrl,
+                      "Paystack checkout opened for Builder access."
+                    )
+                  }
+                >
+                  {visibleUpgradePrompt.actionLabel || "Pay now"}
+                </button>
+              ) : null}
+              <button type="button" onClick={() => setUpgradePrompt(null)}>
+                Dismiss
+              </button>
+            </div>
           </section>
         ) : null}
 
@@ -2793,7 +2847,7 @@ export function SolutionWorkspace() {
                     features: getBuilderPlanFeatures(form.skillLevel),
                     action: hasBuilderAccess
                       ? getFounderPlanAction("builder")
-                      : `Upgrade ${builderPlanName.toLowerCase()}`
+                      : "Pay with Paystack"
                   }
                 : {
                     ...plan,
