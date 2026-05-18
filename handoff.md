@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and get domain-specific solution options, components, learning path, simulation, dashboard preview, proposal preview, saved projects, and configuration workspace.
-- Current request: User reached the Paystack test page and needs to know how to get past test mode so real clients can pay.
+- Current request: User does not yet have a `Beginner Builder` plan in Paystack and needs to understand the order before webhook/integration work.
 - Product stance: This is not an energy-only builder. Energy is one supported domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -37,6 +37,7 @@
 - Recommended payment path: use Paystack first because it is free to set up, South Africa friendly, supports recurring/subscription billing, and can start with a hosted Payment Page/link before deeper webhook integration. Transaction fees still apply.
 - Paystack Builder checkout URL is currently hardcoded as the fallback public hosted link and can be overridden with `NEXT_PUBLIC_PAYSTACK_BUILDER_URL`.
 - Paystack test mode cannot be bypassed in app code. The Paystack business must be activated/approved and the page/plan must be available in Live Mode before real card payments work.
+- Paystack webhook work should wait until a real `Beginner Builder` recurring plan/page exists. Needed from Paystack: live/test checkout URL, plan code if available, and secret key configured privately in Vercel, not pasted into chat.
 - Node-RED is the working automation builder; FlowFuse is positioned as the later management/handoff layer.
 - Direct Node-RED deployment must use a merge/managed-tab strategy, never blind overwrite of existing flows.
 - The app should avoid client-visible internal monetization strategy copy.
@@ -54,15 +55,16 @@
 - Consultant pricing button now reads as usable tooling for Consultant/founder access instead of still looking like an upgrade.
 
 ## Latest Prompt Notes
-- User reached a Paystack test page after clicking the Builder payment link.
-- Guidance: complete Paystack activation/compliance, switch to Live Mode, then publish/recreate the R149 plan/payment page in Live Mode and copy the live checkout URL.
-- If the live URL differs from `https://paystack.shop/pay/mjlgivb7ym`, update Vercel env var `NEXT_PUBLIC_PAYSTACK_BUILDER_URL` and redeploy, or update the code fallback.
-- Until Paystack is live, only test payments/test cards work; real clients cannot pay.
+- User clarified they do not yet have a `Beginner Builder` plan in Paystack for the webhook/integration.
+- Guidance: create the Paystack recurring plan/page first, then keep using manual/admin activation while validating payments.
+- Suggested Paystack setup: name `Beginner Builder`, amount `R149`, interval `Monthly`, currency `ZAR`, description matching the pricing card, and publish/copy the checkout URL.
+- If using the API later, amount may be represented in cents/subunits, so R149 would be `14900`; in the dashboard, enter `R149`.
+- Webhook next step should only happen after the plan exists: verify Paystack signature, match the plan/transaction/customer email, then set `authUser.plan = "builder"`.
 
 ## Current Git Status / Uncommitted Changes
 - Before final commit for the latest prompt, expected changes are:
   - `handoff.md`
-- No code changes were needed for this Paystack test-mode guidance.
+- No code changes were needed for this Paystack plan-before-webhook guidance.
 - Untracked unrelated docs observed and left untouched: `docs/second-wave-marketing-leads-2026-05-18.csv` and `docs/second-wave-outreach-email-2026-05-18.md`.
 - After final commit/push for this turn, `git status --short --branch` should be clean on `main...origin/main`.
 
@@ -80,12 +82,12 @@
 - `rg` checks confirmed the new paid Builder UI strings exist: `Builder tools are unlocked`, `This is what paid Builder users get next`, `Export PDF now`, `Builder export active`, `Save to project history`, `Use builder tools`, and `Use consultant tools`.
 - Browser automation was requested via tool discovery, but a Browser/Chrome automation tool was not exposed in this session. Verification used local HTTP/API/build/source checks instead.
 - Latest prompt changed checkout UI code; typecheck, lint, build, homepage smoke, and source checks passed.
-- Latest Paystack test-mode prompt required no code tests; handoff was updated only.
+- Latest Paystack plan-before-webhook prompt required no code tests; handoff was updated only.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, homepage HTTP smoke, previous API smoke for IAQ fallback, and source checks for Builder Paystack checkout UI.
 - PDF export is currently browser print/save-as-PDF, not a generated server-side PDF file.
-- Payment integration now opens the hosted Paystack payment link for Builder upgrades, but Paystack itself may still show test mode until the Paystack account/page is activated live; app account activation is still admin/manual until webhook verification is implemented.
+- Payment integration now opens the hosted Paystack payment link for Builder upgrades, but Paystack itself may still show test mode until the Paystack account/page is activated live. A real recurring `Beginner Builder` plan/page still needs to be created before webhook auto-activation can be implemented safely.
 - Builder notes/checkpoint progress persist in `localStorage` keyed by generated solution, not yet in Supabase.
 - Existing docs still contain older energy-first marketing/product notes in some files; runtime UI and generator are fixed first. Consider cleaning docs next.
 - Node-RED direct deployment is not implemented; current flow export is copy/import style.
@@ -101,7 +103,8 @@
 ## Exact Next Steps For The Next Assistant
 - First update this `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm the latest commit/push is present.
-- If continuing paid functionality, implement Paystack webhook verification so successful R149 subscriptions automatically set `authUser.plan = "builder"`.
+- If continuing paid functionality, first create/confirm the Paystack `Beginner Builder` recurring plan/page and set `NEXT_PUBLIC_PAYSTACK_BUILDER_URL` to its checkout URL if it differs from the current hardcoded fallback.
+- Then implement Paystack webhook verification so successful R149 subscriptions automatically set `authUser.plan = "builder"`.
 - Then persist Builder checklist progress/notes to Supabase saved projects.
 - Then improve PDF export from browser print to a branded, generated PDF.
 - Before finalizing future changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, update this handoff, commit, and push.
