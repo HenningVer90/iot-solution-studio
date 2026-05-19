@@ -32,7 +32,7 @@ This product sits between education, consulting, and e-commerce. The user is not
 
 - Use `PAYSTACK_SECRET_KEY` on the server to initialize Builder and Consultant checkout from the app.
 - Keep the existing Builder hosted payment page as a fallback through `NEXT_PUBLIC_PAYSTACK_BUILDER_URL`.
-- Add `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL` only if a separate public Consultant hosted payment page is preferred.
+- The current Consultant hosted payment fallback is `https://paystack.shop/pay/15itc9a4eg`; override it with `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL` if the Paystack page changes.
 - Add Paystack plan codes when recurring subscriptions are created: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, and `PAYSTACK_CONSULTANT_PLAN_CODE`.
 - The app currently redirects customers to Paystack and records the reference, but automatic plan activation still needs a verified Paystack webhook.
 

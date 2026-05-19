@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Fix two broken paid/workflow actions: the Consultant pricing CTA was showing a yellow "checkout is being prepared" prompt instead of going to Paystack, and the `Import into Node-RED` button felt non-functional.
+- Current request: User provided the Consultant Paystack test payment page `https://paystack.shop/pay/15itc9a4eg`; wire it into the app so the Consultant CTA can redirect to Paystack before full webhook integration.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -35,6 +35,7 @@
 - Builder/Consultant/founder users bypass free blueprint counters and paid feature gates.
 - Pricing remains Rand-first for South Africa with international/USD display support.
 - Paystack is the MVP payment provider. Hosted Builder payment page remains a fallback, but the app now supports server-side Paystack transaction initialization.
+- Hosted Consultant Paystack fallback is now `https://paystack.shop/pay/15itc9a4eg`; it can still be overridden with `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL`.
 - Paystack test mode cannot be bypassed in app code. Paystack business/page/plan must be live before real payments work.
 - Node-RED is the working automation builder; FlowFuse is the later managed operations/handoff layer.
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
@@ -53,16 +54,12 @@
 - `.env.example` now documents Paystack variables: `PAYSTACK_SECRET_KEY`, currencies, public fallback URLs, app URL, and optional plan codes.
 - `docs/monetization.md` now documents Paystack checkout setup and notes webhook auto-activation is still pending.
 - `docs/iot-builder-embed.md` now documents the visible Node-RED import package fallback behavior.
+- Latest update set `defaultConsultantPaymentUrl` in `src/components/SolutionWorkspace.tsx` to `https://paystack.shop/pay/15itc9a4eg` and documented it in `docs/monetization.md`.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Expected changes before final commit:
-  - `.env.example`
-  - `docs/iot-builder-embed.md`
   - `docs/monetization.md`
   - `handoff.md`
-  - `src/app/api/paystack/checkout/route.ts`
-  - `src/app/globals.css`
-  - `src/components/DeviceConfigurator.tsx`
   - `src/components/SolutionWorkspace.tsx`
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
@@ -77,12 +74,11 @@
 - Browser flow check at `http://localhost:3000/#configurations`: Load starter kit -> Import into Node-RED creates a visible import package with JSON length about 8.6 KB and no console errors.
 - `Invoke-WebRequest` POST to `/api/paystack/checkout` without `PAYSTACK_SECRET_KEY`: returned expected HTTP `503` JSON explaining Paystack checkout is not enabled yet.
 - Browser screenshot capture through the Browser plugin timed out on this machine, but DOM/state checks and console checks succeeded.
+- Latest Consultant fallback URL update: `npm.cmd run typecheck` passed; source check confirmed the URL appears in `SolutionWorkspace`, `docs/monetization.md`, and this handoff.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
-- Consultant still will not redirect to Paystack until one of these is configured in Vercel/local env:
-  - preferred: `PAYSTACK_SECRET_KEY` for server transaction initialization;
-  - fallback: `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL` for a hosted Consultant payment page.
+- Consultant can now fall back to `https://paystack.shop/pay/15itc9a4eg` when server-side Paystack initialization is not configured. `PAYSTACK_SECRET_KEY` is still preferred for account-linked checkout.
 - Automatic plan activation after Paystack payment is not implemented yet. A verified Paystack webhook is still needed to set `authUser.plan = "builder"` or `authUser.plan = "consultant"`.
 - Paystack recurring subscription behavior needs real plan codes if using monthly recurring billing: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, `PAYSTACK_CONSULTANT_PLAN_CODE`.
 - PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF.
@@ -100,7 +96,7 @@
 ## Exact Next Steps For The Next Assistant
 - Update `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm current branch/state.
-- If the user wants Consultant Paystack working immediately, have them add either `PAYSTACK_SECRET_KEY` or `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL` in Vercel and local env.
+- If the user wants Consultant Paystack working immediately, redeploy after this fallback URL commit. Add `PAYSTACK_SECRET_KEY` later for account-linked checkout and webhook activation.
 - If recurring subscriptions are required, create/confirm Paystack plan codes for Builder tiers and Consultant, then add the corresponding env vars.
 - Implement Paystack webhook verification next: verify signature, verify transaction/plan/customer email, then update the user's `plan` in Supabase/local store.
 - Add a post-payment success screen/state for `?payment=paystack&plan=...`.

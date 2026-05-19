@@ -168,7 +168,7 @@ const pricingPlans: PricingPlan[] = [
 ];
 
 const defaultBuilderPaymentUrl = "https://paystack.shop/pay/mjlgivb7ym";
-const defaultConsultantPaymentUrl = "";
+const defaultConsultantPaymentUrl = "https://paystack.shop/pay/15itc9a4eg";
 
 function getFounderPlanAction(planId: PricingPlanId) {
   if (planId === "free") {
