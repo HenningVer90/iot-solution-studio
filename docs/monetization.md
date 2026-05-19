@@ -28,6 +28,14 @@ This product sits between education, consulting, and e-commerce. The user is not
 - Builder gate when the user wants continuity: full learning path, saved dashboard workspace, thresholds, alert rules, telemetry setup, and PDF exports.
 - Consultant gate when the user wants professional output: branded proposals, supplier handoff, installer notes, and multiple client/client-site workspaces.
 
+## Paystack Checkout Setup
+
+- Use `PAYSTACK_SECRET_KEY` on the server to initialize Builder and Consultant checkout from the app.
+- Keep the existing Builder hosted payment page as a fallback through `NEXT_PUBLIC_PAYSTACK_BUILDER_URL`.
+- Add `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL` only if a separate public Consultant hosted payment page is preferred.
+- Add Paystack plan codes when recurring subscriptions are created: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, and `PAYSTACK_CONSULTANT_PLAN_CODE`.
+- The app currently redirects customers to Paystack and records the reference, but automatic plan activation still needs a verified Paystack webhook.
+
 ## Currency Strategy
 
 - Default to Rand for South African users because US$19 can feel expensive for beginners when converted locally.

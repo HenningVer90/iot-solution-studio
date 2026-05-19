@@ -1118,6 +1118,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
   const [isFullscreen, setIsFullscreen] = useState(shouldOpenInWorkspaceMode);
   const [sourcingDeviceId, setSourcingDeviceId] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [nodeRedExportJson, setNodeRedExportJson] = useState<string | null>(null);
   const selectedPlacement =
     placedDevices.find((placement) => placement.instanceId === selectedInstanceId) ||
     null;
@@ -1570,21 +1571,58 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       return;
     }
 
-    const openedWorkspace = openWorkspace ? openNodeRedWorkspace() : false;
     const nodeRedFlow = JSON.stringify(buildNodeRedFlow(placedDevices), null, 2);
+    const openedWorkspace = openWorkspace ? openNodeRedWorkspace() : false;
+
+    setNodeRedExportJson(nodeRedFlow);
 
     try {
       await navigator.clipboard.writeText(nodeRedFlow);
       setCopyStatus(
         openWorkspace && !nodeRedEditorUrl
-          ? "Starter flow copied. Your hosted automation workspace will open here once it is provisioned."
+          ? "Starter flow copied and shown below. Open Node-RED, then use Import > Clipboard."
           : openedWorkspace
-          ? "Node-RED flow copied. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
-          : "Node-RED flow copied. Open Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+          ? "Node-RED flow copied and opened. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+          : "Node-RED flow copied and shown below. Open Node-RED, then use Import > Clipboard."
       );
     } catch {
-      setCopyStatus("Clipboard is unavailable in this browser.");
+      setCopyStatus(
+        "Clipboard is unavailable in this browser. The Node-RED import JSON is shown below so it can be selected manually."
+      );
     }
+  }
+
+  async function copyVisibleNodeRedFlow() {
+    if (!nodeRedExportJson) {
+      setCopyStatus("Generate a Node-RED flow first.");
+
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(nodeRedExportJson);
+      setCopyStatus("Node-RED import JSON copied.");
+    } catch {
+      setCopyStatus("Clipboard is unavailable. Select and copy the JSON manually.");
+    }
+  }
+
+  function downloadVisibleNodeRedFlow() {
+    if (!nodeRedExportJson) {
+      setCopyStatus("Generate a Node-RED flow first.");
+
+      return;
+    }
+
+    const flowBlob = new Blob([nodeRedExportJson], { type: "application/json" });
+    const downloadUrl = URL.createObjectURL(flowBlob);
+    const downloadLink = document.createElement("a");
+
+    downloadLink.href = downloadUrl;
+    downloadLink.download = "iot-studio-node-red-flow.json";
+    downloadLink.click();
+    URL.revokeObjectURL(downloadUrl);
+    setCopyStatus("Node-RED flow JSON downloaded.");
   }
 
   async function prepareFlowFuseHandoff() {
@@ -1966,6 +2004,36 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
             ))}
           </div>
         </div>
+
+        {nodeRedExportJson ? (
+          <div className="nodeRedImportPanel">
+            <div>
+              <span>Import package ready</span>
+              <h4>Paste this flow into Node-RED.</h4>
+              <p>
+                Open Node-RED, choose Import, select Clipboard, paste this JSON,
+                then import the starter flow. It is simulated by default, so no
+                physical output is triggered until real device nodes are added.
+              </p>
+            </div>
+            <div className="nodeRedImportActions">
+              <button type="button" onClick={() => void copyVisibleNodeRedFlow()}>
+                Copy JSON
+              </button>
+              <button type="button" onClick={downloadVisibleNodeRedFlow}>
+                Download JSON
+              </button>
+              <button type="button" onClick={openNodeRedWorkspace}>
+                Open Node-RED
+              </button>
+            </div>
+            <textarea
+              aria-label="Generated Node-RED flow JSON"
+              readOnly
+              value={nodeRedExportJson}
+            />
+          </div>
+        ) : null}
 
         <div className="builderComparisonGrid">
           <article className="isRecommended">

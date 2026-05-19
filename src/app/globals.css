@@ -1822,6 +1822,72 @@ li {
   line-height: 1.45;
 }
 
+.nodeRedImportPanel {
+  display: grid;
+  gap: 14px;
+  border: 1px solid rgba(45, 153, 142, 0.28);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(135deg, rgba(8, 53, 56, 0.95), rgba(18, 126, 112, 0.86)),
+    var(--teal-deep);
+  color: #ffffff;
+  padding: 18px;
+  box-shadow: 0 20px 55px rgba(8, 53, 56, 0.18);
+}
+
+.nodeRedImportPanel span {
+  color: rgba(201, 255, 238, 0.92);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nodeRedImportPanel h4 {
+  margin: 5px 0 8px;
+  color: #ffffff;
+  font-size: clamp(1.25rem, 3vw, 1.85rem);
+  text-transform: none;
+}
+
+.nodeRedImportPanel p {
+  max-width: 860px;
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.nodeRedImportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nodeRedImportActions button {
+  min-height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-weight: 950;
+  padding: 0 16px;
+}
+
+.nodeRedImportActions button:last-child {
+  background: var(--amber);
+}
+
+.nodeRedImportPanel textarea {
+  width: 100%;
+  min-height: 240px;
+  resize: vertical;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: rgba(6, 21, 25, 0.72);
+  color: #e9fff8;
+  font: 0.82rem/1.55 "Courier New", monospace;
+  padding: 14px;
+}
+
 .builderComparisonGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

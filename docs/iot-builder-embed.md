@@ -22,7 +22,7 @@ Why:
 ## Implementation Notes
 
 - `DeviceConfigurator` now includes an embed panel below the planning canvas.
-- `DeviceConfigurator` can copy the current canvas as importable Node-RED JSON. This is the safest first "pull through" step because the user can inspect the generated flow before deploying it.
+- `DeviceConfigurator` can copy the current canvas as importable Node-RED JSON and now also reveals a visible import package with copy, download, and open-Node-RED actions. This is the safest first "pull through" step because the user can inspect the generated flow before deploying it.
 - Set `NEXT_PUBLIC_NODE_RED_EDITOR_URL` only when there is a safe hosted Node-RED editor URL to show. This value is public, so never put credentials in it.
 - Set `NEXT_PUBLIC_FLOWFUSE_EDITOR_URL` only when there is a safe browser URL to show. This value is public, so never put API tokens or credentials in it.
 - If Node-RED blocks iframe embedding, keep the panel but open the authenticated builder in a new tab.
@@ -36,6 +36,7 @@ Why:
 - Converts every placed widget into a `function` node containing its layer, signal, role, and installation note.
 - Connects the nodes in the same ordered data-flow sequence used by the configuration canvas animation.
 - Ends with a `debug` node so the user can inspect the generated stack payload before wiring real MQTT, HTTP, dashboard, or device nodes.
+- If clipboard access or popup opening fails, the app still shows the generated JSON so the user can manually import it with Node-RED's Import > Clipboard flow.
 
 ## Sources
 

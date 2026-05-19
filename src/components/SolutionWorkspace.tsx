@@ -385,6 +385,7 @@ type UpgradePrompt = {
   planHint: string;
   actionLabel?: string;
   actionUrl?: string;
+  actionPlanId?: "builder" | "consultant";
 };
 
 type AuthFormState = {
@@ -1232,6 +1233,16 @@ function getPayloadError(payload: unknown, fallback: string) {
   return fallback;
 }
 
+function getCheckoutUrlFromPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object" || !("authorizationUrl" in payload)) {
+    return "";
+  }
+
+  const authorizationUrl = (payload as { authorizationUrl: unknown }).authorizationUrl;
+
+  return typeof authorizationUrl === "string" ? authorizationUrl : "";
+}
+
 function getSavedProjectsStorageKey(user: AuthUser | null) {
   return user
     ? `${savedProjectsStorageKey}.${user.id}`
@@ -1589,6 +1600,116 @@ export function SolutionWorkspace() {
     }
   }
 
+  function sendWindowToCheckout(
+    checkoutWindow: Window | null,
+    url: string,
+    status: string
+  ) {
+    setSaveStatus(status);
+
+    if (checkoutWindow && !checkoutWindow.closed) {
+      checkoutWindow.location.href = url;
+
+      return;
+    }
+
+    openCheckoutUrl(url, status);
+  }
+
+  async function openPlanCheckout(
+    planId: "builder" | "consultant",
+    fallbackUrl: string,
+    source: string
+  ) {
+    const checkoutWindow = window.open("", "_blank");
+
+    if (checkoutWindow) {
+      checkoutWindow.opener = null;
+      checkoutWindow.document.title = "Opening Paystack";
+      checkoutWindow.document.body.innerHTML =
+        "<main style=\"font-family: system-ui, sans-serif; padding: 32px;\"><h1>Opening Paystack...</h1><p>Please keep this tab open while checkout is prepared.</p></main>";
+    }
+
+    setSaveStatus(`${source} is being prepared in Paystack.`);
+
+    try {
+      const response = await fetch("/api/paystack/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          planId,
+          skillLevel: form.skillLevel,
+          pricingMarket
+        })
+      });
+      const payload = await readJsonPayload(response);
+      const checkoutUrl = getCheckoutUrlFromPayload(payload);
+
+      if (response.ok && checkoutUrl) {
+        sendWindowToCheckout(
+          checkoutWindow,
+          checkoutUrl,
+          `${source} opened in Paystack. Once payment is confirmed, access can be activated for your account.`
+        );
+
+        return;
+      }
+
+      if (fallbackUrl) {
+        sendWindowToCheckout(
+          checkoutWindow,
+          fallbackUrl,
+          `${source} opened using the hosted Paystack payment page.`
+        );
+
+        return;
+      }
+
+      checkoutWindow?.close();
+
+      if (response.status === 401) {
+        setShowAuthPanel(true);
+      }
+
+      showUpgradePrompt({
+        title:
+          planId === "consultant"
+            ? "Consultant Paystack checkout needs one final setup step."
+            : `${builderPlanName} Paystack checkout needs one final setup step.`,
+        copy: getPayloadError(payload, "Paystack checkout is not enabled yet."),
+        planHint:
+          planId === "consultant"
+            ? "Add PAYSTACK_SECRET_KEY or NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL in Vercel so users can pay for Consultant."
+            : "Add PAYSTACK_SECRET_KEY or keep the hosted Builder payment URL configured so users can pay."
+      });
+    } catch (checkoutError) {
+      if (fallbackUrl) {
+        sendWindowToCheckout(
+          checkoutWindow,
+          fallbackUrl,
+          `${source} opened using the hosted Paystack payment page.`
+        );
+
+        return;
+      }
+
+      checkoutWindow?.close();
+      showUpgradePrompt({
+        title:
+          planId === "consultant"
+            ? "Consultant checkout could not open."
+            : `${builderPlanName} checkout could not open.`,
+        copy:
+          checkoutError instanceof Error
+            ? checkoutError.message
+            : "Paystack checkout is temporarily unavailable.",
+        planHint: "Try again after the payment environment variables are configured."
+      });
+    }
+  }
+
   function openBuilderCheckout(source = "Builder checkout") {
     if (hasBuilderAccess) {
       openBuilderTools(
@@ -1598,10 +1719,7 @@ export function SolutionWorkspace() {
       return;
     }
 
-    openCheckoutUrl(
-      builderPaymentUrl,
-      `${source} opened in Paystack. Once payment is confirmed, Builder access can be activated for your account.`
-    );
+    void openPlanCheckout("builder", builderPaymentUrl, source);
   }
 
   function openConsultantTools(message?: string) {
@@ -1630,8 +1748,9 @@ export function SolutionWorkspace() {
         `Create branded proposals, supplier handoff packs, multi-client project files, and advanced ROI views for ${getPlanPrice("consultant", form.skillLevel, pricingMarket)}/month.`,
       planHint:
         "Consultant unlocks branded reports, supplier packaging, client workspaces, and ROI/dashboard views.",
-      actionLabel: consultantPaymentUrl ? "Pay with Paystack" : undefined,
-      actionUrl: consultantPaymentUrl || undefined
+      actionLabel: "Pay with Paystack",
+      actionUrl: consultantPaymentUrl || undefined,
+      actionPlanId: "consultant"
     });
   }
 
@@ -1644,16 +1763,7 @@ export function SolutionWorkspace() {
       return;
     }
 
-    if (consultantPaymentUrl) {
-      openCheckoutUrl(
-        consultantPaymentUrl,
-        `${source} opened in Paystack. Once payment is confirmed, Consultant access can be activated for your account.`
-      );
-
-      return;
-    }
-
-    requestConsultantAccess("Consultant checkout is being prepared.");
+    void openPlanCheckout("consultant", consultantPaymentUrl, source);
   }
 
   function showBuilderUpgradePrompt(title: string, copy: string, benefit: string) {
@@ -1662,7 +1772,8 @@ export function SolutionWorkspace() {
       copy: `${copy} When you are ready, ${builderPlanName} is ${builderPrice}/month.`,
       planHint: getBuilderUpgradeHint(form.skillLevel, benefit),
       actionLabel: "Pay with Paystack",
-      actionUrl: builderPaymentUrl
+      actionUrl: builderPaymentUrl,
+      actionPlanId: "builder"
     });
   }
 
@@ -2289,7 +2400,10 @@ export function SolutionWorkspace() {
             planHint: getBuilderUpgradeHint(
               form.skillLevel,
               "PDF exports and saved project history"
-            )
+            ),
+            actionLabel: "Pay with Paystack",
+            actionUrl: builderPaymentUrl,
+            actionPlanId: "builder"
           }
         : {
             title: "Supplier handoff belongs in the Consultant plan.",
@@ -2297,8 +2411,9 @@ export function SolutionWorkspace() {
               "When you are ready to involve suppliers or installers, Consultant gives you the handoff layer.",
             planHint:
               "Consultant unlocks buying lists, branded reports, client workspaces, and supplier handoff.",
-            actionLabel: consultantPaymentUrl ? "Pay with Paystack" : undefined,
-            actionUrl: consultantPaymentUrl || undefined
+            actionLabel: "Pay with Paystack",
+            actionUrl: consultantPaymentUrl || undefined,
+            actionPlanId: "consultant"
           }
     );
   }
@@ -2895,15 +3010,21 @@ export function SolutionWorkspace() {
               <strong>{visibleUpgradePrompt.planHint}</strong>
             </div>
             <div className="upgradePromptActions">
-              {visibleUpgradePrompt.actionUrl ? (
+              {visibleUpgradePrompt.actionUrl || visibleUpgradePrompt.actionPlanId ? (
                 <button
                   className="inlineUpgradeButton"
                   type="button"
                   onClick={() =>
-                    openCheckoutUrl(
-                      visibleUpgradePrompt.actionUrl || builderPaymentUrl,
-                      "Paystack checkout opened for Builder access."
-                    )
+                    visibleUpgradePrompt.actionPlanId
+                      ? void openPlanCheckout(
+                          visibleUpgradePrompt.actionPlanId,
+                          visibleUpgradePrompt.actionUrl || "",
+                          `${visibleUpgradePrompt.title} payment`
+                        )
+                      : openCheckoutUrl(
+                          visibleUpgradePrompt.actionUrl || builderPaymentUrl,
+                          "Paystack checkout opened."
+                        )
                   }
                 >
                   {visibleUpgradePrompt.actionLabel || "Pay now"}
@@ -2935,10 +3056,8 @@ export function SolutionWorkspace() {
                       ? getFounderPlanAction(plan.id)
                       : hasUnlimitedFreeUsage
                       ? getFounderPlanAction(plan.id)
-                      : plan.id === "consultant" && consultantPaymentUrl
-                      ? "Pay with Paystack"
                       : plan.id === "consultant"
-                      ? "Unlock consultant tools"
+                      ? "Pay with Paystack"
                       : plan.action
                   };
 
