@@ -1822,6 +1822,72 @@ li {
   line-height: 1.45;
 }
 
+.buildBriefPanel {
+  display: grid;
+  gap: 14px;
+  border: 1px solid rgba(20, 32, 38, 0.12);
+  border-radius: calc(var(--radius) + 8px);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 200, 109, 0.22), transparent 18rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(231, 244, 239, 0.84));
+  margin: 0 auto 20px;
+  max-width: 1640px;
+  padding: 18px;
+}
+
+.buildBriefPanel span {
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.buildBriefPanel h3 {
+  margin: 5px 0 8px;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 3vw, 1.85rem);
+  text-transform: none;
+}
+
+.buildBriefPanel p {
+  max-width: 860px;
+  margin-bottom: 0;
+}
+
+.buildBriefActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.buildBriefActions button {
+  min-height: 42px;
+  border-radius: 999px;
+  background: var(--teal-deep);
+  color: #ffffff;
+  font-weight: 950;
+  padding: 0 16px;
+}
+
+.buildBriefActions button:last-child {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid rgba(20, 32, 38, 0.14);
+}
+
+.buildBriefPanel textarea {
+  width: 100%;
+  min-height: 210px;
+  resize: vertical;
+  border: 1px solid rgba(20, 32, 38, 0.14);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  font: 0.88rem/1.55 "Courier New", monospace;
+  padding: 14px;
+}
+
 .nodeRedImportPanel {
   display: grid;
   gap: 14px;

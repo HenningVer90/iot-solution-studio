@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Fix the configuration workspace button that should open Node-RED but appears not to open anything.
+- Current request: Fix the `Copy build brief` button in the configuration workspace because it appeared not to work.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -60,11 +60,14 @@
 - Latest update set `defaultConsultantPaymentUrl` in `src/components/SolutionWorkspace.tsx` to `https://paystack.shop/pay/15itc9a4eg` and documented it in `docs/monetization.md`.
 - Latest Node-RED button update: `openNodeRedWorkspace()` now opens `NEXT_PUBLIC_NODE_RED_EDITOR_URL` / `NEXT_PUBLIC_NODE_RED_URL` when configured, otherwise opens local `http://localhost:1880/`; if popups are blocked, it navigates the current tab to Node-RED.
 - Latest Node-RED copy/import status copy now explains the local fallback and hosted URL option.
+- Latest build brief update: `Copy build brief` now always shows a visible `Build brief ready` panel with editable fallback actions instead of only relying on clipboard/status text.
+- The build brief panel includes `Copy brief`, `Download .txt`, and a read-only textarea. If no devices are placed, it shows a starter brief explaining that devices or the starter kit are needed.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Expected changes before final commit:
   - `handoff.md`
   - `src/components/DeviceConfigurator.tsx`
+  - `src/app/globals.css`
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -81,6 +84,8 @@
 - Latest Consultant fallback URL update: `npm.cmd run typecheck` passed; source check confirmed the URL appears in `SolutionWorkspace`, `docs/monetization.md`, and this handoff.
 - Latest Node-RED button update: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed.
 - Browser plugin partially loaded the configuration page on existing `localhost:3000`; direct interaction testing became unreliable after a failed `localhost:3001` navigation and CDP timeouts. Source checks confirmed the fallback URL/open behavior is present.
+- Latest build brief update: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed.
+- Production server validation on `http://localhost:3010/#configurations` loaded the page and found the `Copy build brief` button, but Browser plugin coordinate/locator interaction remained unreliable for off-screen controls. Source and build verification confirmed the panel/render path.
 - Latest support answer should explain that the orange prompt likely means the user is viewing an older Vercel deployment or stale local dev server; after commit `9537414`, the Consultant default fallback URL should prevent that prompt unless server checkout fails with no fallback URL available.
 
 ## Tests / Known Issues
@@ -93,6 +98,7 @@
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
 - Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
+- Build brief copy still depends on browser clipboard permission for direct copying, but the visible textarea/download fallback prevents the action from appearing dead.
 
 ## Open Questions / Risks
 - Should the next payment sprint prioritize Paystack webhooks and automatic plan activation before adding more paid UX?

@@ -1119,6 +1119,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
   const [isFullscreen, setIsFullscreen] = useState(shouldOpenInWorkspaceMode);
   const [sourcingDeviceId, setSourcingDeviceId] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [buildBriefText, setBuildBriefText] = useState<string | null>(null);
   const [nodeRedExportJson, setNodeRedExportJson] = useState<string | null>(null);
   const selectedPlacement =
     placedDevices.find((placement) => placement.instanceId === selectedInstanceId) ||
@@ -1292,6 +1293,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
 
     setPlacedDevices((current) => [...current, nextPlacement]);
     setSelectedInstanceId(nextPlacement.instanceId);
+    setBuildBriefText(null);
     setCopyStatus(null);
   }
 
@@ -1304,6 +1306,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       )
     );
     setSelectedInstanceId(instanceId);
+    setBuildBriefText(null);
     setCopyStatus(null);
   }
 
@@ -1312,6 +1315,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       current.filter((placement) => placement.instanceId !== instanceId)
     );
     setSelectedInstanceId((current) => (current === instanceId ? null : current));
+    setBuildBriefText(null);
     setCopyStatus(null);
   }
 
@@ -1320,6 +1324,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
 
     setPlacedDevices(starterDevices);
     setSelectedInstanceId(starterDevices[0]?.instanceId || null);
+    setBuildBriefText(null);
     setCopyStatus("Loaded a balanced starter configuration.");
   }
 
@@ -1476,13 +1481,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
     setDragPayload(null);
   }
 
-  async function copyConfigurationBrief() {
-    if (placedDevices.length === 0) {
-      setCopyStatus("Add at least one device before copying a brief.");
-
-      return;
-    }
-
+  function buildConfigurationBriefText() {
     const deviceLines = orderedPlacements.map((placement, index) => {
       const device = getDevice(placement.deviceId);
 
@@ -1490,7 +1489,27 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
         ? `${index + 1}. ${device.name} (${getDeviceLayer(device).label}) - ${device.role}`
         : `${index + 1}. Unknown device`;
     });
-    const brief = [
+
+    if (deviceLines.length === 0) {
+      return [
+        "IoT configuration brief",
+        "",
+        "No devices have been placed on the canvas yet.",
+        "",
+        "Recommended next step:",
+        "- Click Load starter kit or add sensors, edge, network, cloud, dashboard, and control widgets before handing this to a builder.",
+        "",
+        "What this brief will include after devices are placed:",
+        "- Device stack and layer roles",
+        "- Hardware estimate",
+        "- Build scope",
+        "- Stack readiness",
+        "- Node-RED import readiness",
+        "- Next checks"
+      ].join("\n");
+    }
+
+    return [
       "IoT configuration brief",
       "",
       ...deviceLines,
@@ -1502,13 +1521,58 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       "Next checks:",
       ...statusNotes.map((note) => `- ${note}`)
     ].join("\n");
+  }
+
+  async function copyConfigurationBrief() {
+    const brief = buildConfigurationBriefText();
+
+    setBuildBriefText(brief);
 
     try {
       await navigator.clipboard.writeText(brief);
-      setCopyStatus("Configuration brief copied.");
+      setCopyStatus(
+        placedDevices.length === 0
+          ? "Build brief template shown below. Add devices or load the starter kit, then copy again."
+          : "Build brief copied and shown below."
+      );
     } catch {
-      setCopyStatus("Clipboard is unavailable in this browser.");
+      setCopyStatus(
+        "Clipboard is unavailable in this browser. The build brief is shown below so it can be selected manually."
+      );
     }
+  }
+
+  async function copyVisibleBuildBrief() {
+    if (!buildBriefText) {
+      setCopyStatus("Generate a build brief first.");
+
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(buildBriefText);
+      setCopyStatus("Build brief copied.");
+    } catch {
+      setCopyStatus("Clipboard is unavailable. Select and copy the brief manually.");
+    }
+  }
+
+  function downloadVisibleBuildBrief() {
+    if (!buildBriefText) {
+      setCopyStatus("Generate a build brief first.");
+
+      return;
+    }
+
+    const briefBlob = new Blob([buildBriefText], { type: "text/plain" });
+    const downloadUrl = URL.createObjectURL(briefBlob);
+    const downloadLink = document.createElement("a");
+
+    downloadLink.href = downloadUrl;
+    downloadLink.download = "iot-studio-build-brief.txt";
+    downloadLink.click();
+    URL.revokeObjectURL(downloadUrl);
+    setCopyStatus("Build brief downloaded.");
   }
 
   function openNodeRedWorkspace() {
@@ -1670,6 +1734,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
             onClick={() => {
               setPlacedDevices([]);
               setSelectedInstanceId(null);
+              setBuildBriefText(null);
               setCopyStatus("Canvas cleared.");
             }}
           >
@@ -1683,6 +1748,29 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
           </button>
         </div>
       </div>
+
+      {buildBriefText ? (
+        <section className="buildBriefPanel" aria-label="Generated build brief">
+          <div>
+            <span>Build brief ready</span>
+            <h3>Use this as the handoff note.</h3>
+            <p>
+              This is the plain-English stack summary for the configured IoT
+              solution. Copy it into a proposal, installer email, or internal
+              planning ticket.
+            </p>
+          </div>
+          <div className="buildBriefActions">
+            <button type="button" onClick={() => void copyVisibleBuildBrief()}>
+              Copy brief
+            </button>
+            <button type="button" onClick={downloadVisibleBuildBrief}>
+              Download .txt
+            </button>
+          </div>
+          <textarea aria-label="Generated build brief text" readOnly value={buildBriefText} />
+        </section>
+      ) : null}
 
       <div className="configuratorShell">
         <aside className="devicePalette" aria-label="IoT device palette">
