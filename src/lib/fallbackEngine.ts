@@ -1,5 +1,9 @@
 import { iotComponentCatalog } from "@/lib/catalog";
-import { identifyUseCaseFromRequest, type IoTUseCase } from "@/lib/iotUseCases";
+import {
+  identifyUseCaseFromRequest,
+  isGeyserEnergyControlText,
+  type IoTUseCase
+} from "@/lib/iotUseCases";
 import type {
   Budget,
   ComponentItem,
@@ -52,6 +56,210 @@ function option(
 }
 
 const c = iotComponentCatalog;
+
+const geyserEnergyComponents = {
+  currentMeter: {
+    name: "Geyser circuit current and energy meter",
+    purpose:
+      "Measures geyser current, estimated kW, kWh, runtime, and cost-to-run trends for the hot-water load.",
+    buyingGuidance:
+      "Compare split-core CT clamps or certified DIN-rail energy meters for South African voltage, expected geyser current, data export, and dashboard integration.",
+    safetyNote:
+      "Current clamps or meters inside a distribution board must be selected and installed by a qualified electrician."
+  },
+  controllerCheck: {
+    name: "Deep Sea controller interface check",
+    purpose:
+      "Confirms whether the existing controller exposes a safe dry contact, relay input/output, Modbus, API, or only a manual-control path.",
+    buyingGuidance:
+      "Get the exact Deep Sea or DSE model number and installation wiring diagram before buying any integration hardware.",
+    safetyNote:
+      "Do not wire into an unknown controller output. Verify terminals, voltage, isolation, and warranty implications first."
+  },
+  contactor: {
+    name: "Certified geyser contactor or smart relay path",
+    purpose:
+      "Allows remote start/stop only after the monitoring rules are proven and the electrical switching path is rated for the geyser load.",
+    buyingGuidance:
+      "Compare DIN-rail contactors, isolators, smart relays, manual override, enclosure rating, local certification, and fail-safe behavior.",
+    safetyNote:
+      "High-current geyser switching must be designed and installed by a qualified electrician with manual override and safe default behavior."
+  },
+  gateway: c.energy.gateway,
+  dashboard: {
+    name: "Geyser cost and runtime dashboard",
+    purpose:
+      "Shows live current, runtime, kWh, estimated Rand cost, schedule state, alerts, and manual review notes.",
+    buyingGuidance:
+      "Start with a vendor dashboard, Home Assistant, Node-RED Dashboard, Grafana, or ThingsBoard before building a custom dashboard.",
+    safetyNote: ""
+  },
+  notificationChannel: {
+    name: "Phone alert and approval channel",
+    purpose:
+      "Notifies the user when the geyser is running unexpectedly, cost exceeds a threshold, or remote switching needs human approval.",
+    buyingGuidance:
+      "Use push notifications, WhatsApp/SMS provider APIs, email, or the dashboard app's built-in alerts.",
+    safetyNote:
+      "Keep start/stop actions explicit and reviewable until the control behavior has been tested safely."
+  }
+} satisfies Record<string, ComponentItem>;
+
+const geyserEnergyBlueprint: FallbackBlueprint = {
+  problemKind: "geyser energy monitoring and safe remote control",
+  recommendedPathId: "geyser-measure-first-pilot",
+  assumptions: [
+    "In South Africa, a geyser usually means a high-current electric water heater, so this is an energy/load-control problem, not a water-leak problem.",
+    "The first version should measure current, runtime, kWh, and estimated Rand cost before any remote switching is enabled.",
+    "Remote start/stop should use a properly rated contactor or controller interface installed by a qualified electrician."
+  ],
+  options: [
+    option(
+      "geyser-measure-first-pilot",
+      "Measure-First Geyser Cost Monitor",
+      "Use a safe current/energy meter on the geyser circuit to measure amps, estimate kWh and Rand cost, and show when the geyser is running before enabling remote control.",
+      "beginner",
+      "low",
+      "A beginner-safe first step where the user wants to understand current draw and running cost without touching live control yet.",
+      [
+        geyserEnergyComponents.currentMeter,
+        geyserEnergyComponents.gateway,
+        geyserEnergyComponents.dashboard,
+        geyserEnergyComponents.notificationChannel
+      ],
+      [
+        "Current sensor measures the geyser circuit or feed.",
+        "Gateway sends current, kWh estimate, and runtime telemetry to the dashboard.",
+        "Dashboard applies tariff assumptions to estimate Rand cost per run and per month.",
+        "Rules flag long runtime, high cost, or unexpected operation.",
+        "Remote stop/start remains advisory until a rated switching path is installed."
+      ],
+      [
+        "Confirm geyser circuit rating, breaker size, and whether the Deep Sea controller has a documented interface.",
+        "Ask a qualified electrician to confirm a non-invasive current clamp or certified meter placement.",
+        "Connect readings to a dashboard and enter the tariff assumption.",
+        "Run a one-week baseline to learn normal heating times and cost.",
+        "Only plan remote start/stop after the measured baseline and switching path are reviewed."
+      ],
+      ["Directly answers current draw and running cost.", "Keeps the first step safe.", "Creates data for schedule or control decisions."],
+      ["Does not switch the geyser yet.", "Cost estimates depend on tariff accuracy.", "DB-board work still needs a qualified electrician."],
+      ["Learn CT/current monitoring.", "Calculate kWh and Rand cost.", "Understand why control should follow measurement."]
+    ),
+    option(
+      "geyser-safe-remote-control",
+      "Safe Remote Start/Stop Geyser Pilot",
+      "Add a certified contactor or compatible controller interface so remote on/off can be tested with manual override and fail-safe rules.",
+      "intermediate",
+      "medium",
+      "A controlled pilot where the user already has monitoring data and wants remote switching reviewed professionally.",
+      [
+        geyserEnergyComponents.currentMeter,
+        geyserEnergyComponents.controllerCheck,
+        geyserEnergyComponents.contactor,
+        geyserEnergyComponents.gateway,
+        geyserEnergyComponents.dashboard,
+        geyserEnergyComponents.notificationChannel
+      ],
+      [
+        "Energy meter reports current, runtime, and kWh.",
+        "Controller/interface check confirms the safe switching method.",
+        "Gateway sends telemetry and receives approved control commands.",
+        "Dashboard shows cost, schedule state, and manual override status.",
+        "Contactor or controller input switches the geyser only when safety rules allow it."
+      ],
+      [
+        "Get the exact Deep Sea controller model and wiring diagram.",
+        "Define safe states, manual override, and what should happen after power or network failure.",
+        "Have a qualified electrician install the contactor or verified controller interface.",
+        "Test remote off first while watching current drop to zero.",
+        "Enable schedules only after manual tests and alert acknowledgements are reliable."
+      ],
+      ["Adds the requested stop/start capability.", "Uses measurement to prove commands worked.", "Better suited to a real client handoff."],
+      ["Requires professional electrical work.", "Controller compatibility is unknown until the exact model is verified.", "Remote control needs careful fail-safe design."],
+      ["Specify control safety.", "Validate controller interfaces.", "Build remote-command audit logs."]
+    ),
+    option(
+      "geyser-optimized-control-stack",
+      "Optimized Geyser Energy Control Stack",
+      "Combine measured kWh, tariff windows, temperature or hot-water availability context, and approved control rules for a more advanced savings workflow.",
+      "advanced",
+      "high",
+      "Homes, guesthouses, or small facilities where hot-water energy cost is material and professional control is justified.",
+      [
+        geyserEnergyComponents.currentMeter,
+        geyserEnergyComponents.controllerCheck,
+        geyserEnergyComponents.contactor,
+        geyserEnergyComponents.gateway,
+        geyserEnergyComponents.dashboard,
+        geyserEnergyComponents.notificationChannel
+      ],
+      [
+        "Energy telemetry builds a baseline.",
+        "Tariff and schedule rules estimate cost windows.",
+        "Dashboard compares runtime, cost, and comfort needs.",
+        "Approved control rules switch the geyser through rated hardware.",
+        "Reports summarize monthly cost and avoided runtime."
+      ],
+      [
+        "Capture baseline data first.",
+        "Add tariff and schedule assumptions.",
+        "Review comfort and hot-water availability constraints.",
+        "Commission professional switching hardware.",
+        "Review monthly reports before tightening automation."
+      ],
+      ["Most complete cost-control path.", "Good for reporting.", "Can support tariff-aware schedules."],
+      ["Highest complexity.", "Needs professional electrical design.", "Savings are not guaranteed without baseline comparison."],
+      ["Model energy cost.", "Design tariff-aware rules.", "Prepare installer and client reports."]
+    )
+  ],
+  visualization: {
+    title: "Recommended Geyser Energy Monitoring Setup",
+    caption:
+      "A geyser-specific energy map showing current sensing, Deep Sea controller verification, dashboard cost estimates, alerts, and optional rated remote-control switching.",
+    nodes: [
+      { id: "site", label: "Geyser Circuit", type: "environment", x: 90, y: 210 },
+      { id: "meter", label: "Current Meter", type: "sensor", x: 260, y: 125 },
+      { id: "controller", label: "Deep Sea Check", type: "controller", x: 260, y: 300 },
+      { id: "gateway", label: "IoT Gateway", type: "network", x: 455, y: 210 },
+      { id: "dashboard", label: "Cost Dashboard", type: "cloud", x: 650, y: 125 },
+      { id: "alerts", label: "Phone Approval", type: "user", x: 820, y: 210 },
+      { id: "contactor", label: "Rated Contactor", type: "actuator", x: 650, y: 315 }
+    ],
+    links: [
+      { from: "site", to: "meter", label: "amps / kWh" },
+      { from: "site", to: "controller", label: "existing control context" },
+      { from: "meter", to: "gateway", label: "energy telemetry" },
+      { from: "controller", to: "gateway", label: "interface status" },
+      { from: "gateway", to: "dashboard", label: "runtime and cost" },
+      { from: "dashboard", to: "alerts", label: "approval alert" },
+      { from: "dashboard", to: "contactor", label: "optional command" }
+    ]
+  },
+  course: {
+    title: "Build A Geyser Energy And Control Monitor",
+    promise:
+      "Learn how to measure a high-current water-heater load, estimate running cost, and plan safe remote control without rushing into unsafe switching.",
+    modules: [
+      { title: "Module 1: Understand The Geyser Load", outcome: "Define the circuit, controller, breaker rating, and cost question.", lessons: ["Identify the geyser circuit.", "Record tariff assumptions.", "List safe-control limits."] },
+      { title: "Module 2: Measure Current Safely", outcome: "Choose a CT clamp or certified energy meter and understand what it reports.", lessons: ["Compare CT and DIN-rail meters.", "Understand amps, kW, and kWh.", "Know when an electrician is required."] },
+      { title: "Module 3: Build The Cost Dashboard", outcome: "Turn current and runtime into daily and monthly cost estimates.", lessons: ["Calculate kWh.", "Apply tariff assumptions.", "Create long-runtime alerts."] },
+      { title: "Module 4: Plan Remote Start/Stop", outcome: "Design a fail-safe control path using a rated contactor or verified Deep Sea controller interface.", lessons: ["Verify controller model.", "Specify manual override.", "Test remote off before automation."] }
+    ]
+  },
+  risks: [
+    "Geysers are high-current mains loads and should not be switched with underrated smart plugs or hobby relays.",
+    "The exact Deep Sea controller model and wiring diagram must be verified before integration.",
+    "Remote switching needs manual override and a safe default after power, Wi-Fi, or software failure.",
+    "Cost estimates need correct tariff settings and measured baseline data."
+  ],
+  nextQuestions: [
+    "What is the geyser breaker size and approximate element rating in kW?",
+    "What exact Deep Sea or DSE controller model is installed?",
+    "Does the controller expose dry contacts, Modbus, relay input/output, or an API?",
+    "Is the first goal to measure cost only, or to add remote start/stop after professional review?",
+    "Should remote control be manual approval, schedule-based, or tariff-window based?"
+  ]
+};
 
 const fallbackBlueprints: Record<IoTUseCase, FallbackBlueprint> = {
   energy: {
@@ -933,8 +1141,19 @@ function getEnvironmentLabel(environment: SolutionRequest["environment"]) {
 }
 
 export function buildFallbackSolution(request: SolutionRequest): SolutionResponse {
-  const useCase = identifyUseCaseFromRequest(request);
-  const blueprint = fallbackBlueprints[useCase];
+  const requestText = [
+    request.problem,
+    request.environment,
+    request.region,
+    request.constraints
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const isGeyserEnergyControl = isGeyserEnergyControlText(requestText);
+  const useCase = isGeyserEnergyControl ? "energy" : identifyUseCaseFromRequest(request);
+  const blueprint = isGeyserEnergyControl
+    ? geyserEnergyBlueprint
+    : fallbackBlueprints[useCase];
   const environmentLabel = getEnvironmentLabel(request.environment);
   const regionLine = request.region
     ? `The user may need region-specific device certification and supplier options for ${request.region}.`

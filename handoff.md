@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Fix the PDF report because browser export was producing many mostly blank pages and only one populated page. The report must be a polished, color, client-facing deliverable that includes the blueprint, Node-RED starter code, financial projection, component guidance, learning path, risks, and next steps.
+- Current request: Fix a bad domain mismatch for this exact prompt: "I want to monitor a geyser. It has a controller called deep Sea. How do measure current out, what it costs me to run and how do I stop and start it remotely?" This must be treated as a South African geyser/water-heater energy monitoring and safe remote-control use case, not water operations or generic telemetry. A second tester agent named `Raman` was also spawned to test an actual use-case journey across free, Builder, and Consultant tiers.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -43,6 +43,7 @@
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
 - If no hosted Node-RED URL is configured, the app should still open local Node-RED at `http://localhost:1880/` as a practical fallback for development/testing.
 - IAQ/ventilation must use CO2, humidity, temperature, VOC/PM2.5, room placement, ventilation prompts, comfort dashboards, and advisory HVAC handoff, not energy telemetry unless the user asks for energy.
+- In South Africa, "geyser" usually means an electric water heater. If the user mentions geyser/water heater plus current, cost-to-run, load, tariff, schedule, remote start/stop, relay/contactor, Deep Sea, or DSE controller, classify it as energy/load monitoring and safe control, not water leak/tank/flow.
 
 ## Changes Implemented
 - Added `src/app/api/paystack/checkout/route.ts`.
@@ -66,12 +67,19 @@
 - Latest PDF/report update: `ProposalExportPanel.tsx` was rebuilt into a full client report surface with populated sections for cover, headline metrics, executive recommendation, compared solution options, generated architecture, component table, telemetry/dashboard preview, financial projection, Node-RED starter flow/code, implementation roadmap, learning modules, risks/assumptions, discovery questions, and next action.
 - Latest PDF/report update: `SolutionWorkspace.tsx` now adds `body.isPrintingProposal` before opening the print dialog and removes it after printing, so print CSS can isolate only the report.
 - Latest PDF/report update: `globals.css` now has a report-only print layout with A4 margins, color preservation, print-safe grids, and hidden non-report app sections to avoid blank pages caused by printing the whole app shell.
+- Latest testing update: spawned background tester agent `Beauvoir` to independently run checks and inspect report/runtime risks in read-only mode.
+- Latest geyser fix: `src/lib/iotUseCases.ts` now detects geyser/water-heater current/cost/remote-control phrasing as energy and prevents water scoring from winning in that context.
+- Latest geyser fix: `src/lib/prompts.ts` now instructs the AI that SA geyser/water-heater current, cost, tariff, remote start/stop, relay/contactor, Deep Sea, or DSE controller prompts are electrical load-monitoring/safe-control projects, and that live switching needs rated hardware plus a qualified electrician.
+- Latest geyser fix: `src/lib/fallbackEngine.ts` now includes a dedicated geyser energy fallback blueprint with measure-first cost monitoring, Deep Sea controller interface verification, optional certified contactor path, geyser cost dashboard, Node-RED/report-friendly data flow, learning path, risks, and discovery questions.
+- Latest geyser fix: `src/components/SolutionWorkspace.tsx` smart inputs now recognize geyser/current/cost/remote start-stop terms and suggest energy/circuit/tariff/safe-control fields instead of generic or water fields.
+- Latest testing update: spawned second tester agent `Raman` to test the geyser use-case journey across free tier, Builder tier, and Consultant tier. As of this handoff update, `Raman` had not yet returned a final report.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Expected changes before final commit:
   - `handoff.md`
-  - `src/app/globals.css`
-  - `src/components/ProposalExportPanel.tsx`
+  - `src/lib/iotUseCases.ts`
+  - `src/lib/prompts.ts`
+  - `src/lib/fallbackEngine.ts`
   - `src/components/SolutionWorkspace.tsx`
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
@@ -97,6 +105,17 @@
 - Latest PDF/report update: `npm.cmd run lint` initially failed because React Compiler rejected manual `useMemo` dependencies in `ProposalExportPanel.tsx`; `useMemo` was removed and lint then passed.
 - Latest PDF/report update: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
 - Browser plugin attempted to load `http://localhost:3000/#studio`; page loaded and reported `hasReport: false` before generation. Browser interaction/screenshot commands then timed out on the local tab, so visual PDF validation was not completed in this turn.
+- Latest testing update: `npm.cmd run typecheck` passed.
+- Latest testing update: `npm.cmd run lint` passed.
+- Latest testing update: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
+- Latest testing update: Browser plugin smoke test loaded `http://localhost:3000/`; page title matched, hero/studio content rendered, no framework overlay was detected, DOM snapshot length was about 24K characters, and console error/warn logs were empty.
+- Latest testing update: Browser click interaction on `form.problemPanel button[type='submit']` timed out again through CDP, so full browser interaction proof remains blocked by Browser plugin reliability.
+- Latest testing update: direct POST to `http://localhost:3000/api/solutions` for the air-quality/ventilation office problem returned fallback blueprint `Portable IAQ Visibility Pilot`, course `Build An Indoor Air Quality IoT Monitor`, IAQ/CO2/humidity components, `HasEnergyTerms=false`, and `HasAirQualityTerms=true`.
+- Latest geyser fix: before patching, direct POST for the geyser/Deep Sea/current/cost/remote start-stop prompt returned generic fallback `Simple Sensor Pilot`, `Build A Practical IoT Telemetry Pilot`, and `Recommended IoT Telemetry Setup`.
+- Latest geyser fix: after patching, direct POST for the exact prompt returned fallback `Measure-First Geyser Cost Monitor`, summary about measuring amps/kWh/Rand cost before remote control, components `Geyser circuit current and energy meter`, `Wi-Fi IoT gateway or microcontroller`, `Geyser cost and runtime dashboard`, `Phone alert and approval channel`, course `Build A Geyser Energy And Control Monitor`, visualization `Recommended Geyser Energy Monitoring Setup`, `HasWaterLeakTerms=false`, and `HasGeyserEnergyTerms=true`.
+- Latest geyser fix: `npm.cmd run typecheck` passed.
+- Latest geyser fix: `npm.cmd run lint` passed.
+- Latest geyser fix: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
@@ -106,6 +125,8 @@
 - Paystack recurring subscription behavior needs real plan codes if using monthly recurring billing: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, `PAYSTACK_CONSULTANT_PLAN_CODE`.
 - PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF. It now prints a dedicated client report surface rather than the whole app shell.
 - The report content is generated from the current blueprint data. It includes Node-RED starter logic and financial projection assumptions, but the exact Node-RED JSON from the separate drag/drop configuration canvas is not yet embedded into the PDF.
+- Background tester agent `Beauvoir` was started for independent verification and may still be running. Check/wait for its final report before assuming all exploratory testing is complete.
+- Background tester agent `Raman` was started for free/Builder/Consultant use-case testing and may still be running. Check/wait for its final report before assuming tier-flow testing is complete.
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
 - Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
@@ -119,10 +140,12 @@
 - Should PDF export eventually move from browser print to a server-generated PDF with exact pagination, page numbers, branding, and downloadable file storage?
 - Should the paid Consultant tier embed the exact current configuration canvas Node-RED JSON in the report when available, instead of report-level starter code only?
 - Should hosted Node-RED be per-user, per-project, or one shared managed workspace with strict auth/isolation?
+- Should geyser/water-heater projects get their own first-class `IoTUseCase` type rather than using the energy profile with a dedicated fallback blueprint?
 
 ## Exact Next Steps For The Next Assistant
 - Update `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm current branch/state.
+- Wait for tester agent `Raman` if its final tier-flow report is needed before the next implementation decision.
 - If the user wants Consultant Paystack working immediately, redeploy after this fallback URL commit. Add `PAYSTACK_SECRET_KEY` later for account-linked checkout and webhook activation.
 - If the user wants the Node-RED button to open a true SaaS-hosted editor for every client, configure `NEXT_PUBLIC_NODE_RED_EDITOR_URL` to a hosted Node-RED workspace URL and redeploy. Otherwise the button opens local Node-RED at `http://localhost:1880/`.
 - If orange prompt persists after redeploy, add `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL=https://paystack.shop/pay/15itc9a4eg` in Vercel Project Settings -> Environment Variables for Production and Preview, then redeploy.

@@ -608,6 +608,21 @@ const keywordSignals: KeywordSignal[] = [
       "lights",
       "lighting",
       "aircon",
+      "geyser",
+      "water heater",
+      "hot water cylinder",
+      "deep sea",
+      "dse controller",
+      "current",
+      "amps",
+      "running cost",
+      "cost to run",
+      "remote start",
+      "remote stop",
+      "stop and start",
+      "start and stop",
+      "contactor",
+      "relay",
       "kwh",
       "kw",
       "load",
@@ -617,14 +632,14 @@ const keywordSignals: KeywordSignal[] = [
       "overnight"
     ],
     recognition:
-      "This sounds like usage, load, schedule, or occupancy mismatch. The extra fields should capture monitored circuits, operating hours, critical loads, and the safest alert-first workflow.",
+      "This sounds like usage, load, schedule, appliance runtime, or safe remote-control planning. The extra fields should capture monitored circuits, operating hours, critical loads, and the safest alert-first workflow.",
     suggestion:
-      "Add circuit, schedule, load, and after-hours details so the plan can estimate monitoring value.",
+      "Add circuit, schedule, load, tariff, and safe-control details so the plan can estimate monitoring value.",
     fields: [
       {
         key: "siteSize",
         label: "Circuits or loads to watch",
-        placeholder: "Example: lighting circuit, fridge, aircon, workshop plugs"
+        placeholder: "Example: geyser circuit, DB board, aircon, workshop plugs"
       },
       {
         key: "connectivity",
@@ -634,12 +649,12 @@ const keywordSignals: KeywordSignal[] = [
       {
         key: "automationGoal",
         label: "Energy rule to prove",
-        placeholder: "Example: alert when load stays high after closing"
+        placeholder: "Example: calculate geyser running cost and allow remote off/on after review"
       },
       {
         key: "criticalLoads",
         label: "Loads that must stay on",
-        placeholder: "Example: fridges, alarms, payment systems, security lights"
+        placeholder: "Example: geyser must keep manual override; fridges and alarms stay on"
       },
       {
         key: "dataDestination",
@@ -649,18 +664,19 @@ const keywordSignals: KeywordSignal[] = [
       {
         key: "installationLimit",
         label: "Electrical install limit",
-        placeholder: "Example: non-invasive clamps first, electrician for DB work"
+        placeholder: "Example: non-invasive clamps first; electrician for contactor or DB work"
       }
     ],
     context: {
-      siteSize: "List the circuits, zones, or appliances that look wasteful after hours.",
+      siteSize: "List the circuits, zones, or appliances to monitor, such as a geyser/water-heater circuit.",
       connectivity: "Confirm whether Wi-Fi reaches the meter board or gateway location.",
-      automationGoal: "Measure usage, alert on waste, then consider safe automation.",
+      automationGoal:
+        "Measure current and kWh, estimate Rand cost, then consider safe remote start/stop after a qualified electrical review.",
       criticalLoads:
-        "Name any load that must never be switched off automatically, such as fridges, alarms, or payment systems.",
+        "Name any load that needs manual override or must never be switched automatically, including geyser safety limits.",
       dataDestination: "Energy dashboard, phone alerts, and a simple cost-savings view.",
       installationLimit:
-        "Start with non-invasive current clamps or smart plugs; use a qualified electrician for distribution-board work."
+        "Start with non-invasive current clamps or a certified meter; use a qualified electrician for contactors, isolators, or distribution-board work."
     }
   },
   {

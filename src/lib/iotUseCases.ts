@@ -44,6 +44,20 @@ export type SimulationValues = {
   response: number;
 };
 
+export function isGeyserEnergyControlText(rawText: string) {
+  const text = rawText.toLowerCase();
+  const geyserOrWaterHeater =
+    /\bgeyser\b|water heater|water-heater|hot water cylinder|hot-water cylinder|immersion heater/.test(
+      text
+    );
+  const energyOrControlIntent =
+    /current|amp|amps|kw|kwh|watt|electric|electricity|cost|tariff|run|runtime|switch|relay|contactor|start|stop|remote|schedule|load|deep sea|dse controller/.test(
+      text
+    );
+
+  return geyserOrWaterHeater && energyOrControlIntent;
+}
+
 const useCaseKeywords: Record<IoTUseCase, string[]> = {
   energy: [
     "energy",
@@ -52,12 +66,28 @@ const useCaseKeywords: Record<IoTUseCase, string[]> = {
     "power usage",
     "kwh",
     "kw",
+    "watt",
+    "amps",
+    "current",
     "current clamp",
     "current transformer",
     "circuit",
+    "load",
     "load monitoring",
     "after-hours energy",
-    "lighting usage"
+    "lighting usage",
+    "geyser",
+    "water heater",
+    "hot water cylinder",
+    "immersion heater",
+    "running cost",
+    "cost to run",
+    "remote start",
+    "remote stop",
+    "start and stop",
+    "stop and start",
+    "deep sea",
+    "dse controller"
   ],
   water: [
     "water",
@@ -483,6 +513,16 @@ function scoreUseCase(text: string, useCase: IoTUseCase) {
 
     return score + matches * weight;
   }, 0);
+
+  if (isGeyserEnergyControlText(text)) {
+    if (useCase === "energy") {
+      return keywordScore + 14;
+    }
+
+    if (useCase === "water") {
+      return Math.max(0, keywordScore - 10);
+    }
+  }
 
   if (useCase === "air_quality" && /\boffice|classroom|clinic|salon|meeting room\b/.test(text)) {
     return keywordScore + (/air quality|co2|ventilation|humidity|indoor air|stale air|hvac/.test(text) ? 4 : 0);

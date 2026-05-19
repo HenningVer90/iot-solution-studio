@@ -2,6 +2,7 @@ import type { SolutionRequest } from "@/types/solution";
 
 const domainCoverage = [
   "energy usage and load monitoring",
+  "geyser or water-heater current, running-cost, schedule, and safe remote-control planning",
   "water leaks, flow, pressure, and tank levels",
   "greenhouse, cold-chain, refrigeration, and food storage conditions",
   "air quality, comfort, ventilation, and occupancy awareness",
@@ -27,6 +28,9 @@ const buyerGuidanceCriteria = [
 const outputDetailCriteria = [
   "Every panel must stay domain-specific: recommendation, components, data flow, visualization, course, simulation signals, dashboard rows, risks, and proposal story.",
   "If the problem is about indoor air quality, ventilation, humidity, CO2, VOC, PM2.5, or comfort, use IAQ sensors, room placement, ventilation rules, comfort dashboards, and advisory HVAC handoff. Do not recommend current clamps, kWh savings, load monitoring, or circuit monitoring unless the user explicitly asks about energy.",
+  "If a South African user mentions a geyser, water heater, hot-water cylinder, current, running cost, tariffs, remote start/stop, a contactor, relay, or a Deep Sea/DSE controller, treat it as an electrical load-monitoring and safe-control project for a water heater, not as a water leak, tank, or flow project unless the user explicitly says leak, tank level, pressure, or water flow.",
+  "For geyser or water-heater control, recommend measurement-first current/kWh monitoring, cost estimation, schedules, and advisory remote-control planning. Any live switching must use a correctly rated contactor/isolator path installed by a qualified electrician, with manual override and fail-safe behavior.",
+  "If a controller brand such as Deep Sea or DSE is mentioned, ask for the exact model and supported interfaces such as dry contact, relay output/input, Modbus, MQTT bridge, or API before claiming integration compatibility.",
   "Build steps should be ordered as: clarify site conditions, choose a small pilot, install safely, connect data, configure alerts/dashboard, test thresholds, then expand.",
   "Data flow should include sensor readings, gateway or network path, storage/dashboard destination, alert logic, and optional control points.",
   "Dashboard ideas should be implied through the option, dataFlow, visualization, and course: current state, historical trend, threshold status, alert log, device health, battery/connectivity, and next action.",
