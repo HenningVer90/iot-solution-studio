@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Explain where/how to configure Paystack/Vercel because the app still shows the orange "Consultant Paystack checkout needs one final setup step" prompt, and explain why the Paystack dashboard still says Test Mode.
+- Current request: Fix the configuration workspace button that should open Node-RED but appears not to open anything.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -41,6 +41,7 @@
 - Paystack test keys start with `sk_test_` / `pk_test_`; real payments require Paystack business activation and Live Mode keys/page.
 - Node-RED is the working automation builder; FlowFuse is the later managed operations/handoff layer.
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
+- If no hosted Node-RED URL is configured, the app should still open local Node-RED at `http://localhost:1880/` as a practical fallback for development/testing.
 - IAQ/ventilation must use CO2, humidity, temperature, VOC/PM2.5, room placement, ventilation prompts, comfort dashboards, and advisory HVAC handoff, not energy telemetry unless the user asks for energy.
 
 ## Changes Implemented
@@ -57,12 +58,13 @@
 - `docs/monetization.md` now documents Paystack checkout setup and notes webhook auto-activation is still pending.
 - `docs/iot-builder-embed.md` now documents the visible Node-RED import package fallback behavior.
 - Latest update set `defaultConsultantPaymentUrl` in `src/components/SolutionWorkspace.tsx` to `https://paystack.shop/pay/15itc9a4eg` and documented it in `docs/monetization.md`.
+- Latest Node-RED button update: `openNodeRedWorkspace()` now opens `NEXT_PUBLIC_NODE_RED_EDITOR_URL` / `NEXT_PUBLIC_NODE_RED_URL` when configured, otherwise opens local `http://localhost:1880/`; if popups are blocked, it navigates the current tab to Node-RED.
+- Latest Node-RED copy/import status copy now explains the local fallback and hosted URL option.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Expected changes before final commit:
-  - `docs/monetization.md`
   - `handoff.md`
-  - `src/components/SolutionWorkspace.tsx`
+  - `src/components/DeviceConfigurator.tsx`
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -77,6 +79,8 @@
 - `Invoke-WebRequest` POST to `/api/paystack/checkout` without `PAYSTACK_SECRET_KEY`: returned expected HTTP `503` JSON explaining Paystack checkout is not enabled yet.
 - Browser screenshot capture through the Browser plugin timed out on this machine, but DOM/state checks and console checks succeeded.
 - Latest Consultant fallback URL update: `npm.cmd run typecheck` passed; source check confirmed the URL appears in `SolutionWorkspace`, `docs/monetization.md`, and this handoff.
+- Latest Node-RED button update: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed.
+- Browser plugin partially loaded the configuration page on existing `localhost:3000`; direct interaction testing became unreliable after a failed `localhost:3001` navigation and CDP timeouts. Source checks confirmed the fallback URL/open behavior is present.
 - Latest support answer should explain that the orange prompt likely means the user is viewing an older Vercel deployment or stale local dev server; after commit `9537414`, the Consultant default fallback URL should prevent that prompt unless server checkout fails with no fallback URL available.
 
 ## Tests / Known Issues
@@ -88,7 +92,7 @@
 - PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF.
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
-- Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation.
+- Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
 
 ## Open Questions / Risks
 - Should the next payment sprint prioritize Paystack webhooks and automatic plan activation before adding more paid UX?
@@ -101,6 +105,7 @@
 - Update `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm current branch/state.
 - If the user wants Consultant Paystack working immediately, redeploy after this fallback URL commit. Add `PAYSTACK_SECRET_KEY` later for account-linked checkout and webhook activation.
+- If the user wants the Node-RED button to open a true SaaS-hosted editor for every client, configure `NEXT_PUBLIC_NODE_RED_EDITOR_URL` to a hosted Node-RED workspace URL and redeploy. Otherwise the button opens local Node-RED at `http://localhost:1880/`.
 - If orange prompt persists after redeploy, add `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL=https://paystack.shop/pay/15itc9a4eg` in Vercel Project Settings -> Environment Variables for Production and Preview, then redeploy.
 - If recurring subscriptions are required, create/confirm Paystack plan codes for Builder tiers and Consultant, then add the corresponding env vars.
 - Implement Paystack webhook verification next: verify signature, verify transaction/plan/customer email, then update the user's `plan` in Supabase/local store.

@@ -483,10 +483,11 @@ const starterKitIds = [
 
 const configurationStorageKey = "iot-solution-studio.configuration.v1";
 const flowFuseEditorUrl = process.env.NEXT_PUBLIC_FLOWFUSE_EDITOR_URL || "";
+const localNodeRedFallbackUrl = "http://localhost:1880/";
 const nodeRedEditorUrl =
   process.env.NEXT_PUBLIC_NODE_RED_EDITOR_URL ||
   process.env.NEXT_PUBLIC_NODE_RED_URL ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:1880/" : "");
+  (process.env.NODE_ENV === "development" ? localNodeRedFallbackUrl : "");
 
 const categorySearchTerms: Record<DeviceCategory, string> = {
   actuator: "industrial relay valve actuator",
@@ -1515,27 +1516,25 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
       return false;
     }
 
-    if (!nodeRedEditorUrl) {
-      setCopyStatus(
-        "The hosted automation workspace is not provisioned yet. The starter flow can still be copied for setup."
-      );
-
-      return false;
-    }
-
-    const targetUrl = nodeRedEditorUrl;
+    const hasHostedWorkspace = Boolean(nodeRedEditorUrl);
+    const targetUrl = nodeRedEditorUrl || localNodeRedFallbackUrl;
     const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
 
     if (!popup) {
+      window.location.assign(targetUrl);
       setCopyStatus(
-        "Your browser blocked the Node-RED window. Use the Node-RED button again or allow popups for this site."
+        "Popup was blocked, so this tab is being sent to Node-RED instead."
       );
 
       return false;
     }
 
     popup.focus();
-    setCopyStatus("Opened the hosted automation workspace.");
+    setCopyStatus(
+      hasHostedWorkspace
+        ? "Opened the hosted Node-RED workspace."
+        : "Opened local Node-RED at http://localhost:1880. If it does not load, start Node-RED locally or configure NEXT_PUBLIC_NODE_RED_EDITOR_URL for hosted SaaS use."
+    );
 
     return true;
   }
@@ -1579,10 +1578,10 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
     try {
       await navigator.clipboard.writeText(nodeRedFlow);
       setCopyStatus(
-        openWorkspace && !nodeRedEditorUrl
-          ? "Starter flow copied and shown below. Open Node-RED, then use Import > Clipboard."
-          : openedWorkspace
+        openedWorkspace
           ? "Node-RED flow copied and opened. In Node-RED, use Import > Clipboard, then replace simulated nodes with real MQTT, HTTP, or device nodes."
+          : openWorkspace && !nodeRedEditorUrl
+          ? "Starter flow copied and shown below. Local Node-RED should open at http://localhost:1880. If it does not, start Node-RED or configure a hosted workspace."
           : "Node-RED flow copied and shown below. Open Node-RED, then use Import > Clipboard."
       );
     } catch {
@@ -2074,8 +2073,8 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
             <p>
               The generated starter flow is ready. Once this project has a hosted
               automation workspace, this panel opens it directly so the user can
-              review, test, and hand off the working flow without seeing setup
-              details.
+              review, test, and hand off the working flow. Until then, the
+              buttons open local Node-RED at <code>{localNodeRedFallbackUrl}</code>.
             </p>
           </div>
         )}
