@@ -1860,9 +1860,19 @@ export function SolutionWorkspace() {
     }
 
     setSaveStatus(
-      "Opening the browser print dialog. Choose Save as PDF to export the proposal."
+      "Opening the browser print dialog. Choose Save as PDF to export the full client report."
     );
-    window.setTimeout(() => window.print(), 80);
+
+    document.body.classList.add("isPrintingProposal");
+
+    const cleanupPrintMode = () => {
+      document.body.classList.remove("isPrintingProposal");
+      window.removeEventListener("afterprint", cleanupPrintMode);
+    };
+
+    window.addEventListener("afterprint", cleanupPrintMode);
+    window.setTimeout(() => window.print(), 120);
+    window.setTimeout(cleanupPrintMode, 3000);
   }
 
   function openAuthPanel(mode: AuthFormMode, message?: string) {

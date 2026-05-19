@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Fix the orange `Open Node-RED` button inside the generated Node-RED import package because it still did not open Node-RED.
+- Current request: Fix the PDF report because browser export was producing many mostly blank pages and only one populated page. The report must be a polished, color, client-facing deliverable that includes the blueprint, Node-RED starter code, financial projection, component guidance, learning path, risks, and next steps.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -63,12 +63,16 @@
 - Latest build brief update: `Copy build brief` now always shows a visible `Build brief ready` panel with editable fallback actions instead of only relying on clipboard/status text.
 - The build brief panel includes `Copy brief`, `Download .txt`, and a read-only textarea. If no devices are placed, it shows a starter brief explaining that devices or the starter kit are needed.
 - Latest Node-RED import panel update: the orange `Open Node-RED` control is now a real anchor link to `nodeRedWorkspaceUrl` instead of a scripted button, while retaining status copy.
+- Latest PDF/report update: `ProposalExportPanel.tsx` was rebuilt into a full client report surface with populated sections for cover, headline metrics, executive recommendation, compared solution options, generated architecture, component table, telemetry/dashboard preview, financial projection, Node-RED starter flow/code, implementation roadmap, learning modules, risks/assumptions, discovery questions, and next action.
+- Latest PDF/report update: `SolutionWorkspace.tsx` now adds `body.isPrintingProposal` before opening the print dialog and removes it after printing, so print CSS can isolate only the report.
+- Latest PDF/report update: `globals.css` now has a report-only print layout with A4 margins, color preservation, print-safe grids, and hidden non-report app sections to avoid blank pages caused by printing the whole app shell.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Expected changes before final commit:
   - `handoff.md`
-  - `src/components/DeviceConfigurator.tsx`
   - `src/app/globals.css`
+  - `src/components/ProposalExportPanel.tsx`
+  - `src/components/SolutionWorkspace.tsx`
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -89,6 +93,10 @@
 - Production server validation on `http://localhost:3010/#configurations` loaded the page and found the `Copy build brief` button, but Browser plugin coordinate/locator interaction remained unreliable for off-screen controls. Source and build verification confirmed the panel/render path.
 - Latest Node-RED import panel link update: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed. Source check confirmed the orange import-panel control renders as `<a href={nodeRedWorkspaceUrl} target="_blank">`.
 - Latest support answer should explain that the orange prompt likely means the user is viewing an older Vercel deployment or stale local dev server; after commit `9537414`, the Consultant default fallback URL should prevent that prompt unless server checkout fails with no fallback URL available.
+- Latest PDF/report update: `npm.cmd run typecheck` passed.
+- Latest PDF/report update: `npm.cmd run lint` initially failed because React Compiler rejected manual `useMemo` dependencies in `ProposalExportPanel.tsx`; `useMemo` was removed and lint then passed.
+- Latest PDF/report update: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
+- Browser plugin attempted to load `http://localhost:3000/#studio`; page loaded and reported `hasReport: false` before generation. Browser interaction/screenshot commands then timed out on the local tab, so visual PDF validation was not completed in this turn.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
@@ -96,7 +104,8 @@
 - The user shared a Test Secret Key in a screenshot. Do not repeat the key. For live keys, remind the user never to paste screenshots/keys into chat; store them only in Vercel env vars.
 - Automatic plan activation after Paystack payment is not implemented yet. A verified Paystack webhook is still needed to set `authUser.plan = "builder"` or `authUser.plan = "consultant"`.
 - Paystack recurring subscription behavior needs real plan codes if using monthly recurring billing: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, `PAYSTACK_CONSULTANT_PLAN_CODE`.
-- PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF.
+- PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF. It now prints a dedicated client report surface rather than the whole app shell.
+- The report content is generated from the current blueprint data. It includes Node-RED starter logic and financial projection assumptions, but the exact Node-RED JSON from the separate drag/drop configuration canvas is not yet embedded into the PDF.
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
 - Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
@@ -107,7 +116,8 @@
 - Should the next payment sprint prioritize Paystack webhooks and automatic plan activation before adding more paid UX?
 - Should users be required to create/sign in to an account before Paystack checkout so payment can reliably attach to a workspace?
 - Should Builder checklist progress, Consultant branding, and supplier handoff notes sync to Supabase saved projects?
-- Should PDF export become a polished generated PDF before users start paying?
+- Should PDF export eventually move from browser print to a server-generated PDF with exact pagination, page numbers, branding, and downloadable file storage?
+- Should the paid Consultant tier embed the exact current configuration canvas Node-RED JSON in the report when available, instead of report-level starter code only?
 - Should hosted Node-RED be per-user, per-project, or one shared managed workspace with strict auth/isolation?
 
 ## Exact Next Steps For The Next Assistant
@@ -120,5 +130,6 @@
 - Implement Paystack webhook verification next: verify signature, verify transaction/plan/customer email, then update the user's `plan` in Supabase/local store.
 - Add a post-payment success screen/state for `?payment=paystack&plan=...`.
 - Persist Builder and Consultant workspace state to Supabase saved projects.
-- Improve PDF export from browser print to a branded generated PDF.
+- Manually test the new report export in the browser print dialog and confirm page count, color, section population, and no blank pages.
+- If exact pagination is still not good enough, implement server-side/report-generation PDF export with a library or rendering service.
 - Before finalizing future code changes, run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`, update this handoff, commit, and push.

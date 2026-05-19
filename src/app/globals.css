@@ -4864,6 +4864,494 @@ textarea {
   font-size: 1.08rem;
 }
 
+.clientReportPrintSurface {
+  gap: 18px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 200, 109, 0.2), transparent 20rem),
+    linear-gradient(rgba(20, 32, 38, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 32, 38, 0.035) 1px, transparent 1px),
+    rgba(255, 255, 255, 0.9);
+  background-size: auto, 34px 34px, 34px 34px, auto;
+}
+
+.clientReportPage {
+  min-width: 0;
+}
+
+.clientReportHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(180px, 0.48fr);
+  gap: 18px;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 82% 8%, rgba(245, 200, 109, 0.42), transparent 18rem),
+    linear-gradient(135deg, #082b31 0%, #0f6d62 62%, #53805c 100%);
+  color: #ffffff;
+  padding: clamp(22px, 4vw, 42px);
+}
+
+.clientReportHero span,
+.reportSectionHeader span,
+.reportCard span,
+.reportOptionGrid span,
+.reportClose > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.clientReportHero span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.clientReportHero h3 {
+  max-width: 920px;
+  margin: 0 0 14px;
+  color: #ffffff;
+  font-size: clamp(2.4rem, 6vw, 4.8rem);
+  line-height: 0.94;
+  overflow-wrap: anywhere;
+}
+
+.clientReportHero p {
+  max-width: 820px;
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: clamp(1rem, 1.7vw, 1.18rem);
+}
+
+.clientReportHero aside {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.clientReportHero aside span {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  padding: 9px 12px;
+  text-align: center;
+}
+
+.reportMetricBand {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reportMetricBand article,
+.reportCard,
+.reportOptionGrid article,
+.reportArchitectureNode,
+.reportComponentTable,
+.reportClose {
+  min-width: 0;
+  border: 1px solid rgba(13, 81, 75, 0.14);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 18px 44px rgba(20, 32, 38, 0.08);
+}
+
+.reportMetricBand article {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 118px;
+  padding: 18px;
+}
+
+.reportMetricBand article:first-child {
+  border-top: 5px solid var(--teal);
+}
+
+.reportMetricBand article:nth-child(2) {
+  border-top: 5px solid var(--blue);
+}
+
+.reportMetricBand article:nth-child(3) {
+  border-top: 5px solid var(--amber);
+}
+
+.reportMetricBand article:nth-child(4) {
+  border-top: 5px solid var(--coral);
+}
+
+.reportMetricBand span {
+  color: var(--teal-deep);
+  font-size: clamp(1.65rem, 3.4vw, 2.55rem);
+  font-weight: 950;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.reportMetricBand strong {
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.reportTwoColumn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.reportCard,
+.reportClose {
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+.reportCard h4,
+.reportSectionHeader h4,
+.reportClose h4 {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  line-height: 1.08;
+}
+
+.reportCard p,
+.reportClose p {
+  margin-bottom: 0;
+}
+
+.reportCardAccent {
+  border-color: rgba(22, 124, 114, 0.32);
+  background:
+    linear-gradient(135deg, rgba(22, 124, 114, 0.14), rgba(255, 255, 255, 0.86)),
+    var(--surface);
+}
+
+.reportSection {
+  display: grid;
+  gap: 14px;
+}
+
+.reportSectionHeader {
+  max-width: 860px;
+}
+
+.reportSectionHeader p {
+  margin-bottom: 0;
+}
+
+.reportOptionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reportOptionGrid article {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 220px;
+  padding: 18px;
+}
+
+.reportOptionGrid article.isRecommended {
+  border-top: 5px solid var(--teal);
+  background:
+    linear-gradient(135deg, rgba(22, 124, 114, 0.12), rgba(255, 255, 255, 0.86)),
+    var(--surface);
+}
+
+.reportOptionGrid strong {
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1.18;
+}
+
+.reportOptionGrid p {
+  margin-bottom: 0;
+}
+
+.reportOptionGrid small {
+  color: var(--muted-strong);
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.reportArchitecture {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  position: relative;
+}
+
+.reportArchitecture::before {
+  position: absolute;
+  top: 50%;
+  right: 3%;
+  left: 3%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber), var(--teal), var(--blue), var(--coral));
+  content: "";
+}
+
+.reportArchitectureNode {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 190px;
+  padding: 18px;
+}
+
+.reportArchitectureNode small {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(20, 32, 38, 0.08);
+  color: var(--ink);
+  font-weight: 950;
+}
+
+.reportArchitectureNode span {
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reportArchitectureNode strong {
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.reportArchitectureNode.tone-gold {
+  border-top: 5px solid var(--amber);
+}
+
+.reportArchitectureNode.tone-mint {
+  border-top: 5px solid var(--teal);
+}
+
+.reportArchitectureNode.tone-blue {
+  border-top: 5px solid var(--blue);
+}
+
+.reportArchitectureNode.tone-amber {
+  border-top: 5px solid #d8a021;
+}
+
+.reportArchitectureNode.tone-coral {
+  border-top: 5px solid var(--coral);
+}
+
+.reportComponentTable {
+  display: grid;
+  overflow: hidden;
+}
+
+.reportComponentTable > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(180px, 1fr) minmax(200px, 1.1fr) minmax(180px, 1fr);
+  gap: 0;
+  border-bottom: 1px solid rgba(20, 32, 38, 0.08);
+}
+
+.reportComponentTable > div:last-child {
+  border-bottom: 0;
+}
+
+.reportComponentTable > div:first-child {
+  background: rgba(13, 81, 75, 0.08);
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reportComponentTable span,
+.reportComponentTable strong {
+  min-width: 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.reportComponentTable strong {
+  color: var(--ink);
+}
+
+.reportTelemetryRows {
+  display: grid;
+  gap: 10px;
+}
+
+.reportTelemetryRows div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(70px, auto) minmax(90px, auto);
+  gap: 8px;
+  align-items: center;
+  border: 1px solid rgba(20, 32, 38, 0.08);
+  border-radius: 16px;
+  background: rgba(238, 244, 240, 0.72);
+  padding: 12px;
+}
+
+.reportTelemetryRows span,
+.reportTelemetryRows small {
+  color: var(--muted-strong);
+  font-weight: 850;
+}
+
+.reportTelemetryRows strong {
+  color: var(--ink);
+}
+
+.reportTelemetryRows i {
+  display: block;
+  grid-column: 1 / -1;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+}
+
+.reportFinancialCard {
+  border-top: 5px solid var(--teal);
+}
+
+.reportFinancialCard dl {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.reportFinancialCard dl div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(20, 32, 38, 0.08);
+  padding-bottom: 8px;
+}
+
+.reportFinancialCard dt {
+  color: var(--muted-strong);
+  font-weight: 850;
+}
+
+.reportFinancialCard dd {
+  margin: 0;
+  color: var(--teal-deep);
+  font-weight: 950;
+  text-align: right;
+}
+
+.nodeRedReportGrid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.nodeRedFlowSteps {
+  display: grid;
+  gap: 10px;
+}
+
+.nodeRedFlowSteps article {
+  border: 1px solid rgba(13, 81, 75, 0.14);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 14px;
+}
+
+.nodeRedFlowSteps strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.nodeRedFlowSteps p {
+  margin-bottom: 0;
+}
+
+.nodeRedReportGrid pre {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(142, 242, 214, 0.22);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(142, 242, 214, 0.16), transparent 16rem),
+    #081f27;
+  color: #e8fff7;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  padding: 18px;
+  white-space: pre-wrap;
+}
+
+.reportTimeline,
+.reportRiskCard ul,
+.reportQuestionCard ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+}
+
+.reportTimeline li,
+.reportRiskCard li,
+.reportQuestionCard li {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.reportLearningList {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.reportLearningList section {
+  border: 1px solid rgba(13, 81, 75, 0.1);
+  border-radius: 16px;
+  background: rgba(238, 244, 240, 0.72);
+  padding: 12px;
+}
+
+.reportLearningList strong {
+  display: block;
+  color: var(--ink);
+}
+
+.reportLearningList span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 850;
+}
+
+.reportRiskCard {
+  border-top: 5px solid var(--coral);
+}
+
+.reportQuestionCard {
+  border-top: 5px solid var(--blue);
+}
+
+.reportClose {
+  border-color: rgba(212, 149, 31, 0.3);
+  background:
+    linear-gradient(135deg, rgba(212, 149, 31, 0.18), rgba(255, 255, 255, 0.88)),
+    var(--surface);
+}
+
 .telemetryHeader {
   display: flex;
   gap: 16px;
@@ -6061,35 +6549,130 @@ textarea {
 }
 
 @media print {
-  body * {
-    visibility: hidden !important;
+  @page {
+    margin: 10mm;
+    size: A4;
   }
 
-  .proposalPanel,
-  .proposalPanel * {
-    visibility: visible !important;
+  html,
+  body {
+    background: #ffffff !important;
   }
 
-  .proposalPanel {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+  body.isPrintingProposal {
+    color: #102026 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body.isPrintingProposal .shell {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  body.isPrintingProposal .shell > :not(.workspace),
+  body.isPrintingProposal .problemPanel,
+  body.isPrintingProposal .answerStack > :not(.proposalPanel),
+  body.isPrintingProposal .proposalHeader,
+  body.isPrintingProposal .noPrint {
+    display: none !important;
+  }
+
+  body.isPrintingProposal .workspace,
+  body.isPrintingProposal .answerPanel,
+  body.isPrintingProposal .answerStack,
+  body.isPrintingProposal .proposalPanel {
+    display: block !important;
     width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
     border: 0 !important;
+    background: #ffffff !important;
     box-shadow: none !important;
     padding: 0 !important;
   }
 
-  .proposalHeader,
-  .proposalActions,
-  .proposalStatus,
-  .proposalLockedGrid {
-    display: none !important;
+  body.isPrintingProposal .proposalPreview {
+    display: block !important;
+    gap: 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background:
+      linear-gradient(rgba(20, 32, 38, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20, 32, 38, 0.035) 1px, transparent 1px),
+      #ffffff !important;
+    background-size: 28px 28px !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
   }
 
-  .proposalPreview {
-    border: 0 !important;
-    box-shadow: none !important;
+  body.isPrintingProposal .clientReportPage {
+    margin-bottom: 8mm !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  body.isPrintingProposal .clientReportHero,
+  body.isPrintingProposal .reportMetricBand article,
+  body.isPrintingProposal .reportCard,
+  body.isPrintingProposal .reportOptionGrid article,
+  body.isPrintingProposal .reportArchitectureNode,
+  body.isPrintingProposal .nodeRedFlowSteps article,
+  body.isPrintingProposal .reportClose {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.isPrintingProposal .clientReportHero {
+    padding: 12mm !important;
+  }
+
+  body.isPrintingProposal .clientReportHero h3 {
+    font-size: 34pt !important;
+  }
+
+  body.isPrintingProposal .reportTwoColumn,
+  body.isPrintingProposal .reportOptionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body.isPrintingProposal .reportMetricBand {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  body.isPrintingProposal .reportArchitecture {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  body.isPrintingProposal .nodeRedReportGrid {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr) !important;
+  }
+
+  body.isPrintingProposal .reportComponentTable > div {
+    grid-template-columns: minmax(90px, 0.7fr) minmax(105px, 1fr) minmax(120px, 1fr) minmax(110px, 1fr) !important;
+  }
+
+  body.isPrintingProposal .reportComponentTable span,
+  body.isPrintingProposal .reportComponentTable strong,
+  body.isPrintingProposal .nodeRedReportGrid pre,
+  body.isPrintingProposal .nodeRedFlowSteps p,
+  body.isPrintingProposal .reportCard p,
+  body.isPrintingProposal .reportCard li,
+  body.isPrintingProposal .reportClose p {
+    font-size: 8.5pt !important;
+    line-height: 1.35 !important;
+  }
+
+  body.isPrintingProposal .reportSectionHeader h4,
+  body.isPrintingProposal .reportCard h4,
+  body.isPrintingProposal .reportClose h4 {
+    font-size: 17pt !important;
   }
 }
 
