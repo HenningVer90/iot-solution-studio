@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: User provided the Consultant Paystack test payment page `https://paystack.shop/pay/15itc9a4eg`; wire it into the app so the Consultant CTA can redirect to Paystack before full webhook integration.
+- Current request: Explain where/how to configure Paystack/Vercel because the app still shows the orange "Consultant Paystack checkout needs one final setup step" prompt, and explain why the Paystack dashboard still says Test Mode.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 
 ## Repo / Workspace
@@ -37,6 +37,8 @@
 - Paystack is the MVP payment provider. Hosted Builder payment page remains a fallback, but the app now supports server-side Paystack transaction initialization.
 - Hosted Consultant Paystack fallback is now `https://paystack.shop/pay/15itc9a4eg`; it can still be overridden with `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL`.
 - Paystack test mode cannot be bypassed in app code. Paystack business/page/plan must be live before real payments work.
+- Vercel environment variable changes apply only to new deployments; after adding/changing variables, redeploy Production.
+- Paystack test keys start with `sk_test_` / `pk_test_`; real payments require Paystack business activation and Live Mode keys/page.
 - Node-RED is the working automation builder; FlowFuse is the later managed operations/handoff layer.
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
 - IAQ/ventilation must use CO2, humidity, temperature, VOC/PM2.5, room placement, ventilation prompts, comfort dashboards, and advisory HVAC handoff, not energy telemetry unless the user asks for energy.
@@ -75,10 +77,12 @@
 - `Invoke-WebRequest` POST to `/api/paystack/checkout` without `PAYSTACK_SECRET_KEY`: returned expected HTTP `503` JSON explaining Paystack checkout is not enabled yet.
 - Browser screenshot capture through the Browser plugin timed out on this machine, but DOM/state checks and console checks succeeded.
 - Latest Consultant fallback URL update: `npm.cmd run typecheck` passed; source check confirmed the URL appears in `SolutionWorkspace`, `docs/monetization.md`, and this handoff.
+- Latest support answer should explain that the orange prompt likely means the user is viewing an older Vercel deployment or stale local dev server; after commit `9537414`, the Consultant default fallback URL should prevent that prompt unless server checkout fails with no fallback URL available.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
 - Consultant can now fall back to `https://paystack.shop/pay/15itc9a4eg` when server-side Paystack initialization is not configured. `PAYSTACK_SECRET_KEY` is still preferred for account-linked checkout.
+- The user shared a Test Secret Key in a screenshot. Do not repeat the key. For live keys, remind the user never to paste screenshots/keys into chat; store them only in Vercel env vars.
 - Automatic plan activation after Paystack payment is not implemented yet. A verified Paystack webhook is still needed to set `authUser.plan = "builder"` or `authUser.plan = "consultant"`.
 - Paystack recurring subscription behavior needs real plan codes if using monthly recurring billing: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, `PAYSTACK_CONSULTANT_PLAN_CODE`.
 - PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF.
@@ -97,6 +101,7 @@
 - Update `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm current branch/state.
 - If the user wants Consultant Paystack working immediately, redeploy after this fallback URL commit. Add `PAYSTACK_SECRET_KEY` later for account-linked checkout and webhook activation.
+- If orange prompt persists after redeploy, add `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL=https://paystack.shop/pay/15itc9a4eg` in Vercel Project Settings -> Environment Variables for Production and Preview, then redeploy.
 - If recurring subscriptions are required, create/confirm Paystack plan codes for Builder tiers and Consultant, then add the corresponding env vars.
 - Implement Paystack webhook verification next: verify signature, verify transaction/plan/customer email, then update the user's `plan` in Supabase/local store.
 - Add a post-payment success screen/state for `?payment=paystack&plan=...`.
