@@ -488,6 +488,7 @@ const nodeRedEditorUrl =
   process.env.NEXT_PUBLIC_NODE_RED_EDITOR_URL ||
   process.env.NEXT_PUBLIC_NODE_RED_URL ||
   (process.env.NODE_ENV === "development" ? localNodeRedFallbackUrl : "");
+const nodeRedWorkspaceUrl = nodeRedEditorUrl || localNodeRedFallbackUrl;
 
 const categorySearchTerms: Record<DeviceCategory, string> = {
   actuator: "industrial relay valve actuator",
@@ -1581,11 +1582,10 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
     }
 
     const hasHostedWorkspace = Boolean(nodeRedEditorUrl);
-    const targetUrl = nodeRedEditorUrl || localNodeRedFallbackUrl;
-    const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
+    const popup = window.open(nodeRedWorkspaceUrl, "_blank", "noopener,noreferrer");
 
     if (!popup) {
-      window.location.assign(targetUrl);
+      window.location.assign(nodeRedWorkspaceUrl);
       setCopyStatus(
         "Popup was blocked, so this tab is being sent to Node-RED instead."
       );
@@ -2110,9 +2110,20 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
               <button type="button" onClick={downloadVisibleNodeRedFlow}>
                 Download JSON
               </button>
-              <button type="button" onClick={openNodeRedWorkspace}>
+              <a
+                href={nodeRedWorkspaceUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+                onClick={() =>
+                  setCopyStatus(
+                    nodeRedEditorUrl
+                      ? "Opening the hosted Node-RED workspace."
+                      : "Opening local Node-RED at http://localhost:1880. If it does not load, start Node-RED locally or configure a hosted workspace."
+                  )
+                }
+              >
                 Open Node-RED
-              </button>
+              </a>
             </div>
             <textarea
               aria-label="Generated Node-RED flow JSON"
@@ -2162,7 +2173,7 @@ export function DeviceConfigurator({ recommended, solution }: DeviceConfigurator
               The generated starter flow is ready. Once this project has a hosted
               automation workspace, this panel opens it directly so the user can
               review, test, and hand off the working flow. Until then, the
-              buttons open local Node-RED at <code>{localNodeRedFallbackUrl}</code>.
+              buttons open local Node-RED at <code>{nodeRedWorkspaceUrl}</code>.
             </p>
           </div>
         )}

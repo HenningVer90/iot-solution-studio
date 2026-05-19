@@ -1928,7 +1928,11 @@ li {
   gap: 10px;
 }
 
-.nodeRedImportActions button {
+.nodeRedImportActions button,
+.nodeRedImportActions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 42px;
   border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 999px;
@@ -1936,9 +1940,10 @@ li {
   color: var(--ink);
   font-weight: 950;
   padding: 0 16px;
+  text-decoration: none;
 }
 
-.nodeRedImportActions button:last-child {
+.nodeRedImportActions a {
   background: var(--amber);
 }
 
