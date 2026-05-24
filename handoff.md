@@ -2,8 +2,9 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Fix a bad domain mismatch for this exact prompt: "I want to monitor a geyser. It has a controller called deep Sea. How do measure current out, what it costs me to run and how do I stop and start it remotely?" This must be treated as a South African geyser/water-heater energy monitoring and safe remote-control use case, not water operations or generic telemetry. A second tester agent named `Raman` was also spawned to test an actual use-case journey across free, Builder, and Consultant tiers.
+- Current request: The user feels the product is putting too much attention on Node-RED. They want the next strategic step beyond builder/entry-level automation.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
+- Strategic direction: Treat Node-RED as a beginner/prototype export path, not the center of the SaaS. The next product layer should be a platform-agnostic deployment package/runtime spec that can export to Node-RED/FlowFuse for builders, ThingsBoard-style IoT operations for SMB/consultants, and cloud IoT targets such as AWS IoT or Azure IoT Operations for larger clients.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -40,6 +41,10 @@
 - Vercel environment variable changes apply only to new deployments; after adding/changing variables, redeploy Production.
 - Paystack test keys start with `sk_test_` / `pk_test_`; real payments require Paystack business activation and Live Mode keys/page.
 - Node-RED is the working automation builder; FlowFuse is the later managed operations/handoff layer.
+- Node-RED should remain the "prototype bench" and learning/export path. The paid product should sell implementation-ready IoT deployment packages: device registry, telemetry schema, MQTT topics, rules/alerts, dashboards, safety gates, commissioning checklist, supplier handoff, ROI assumptions, and platform export targets.
+- FlowFuse should be positioned as managed Node-RED operations for teams that want to keep Node-RED, not as the only professional destination.
+- ThingsBoard is a strong next candidate for consultant/SMB IoT operations because it maps naturally to devices, telemetry, dashboards, tenants/customers, and rule chains.
+- AWS IoT / Azure IoT Operations should be treated as advanced enterprise/cloud deployment targets, not the first paid MVP.
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
 - If no hosted Node-RED URL is configured, the app should still open local Node-RED at `http://localhost:1880/` as a practical fallback for development/testing.
 - IAQ/ventilation must use CO2, humidity, temperature, VOC/PM2.5, room placement, ventilation prompts, comfort dashboards, and advisory HVAC handoff, not energy telemetry unless the user asks for energy.
@@ -72,15 +77,14 @@
 - Latest geyser fix: `src/lib/prompts.ts` now instructs the AI that SA geyser/water-heater current, cost, tariff, remote start/stop, relay/contactor, Deep Sea, or DSE controller prompts are electrical load-monitoring/safe-control projects, and that live switching needs rated hardware plus a qualified electrician.
 - Latest geyser fix: `src/lib/fallbackEngine.ts` now includes a dedicated geyser energy fallback blueprint with measure-first cost monitoring, Deep Sea controller interface verification, optional certified contactor path, geyser cost dashboard, Node-RED/report-friendly data flow, learning path, risks, and discovery questions.
 - Latest geyser fix: `src/components/SolutionWorkspace.tsx` smart inputs now recognize geyser/current/cost/remote start-stop terms and suggest energy/circuit/tariff/safe-control fields instead of generic or water fields.
-- Latest testing update: spawned second tester agent `Raman` to test the geyser use-case journey across free tier, Builder tier, and Consultant tier. As of this handoff update, `Raman` had not yet returned a final report.
+- Latest testing update: second tester agent `Raman` completed the geyser use-case journey across free tier, Builder tier, and Consultant tier. API/report generation now produces geyser/current/cost/Deep Sea/contactor content, but shared UI panels still feel generic-energy in places.
+- Latest strategy update: Node-RED should be de-emphasized in the top-level product narrative. The next implementation should introduce a `Deployment Package` / `Runtime Spec` layer with multiple export targets instead of a Node-RED-first workflow.
 
 ## Current Git Status / Notable Uncommitted Changes
-- Expected changes before final commit:
-  - `handoff.md`
-  - `src/lib/iotUseCases.ts`
-  - `src/lib/prompts.ts`
-  - `src/lib/fallbackEngine.ts`
-  - `src/components/SolutionWorkspace.tsx`
+- Current local changes observed before this handoff update:
+  - `.gitignore` modified to ignore `.tools/`; left unstaged because it predates this turn.
+  - `KidTracer/` untracked; left unstaged because it appears unrelated to IoT Solution Studio.
+  - `handoff.md` updated for the current strategic direction.
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -116,6 +120,7 @@
 - Latest geyser fix: `npm.cmd run typecheck` passed.
 - Latest geyser fix: `npm.cmd run lint` passed.
 - Latest geyser fix: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
+- Latest strategy research: reviewed official platform directions for ThingsBoard rule engine/IoT operations, AWS IoT Core, Azure IoT Operations, and FlowFuse/Node-RED positioning to inform the recommendation that Node-RED becomes one export target rather than the product center.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
@@ -125,8 +130,10 @@
 - Paystack recurring subscription behavior needs real plan codes if using monthly recurring billing: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, `PAYSTACK_CONSULTANT_PLAN_CODE`.
 - PDF export is still browser print/save-as-PDF, not a generated server-side branded PDF. It now prints a dedicated client report surface rather than the whole app shell.
 - The report content is generated from the current blueprint data. It includes Node-RED starter logic and financial projection assumptions, but the exact Node-RED JSON from the separate drag/drop configuration canvas is not yet embedded into the PDF.
-- Background tester agent `Beauvoir` was started for independent verification and may still be running. Check/wait for its final report before assuming all exploratory testing is complete.
-- Background tester agent `Raman` was started for free/Builder/Consultant use-case testing and may still be running. Check/wait for its final report before assuming tier-flow testing is complete.
+- Background tester agent `Beauvoir` completed earlier read-only checks: typecheck/lint/build passed, report surface exists, but browser screenshot/PDF visual validation was unreliable because Browser plugin screenshot commands timed out.
+- Background tester agent `Raman` completed free/Builder/Consultant use-case testing. Free tier generation/counter worked for the geyser prompt; Builder guide/report actions worked; Consultant supplier handoff worked; payment activation was not tested.
+- Known issue from `Raman` P1: Geyser classification is fixed at API/report level, but shared UI panels still show generic energy concepts such as occupancy/after-hours waste in learning/dashboard/finance areas. Relevant areas: `LearningPathPanel.tsx`, `CostSavingsDashboard.tsx`, `TelemetryDashboard.tsx`, `ProposalExportPanel.tsx`, and `iotUseCases.ts`.
+- Known issue from `Raman` P2: React hydration mismatch on load, likely because `DeviceConfigurator` reads `localStorage` during initial client render while SSR renders empty placements.
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
 - Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
@@ -141,11 +148,17 @@
 - Should the paid Consultant tier embed the exact current configuration canvas Node-RED JSON in the report when available, instead of report-level starter code only?
 - Should hosted Node-RED be per-user, per-project, or one shared managed workspace with strict auth/isolation?
 - Should geyser/water-heater projects get their own first-class `IoTUseCase` type rather than using the energy profile with a dedicated fallback blueprint?
+- Should the next-level platform export target after Node-RED be ThingsBoard first, or should the app first build a neutral deployment spec and keep platform exports as separate adapters?
+- Should Consultant tier include platform-specific deployment packs as the main unlock: Node-RED/FlowFuse pack, ThingsBoard pack, AWS IoT pack, Azure IoT Operations pack?
 
 ## Exact Next Steps For The Next Assistant
 - Update `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm current branch/state.
-- Wait for tester agent `Raman` if its final tier-flow report is needed before the next implementation decision.
+- Do not stage unrelated `.gitignore`, `KidTracer/`, or second-wave docs unless the user explicitly asks.
+- First fix the tester-reported product quality issues: make geyser panels truly geyser-specific and fix the `DeviceConfigurator` hydration mismatch.
+- Then implement a `Deployment Package` / `Runtime Spec` model that captures device registry, telemetry schema, topics, rule intents, dashboard cards, safety constraints, commissioning checklist, cost assumptions, supplier list, and export target metadata.
+- Add a new paid-facing `Deployment Package` section that presents export choices as cards: `Prototype in Node-RED`, `Manage with FlowFuse`, `Deploy to ThingsBoard`, `Scale on AWS IoT`, and `Industrial edge / Azure IoT Operations`.
+- Make Node-RED copy/import one adapter fed by the shared runtime spec, not the canonical source of truth.
 - If the user wants Consultant Paystack working immediately, redeploy after this fallback URL commit. Add `PAYSTACK_SECRET_KEY` later for account-linked checkout and webhook activation.
 - If the user wants the Node-RED button to open a true SaaS-hosted editor for every client, configure `NEXT_PUBLIC_NODE_RED_EDITOR_URL` to a hosted Node-RED workspace URL and redeploy. Otherwise the button opens local Node-RED at `http://localhost:1880/`.
 - If orange prompt persists after redeploy, add `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL=https://paystack.shop/pay/15itc9a4eg` in Vercel Project Settings -> Environment Variables for Production and Preview, then redeploy.
