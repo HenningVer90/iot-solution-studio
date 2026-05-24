@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: The user feels the product is putting too much attention on Node-RED. They want the next strategic step beyond builder/entry-level automation.
+- Current request: Change the South African first paid Builder price to R99/month and Consultant plan price to R149/month.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 - Strategic direction: Treat Node-RED as a beginner/prototype export path, not the center of the SaaS. The next product layer should be a platform-agnostic deployment package/runtime spec that can export to Node-RED/FlowFuse for builders, ThingsBoard-style IoT operations for SMB/consultants, and cloud IoT targets such as AWS IoT or Azure IoT Operations for larger clients.
 
@@ -35,11 +35,13 @@
 - New free users get 3 free blueprints and 4 free learning previews.
 - Builder/Consultant/founder users bypass free blueprint counters and paid feature gates.
 - Pricing remains Rand-first for South Africa with international/USD display support.
+- Current South African entry prices: Beginner Builder is R99/month; Consultant is R149/month. Intermediate/advanced Builder prices remain R299/R449 unless the user asks to flatten or simplify them.
 - Paystack is the MVP payment provider. Hosted Builder payment page remains a fallback, but the app now supports server-side Paystack transaction initialization.
 - Hosted Consultant Paystack fallback is now `https://paystack.shop/pay/15itc9a4eg`; it can still be overridden with `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL`.
 - Paystack test mode cannot be bypassed in app code. Paystack business/page/plan must be live before real payments work.
 - Vercel environment variable changes apply only to new deployments; after adding/changing variables, redeploy Production.
 - Paystack test keys start with `sk_test_` / `pk_test_`; real payments require Paystack business activation and Live Mode keys/page.
+- If hosted Paystack shop pages are used as fallbacks, those Paystack pages must be updated in Paystack to match the app prices. Server-side Paystack checkout uses the amounts in `src/app/api/paystack/checkout/route.ts`.
 - Node-RED is the working automation builder; FlowFuse is the later managed operations/handoff layer.
 - Node-RED should remain the "prototype bench" and learning/export path. The paid product should sell implementation-ready IoT deployment packages: device registry, telemetry schema, MQTT topics, rules/alerts, dashboards, safety gates, commissioning checklist, supplier handoff, ROI assumptions, and platform export targets.
 - FlowFuse should be positioned as managed Node-RED operations for teams that want to keep Node-RED, not as the only professional destination.
@@ -79,12 +81,13 @@
 - Latest geyser fix: `src/components/SolutionWorkspace.tsx` smart inputs now recognize geyser/current/cost/remote start-stop terms and suggest energy/circuit/tariff/safe-control fields instead of generic or water fields.
 - Latest testing update: second tester agent `Raman` completed the geyser use-case journey across free tier, Builder tier, and Consultant tier. API/report generation now produces geyser/current/cost/Deep Sea/contactor content, but shared UI panels still feel generic-energy in places.
 - Latest strategy update: Node-RED should be de-emphasized in the top-level product narrative. The next implementation should introduce a `Deployment Package` / `Runtime Spec` layer with multiple export targets instead of a Node-RED-first workflow.
+- Latest pricing update: `src/components/SolutionWorkspace.tsx` now displays Beginner Builder at R99/month and Consultant at R149/month for South Africa; `src/app/api/paystack/checkout/route.ts` now initializes Paystack checkout at R99 for beginner Builder and R149 for Consultant; `src/components/ConsultantToolsPanel.tsx` and `docs/monetization.md` copy were updated to match.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Current local changes observed before this handoff update:
   - `.gitignore` modified to ignore `.tools/`; left unstaged because it predates this turn.
   - `KidTracer/` untracked; left unstaged because it appears unrelated to IoT Solution Studio.
-  - `handoff.md` updated for the current strategic direction.
+  - `handoff.md` updated for the current pricing change.
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -121,6 +124,7 @@
 - Latest geyser fix: `npm.cmd run lint` passed.
 - Latest geyser fix: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
 - Latest strategy research: reviewed official platform directions for ThingsBoard rule engine/IoT operations, AWS IoT Core, Azure IoT Operations, and FlowFuse/Node-RED positioning to inform the recommendation that Node-RED becomes one export target rather than the product center.
+- Latest pricing update checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after changing South African Beginner Builder to R99/month and Consultant to R149/month.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.

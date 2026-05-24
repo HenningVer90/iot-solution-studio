@@ -186,8 +186,8 @@ export function ConsultantToolsPanel({
           <p className="sectionKicker">Consultant workspace</p>
           <h2>
             {canUseConsultantTools
-              ? "R999 Consultant tools are unlocked."
-              : "This is what the R999 Consultant plan unlocks."}
+              ? "R149 Consultant tools are unlocked."
+              : "This is what the R149 Consultant plan unlocks."}
           </h2>
           <p>
             Package the blueprint for client work: branded proposal details,

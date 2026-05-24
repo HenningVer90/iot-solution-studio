@@ -19,7 +19,7 @@ type PaystackInitializeResponse = {
 };
 
 const builderAmounts: Record<SkillLevel, number> = {
-  beginner: 149,
+  beginner: 99,
   intermediate: 299,
   advanced: 449
 };
@@ -67,7 +67,7 @@ function getBaseUrl(request: Request) {
 
 function getCheckoutAmount(planId: CheckoutPlanId, skillLevel: SkillLevel, market: PricingMarket) {
   if (planId === "consultant") {
-    return market === "international" ? 59 : 999;
+    return market === "international" ? 59 : 149;
   }
 
   if (market === "international") {

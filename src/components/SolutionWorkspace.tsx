@@ -140,7 +140,7 @@ const pricingPlans: PricingPlan[] = [
   {
     id: "builder",
     name: "Builder",
-    price: "R299",
+    price: "R99",
     cadence: "per month",
     description: "For makers, students, and operators who want to keep building.",
     features: [
@@ -154,7 +154,7 @@ const pricingPlans: PricingPlan[] = [
   {
     id: "consultant",
     name: "Consultant",
-    price: "R999",
+    price: "R149",
     cadence: "per month",
     description: "For consultants and installers turning plans into client work.",
     features: [
@@ -197,11 +197,11 @@ const pricingByMarket: Record<
     helper: "Rand pricing keeps the beginner tier approachable for local users.",
     free: "R0",
     builder: {
-      beginner: "R149",
+      beginner: "R99",
       intermediate: "R299",
       advanced: "R449"
     },
-    consultant: "R999"
+    consultant: "R149"
   },
   international: {
     label: "International",

@@ -16,10 +16,10 @@ This product sits between education, consulting, and e-commerce. The user is not
 ## MVP Pricing Hypothesis
 
 - Free: 3 blueprint generations, 4 learning previews, basic 3D/simulation, cost-savings preview, and 1 saved project.
-- Beginner Builder: R149/month in South Africa or US$9/month internationally. This is for guided beginner learning, safe checklists, saved project history, and exports.
+- Beginner Builder: R99/month in South Africa or US$9/month internationally. This is for guided beginner learning, safe checklists, saved project history, and exports.
 - Builder/Operator: R299/month in South Africa or US$19/month internationally. This is for users who want deeper project history, dashboard setup, and full guided build mode.
 - Pro Builder: R449/month in South Africa or US$29/month internationally. This can appear when advanced users need deeper simulations and more project depth.
-- Consultant: R999/month in South Africa or US$59/month internationally. This is for branded reports, supplier handoff, installer notes, and multiple client workspaces.
+- Consultant: R149/month in South Africa or US$59/month internationally. This is for branded reports, supplier handoff, installer notes, and multiple client workspaces.
 
 ## Paywall Timing
 
@@ -33,6 +33,7 @@ This product sits between education, consulting, and e-commerce. The user is not
 - Use `PAYSTACK_SECRET_KEY` on the server to initialize Builder and Consultant checkout from the app.
 - Keep the existing Builder hosted payment page as a fallback through `NEXT_PUBLIC_PAYSTACK_BUILDER_URL`.
 - The current Consultant hosted payment fallback is `https://paystack.shop/pay/15itc9a4eg`; override it with `NEXT_PUBLIC_PAYSTACK_CONSULTANT_URL` if the Paystack page changes.
+- If hosted Paystack shop pages are used instead of server-side checkout, update those Paystack pages to match the app prices: Beginner Builder at R99/month and Consultant at R149/month.
 - Add Paystack plan codes when recurring subscriptions are created: `PAYSTACK_BEGINNER_BUILDER_PLAN_CODE`, `PAYSTACK_BUILDER_PLAN_CODE`, `PAYSTACK_PRO_BUILDER_PLAN_CODE`, and `PAYSTACK_CONSULTANT_PLAN_CODE`.
 - The app currently redirects customers to Paystack and records the reference, but automatic plan activation still needs a verified Paystack webhook.
 
