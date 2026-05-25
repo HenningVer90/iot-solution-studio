@@ -5,6 +5,7 @@ import { validateSolutionRequest } from "@/lib/schemas";
 import type { Budget, SkillLevel, SolutionResponse } from "@/types/solution";
 
 export const runtime = "nodejs";
+export const maxDuration = 90;
 
 const skillRank: Record<SkillLevel, number> = {
   beginner: 0,

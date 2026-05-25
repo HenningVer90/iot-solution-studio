@@ -617,6 +617,7 @@ li {
 }
 
 .sectionBand,
+.humanityBand,
 .conductorBand,
 .monetizationBand,
 .pricingBand,
@@ -643,6 +644,97 @@ li {
 
 .compactBand {
   padding-top: 54px;
+}
+
+.humanityBand {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 18px;
+  align-items: stretch;
+  padding: 62px 0 22px;
+}
+
+.humanityHero,
+.humanityGrid article {
+  min-width: 0;
+  border: 1px solid rgba(13, 81, 75, 0.18);
+  border-radius: calc(var(--radius) + 8px);
+  overflow-wrap: anywhere;
+}
+
+.humanityHero {
+  display: grid;
+  align-content: space-between;
+  min-height: 420px;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(143, 227, 196, 0.24), transparent 16rem),
+    linear-gradient(135deg, rgba(10, 58, 55, 0.98), rgba(23, 82, 66, 0.92));
+  color: #f9fffb;
+  box-shadow: var(--shadow);
+  padding: clamp(24px, 4vw, 42px);
+}
+
+.humanityHero .sectionKicker {
+  color: #9ff2d7;
+}
+
+.humanityHero h2 {
+  max-width: 10ch;
+  color: #ffffff;
+}
+
+.humanityHero p:not(.sectionKicker) {
+  max-width: 620px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.humanityCta {
+  width: fit-content;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #f7f0db;
+  color: var(--ink);
+  font-weight: 950;
+  padding: 0 18px;
+}
+
+.humanityGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.humanityGrid article {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 200px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(237, 247, 242, 0.82)),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+}
+
+.humanityGrid span {
+  width: fit-content;
+  border-radius: 999px;
+  background: rgba(22, 124, 114, 0.1);
+  color: var(--teal-deep);
+  font-size: 0.72rem;
+  font-weight: 950;
+  padding: 7px 10px;
+  text-transform: uppercase;
+}
+
+.humanityGrid h3 {
+  margin-bottom: 0;
+}
+
+.humanityGrid p {
+  margin-bottom: 0;
 }
 
 .sectionIntro {
@@ -6753,6 +6845,7 @@ textarea {
   }
 
   .audienceGrid,
+  .humanityBand,
   .conductorGrid,
   .featureGrid,
   .monetizationGrid,
@@ -6876,6 +6969,7 @@ textarea {
   }
 
   .sectionBand,
+  .humanityBand,
   .conductorBand,
   .monetizationBand,
   .pricingBand,
@@ -6896,6 +6990,8 @@ textarea {
   }
 
   .audienceGrid,
+  .humanityBand,
+  .humanityGrid,
   .conductorGrid,
   .featureGrid,
   .monetizationGrid,

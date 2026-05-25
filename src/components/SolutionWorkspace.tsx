@@ -82,6 +82,33 @@ const audienceCards = [
   }
 ];
 
+const humanOutcomeCards = [
+  {
+    label: "Safer choices",
+    title: "Protect people before automating things.",
+    copy:
+      "Every blueprint should name the human risk, manual override, and safe first step before it recommends control logic."
+  },
+  {
+    label: "Everyday confidence",
+    title: "Make invisible problems understandable.",
+    copy:
+      "A dashboard is only useful if a shop owner, parent, farmer, technician, or facilities team can see what needs attention."
+  },
+  {
+    label: "Local reality",
+    title: "Design for the place the user is actually in.",
+    copy:
+      "Budgets, supplier access, connectivity, skill level, safety rules, and regional language should shape the plan."
+  },
+  {
+    label: "Human handoff",
+    title: "Turn technical output into a conversation.",
+    copy:
+      "The paid value is a clear handoff that helps users explain the project to a client, installer, manager, or teammate."
+  }
+];
+
 const featureCards = [
   {
     title: "Structured options",
@@ -2626,6 +2653,7 @@ export function SolutionWorkspace() {
         </a>
         <div className="navRight">
           <div className="navLinks">
+            <a href="#humanity">Humanity</a>
             <a href="#audiences">Audience</a>
             <Link href="/company">Company</Link>
             <a href="#pricing">Pricing</a>
@@ -2970,6 +2998,31 @@ export function SolutionWorkspace() {
           <span>{hasConsultantAccess ? "Unlocked" : "Upgrade"}</span>
           Supplier handoff
         </button>
+      </section>
+
+      <section className="humanityBand" id="humanity" aria-label="Human-centered IoT">
+        <div className="humanityHero">
+          <p className="sectionKicker">Future direction</p>
+          <h2>Put humanity at center stage.</h2>
+          <p>
+            The next version of IoT Solution Studio should not feel like a tool
+            catalog. It should feel like a calm guide that helps real people
+            make safer, clearer decisions about the places they live, work,
+            grow, store, serve, and protect.
+          </p>
+          <a href="#studio" className="humanityCta">
+            Build around a human outcome
+          </a>
+        </div>
+        <div className="humanityGrid">
+          {humanOutcomeCards.map((card) => (
+            <article key={card.title}>
+              <span>{card.label}</span>
+              <h3>{card.title}</h3>
+              <p>{card.copy}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="sectionBand" id="audiences">

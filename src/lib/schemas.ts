@@ -76,12 +76,12 @@ export const solutionResponseJsonSchema = {
   ],
   properties: {
     problemSummary: { type: "string" },
-    assumptions: { type: "array", items: { type: "string" } },
+    assumptions: { type: "array", minItems: 2, maxItems: 3, items: { type: "string" } },
     recommendedPathId: { type: "string" },
     options: {
       type: "array",
       minItems: 2,
-      maxItems: 4,
+      maxItems: 2,
       items: {
         type: "object",
         additionalProperties: false,
@@ -108,6 +108,8 @@ export const solutionResponseJsonSchema = {
           bestFor: { type: "string" },
           coreComponents: {
             type: "array",
+            minItems: 3,
+            maxItems: 5,
             items: {
               type: "object",
               additionalProperties: false,
@@ -120,11 +122,11 @@ export const solutionResponseJsonSchema = {
               }
             }
           },
-          dataFlow: { type: "array", items: { type: "string" } },
-          buildSteps: { type: "array", items: { type: "string" } },
-          pros: { type: "array", items: { type: "string" } },
-          cons: { type: "array", items: { type: "string" } },
-          learningOutcomes: { type: "array", items: { type: "string" } }
+          dataFlow: { type: "array", minItems: 3, maxItems: 5, items: { type: "string" } },
+          buildSteps: { type: "array", minItems: 3, maxItems: 5, items: { type: "string" } },
+          pros: { type: "array", minItems: 2, maxItems: 3, items: { type: "string" } },
+          cons: { type: "array", minItems: 2, maxItems: 3, items: { type: "string" } },
+          learningOutcomes: { type: "array", minItems: 2, maxItems: 3, items: { type: "string" } }
         }
       }
     },
@@ -137,6 +139,8 @@ export const solutionResponseJsonSchema = {
         caption: { type: "string" },
         nodes: {
           type: "array",
+          minItems: 5,
+          maxItems: 7,
           items: {
             type: "object",
             additionalProperties: false,
@@ -163,6 +167,8 @@ export const solutionResponseJsonSchema = {
         },
         links: {
           type: "array",
+          minItems: 4,
+          maxItems: 7,
           items: {
             type: "object",
             additionalProperties: false,
@@ -185,6 +191,8 @@ export const solutionResponseJsonSchema = {
         promise: { type: "string" },
         modules: {
           type: "array",
+          minItems: 3,
+          maxItems: 3,
           items: {
             type: "object",
             additionalProperties: false,
@@ -192,13 +200,13 @@ export const solutionResponseJsonSchema = {
             properties: {
               title: { type: "string" },
               outcome: { type: "string" },
-              lessons: { type: "array", items: { type: "string" } }
+              lessons: { type: "array", minItems: 3, maxItems: 3, items: { type: "string" } }
             }
           }
         }
       }
     },
-    risks: { type: "array", items: { type: "string" } },
-    nextQuestions: { type: "array", items: { type: "string" } }
+    risks: { type: "array", minItems: 3, maxItems: 4, items: { type: "string" } },
+    nextQuestions: { type: "array", minItems: 3, maxItems: 4, items: { type: "string" } }
   }
 } as const;

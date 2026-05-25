@@ -2,9 +2,10 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Change the South African first paid Builder price to R99/month and Consultant plan price to R149/month.
+- Current request: Confirm all code is committed, verify the OpenAI call works, and ensure the AI path is the first line while the fallback engine is second-line only.
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 - Strategic direction: Treat Node-RED as a beginner/prototype export path, not the center of the SaaS. The next product layer should be a platform-agnostic deployment package/runtime spec that can export to Node-RED/FlowFuse for builders, ThingsBoard-style IoT operations for SMB/consultants, and cloud IoT targets such as AWS IoT or Azure IoT Operations for larger clients.
+- Human-centered direction: The product should put people and outcomes at center stage: safer choices, local reality, understandable dashboards, and handoffs that help users explain decisions to clients, installers, managers, and teammates.
 
 ## Repo / Workspace
 - Workspace path: `C:\Users\Verma\OneDrive\Documentos\New project`
@@ -49,6 +50,7 @@
 - AWS IoT / Azure IoT Operations should be treated as advanced enterprise/cloud deployment targets, not the first paid MVP.
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
 - If no hosted Node-RED URL is configured, the app should still open local Node-RED at `http://localhost:1880/` as a practical fallback for development/testing.
+- `/api/solutions` must attempt OpenAI first. The fallback engine should only run if OpenAI is unavailable, invalid, too slow, returns no usable JSON, or returns a domain-mismatched answer.
 - IAQ/ventilation must use CO2, humidity, temperature, VOC/PM2.5, room placement, ventilation prompts, comfort dashboards, and advisory HVAC handoff, not energy telemetry unless the user asks for energy.
 - In South Africa, "geyser" usually means an electric water heater. If the user mentions geyser/water heater plus current, cost-to-run, load, tariff, schedule, remote start/stop, relay/contactor, Deep Sea, or DSE controller, classify it as energy/load monitoring and safe control, not water leak/tank/flow.
 
@@ -82,12 +84,17 @@
 - Latest testing update: second tester agent `Raman` completed the geyser use-case journey across free tier, Builder tier, and Consultant tier. API/report generation now produces geyser/current/cost/Deep Sea/contactor content, but shared UI panels still feel generic-energy in places.
 - Latest strategy update: Node-RED should be de-emphasized in the top-level product narrative. The next implementation should introduce a `Deployment Package` / `Runtime Spec` layer with multiple export targets instead of a Node-RED-first workflow.
 - Latest pricing update: `src/components/SolutionWorkspace.tsx` now displays Beginner Builder at R99/month and Consultant at R149/month for South Africa; `src/app/api/paystack/checkout/route.ts` now initializes Paystack checkout at R99 for beginner Builder and R149 for Consultant; `src/components/ConsultantToolsPanel.tsx` and `docs/monetization.md` copy were updated to match.
+- Latest human-centered UX update: `src/components/SolutionWorkspace.tsx` now adds a `Humanity` nav link and a `Put humanity at center stage` landing section with human-outcome cards for safer choices, everyday confidence, local reality, and human handoff. `src/app/globals.css` now styles the new responsive section.
+- Latest OpenAI reliability update: `src/lib/openaiClient.ts` now uses a longer configurable timeout, bounded max output tokens, `store: false`, GPT-5 text verbosity, and model-safe reasoning effort. It maps unsupported `minimal` effort to `low` and defaults to `none` for faster interactive generation.
+- Latest OpenAI reliability update: `src/lib/schemas.ts` now caps generated arrays and `src/lib/prompts.ts` asks for exactly 2 concise options so the OpenAI path can complete before fallback.
+- Latest OpenAI reliability update: `src/app/api/solutions/route.ts` keeps OpenAI first and sets `maxDuration = 90`; fallback still runs second on errors, timeouts, or domain mismatch.
+- Latest env update: `.env.example` now documents `OPENAI_REQUEST_TIMEOUT_MS`, `OPENAI_MAX_OUTPUT_TOKENS`, `OPENAI_REASONING_EFFORT`, and `OPENAI_TEXT_VERBOSITY`.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Current local changes observed before this handoff update:
   - `.gitignore` modified to ignore `.tools/`; left unstaged because it predates this turn.
   - `KidTracer/` untracked; left unstaged because it appears unrelated to IoT Solution Studio.
-  - `handoff.md` updated for the current pricing change.
+  - `handoff.md` updated for the current OpenAI verification and human-centered product change.
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -125,6 +132,12 @@
 - Latest geyser fix: `npm.cmd run build` passed with Next.js 16.2.6/Turbopack.
 - Latest strategy research: reviewed official platform directions for ThingsBoard rule engine/IoT operations, AWS IoT Core, Azure IoT Operations, and FlowFuse/Node-RED positioning to inform the recommendation that Node-RED becomes one export target rather than the product center.
 - Latest pricing update checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after changing South African Beginner Builder to R99/month and Consultant to R149/month.
+- Latest human-centered section smoke check: production server on `http://localhost:3020/` returned `200`; rendered HTML contained `Put humanity at center stage.`, `href="#humanity"`, and `Build around a human outcome`.
+- Latest OpenAI verification: `.env.local` has `OPENAI_API_KEY` and `OPENAI_MODEL` configured; values were not printed.
+- Latest OpenAI verification: initial `/api/solutions` smoke test returned fallback because the old 12-second OpenAI timeout aborted the request.
+- Latest OpenAI verification: direct tiny Responses API call using the configured model/key succeeded and returned `{"kind":"smoke","ok":true}`, proving credentials/model access work.
+- Latest OpenAI verification: after tightening the OpenAI contract, production `/api/solutions` smoke test on `http://localhost:3027/api/solutions` returned `source: "ai"` for the office IAQ prompt, with `OptionCount: 2`, air-quality terms present, and no energy-only mismatch.
+- Latest verification checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after the human-centered UX and OpenAI reliability changes.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
@@ -138,6 +151,7 @@
 - Background tester agent `Raman` completed free/Builder/Consultant use-case testing. Free tier generation/counter worked for the geyser prompt; Builder guide/report actions worked; Consultant supplier handoff worked; payment activation was not tested.
 - Known issue from `Raman` P1: Geyser classification is fixed at API/report level, but shared UI panels still show generic energy concepts such as occupancy/after-hours waste in learning/dashboard/finance areas. Relevant areas: `LearningPathPanel.tsx`, `CostSavingsDashboard.tsx`, `TelemetryDashboard.tsx`, `ProposalExportPanel.tsx`, and `iotUseCases.ts`.
 - Known issue from `Raman` P2: React hydration mismatch on load, likely because `DeviceConfigurator` reads `localStorage` during initial client render while SSR renders empty placements.
+- OpenAI now works locally for the tested IAQ use case, but the full AI response is deliberately capped at 2 concise options to keep the first-line AI path responsive. If the product needs 3-4 richer AI options later, use streaming/background generation or a faster configured model instead of making the request unbounded again.
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
 - Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
@@ -159,6 +173,7 @@
 - Update `handoff.md` after the next user prompt.
 - Run `git status --short --branch` and confirm current branch/state.
 - Do not stage unrelated `.gitignore`, `KidTracer/`, or second-wave docs unless the user explicitly asks.
+- If the user asks whether OpenAI is working, the latest confirmed result is `source: "ai"` from `/api/solutions` on the office IAQ test after the reliability patch.
 - First fix the tester-reported product quality issues: make geyser panels truly geyser-specific and fix the `DeviceConfigurator` hydration mismatch.
 - Then implement a `Deployment Package` / `Runtime Spec` model that captures device registry, telemetry schema, topics, rule intents, dashboard cards, safety constraints, commissioning checklist, cost assumptions, supplier list, and export target metadata.
 - Add a new paid-facing `Deployment Package` section that presents export choices as cards: `Prototype in Node-RED`, `Manage with FlowFuse`, `Deploy to ThingsBoard`, `Scale on AWS IoT`, and `Industrial edge / Azure IoT Operations`.
