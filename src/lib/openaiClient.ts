@@ -46,7 +46,7 @@ function getReasoningEffort(model: string) {
 
   const configuredEffort = process.env.OPENAI_REASONING_EFFORT || "none";
 
-  return configuredEffort === "minimal" ? "low" : configuredEffort;
+  return configuredEffort === "minimal" ? "none" : configuredEffort;
 }
 
 function getTextVerbosity(model: string) {
