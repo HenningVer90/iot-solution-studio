@@ -33,6 +33,10 @@ type SupabaseRequestOptions = {
   prefer?: string;
 };
 
+function isLegacyJwtKey(key: string) {
+  return key.startsWith("eyJ");
+}
+
 function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -58,6 +62,20 @@ function buildQuery(params: Record<string, string>) {
   return value ? `?${value}` : "";
 }
 
+function getSupabaseHeaders(config: { serviceRoleKey: string }, prefer?: string) {
+  const headers: Record<string, string> = {
+    apikey: config.serviceRoleKey,
+    "Content-Type": "application/json",
+    ...(prefer ? { Prefer: prefer } : {})
+  };
+
+  if (isLegacyJwtKey(config.serviceRoleKey)) {
+    headers.Authorization = `Bearer ${config.serviceRoleKey}`;
+  }
+
+  return headers;
+}
+
 async function supabaseRequest<T>(
   tableAndQuery: string,
   options: SupabaseRequestOptions = {}
@@ -70,12 +88,7 @@ async function supabaseRequest<T>(
 
   const response = await fetch(`${config.url}/rest/v1/${tableAndQuery}`, {
     method: options.method || "GET",
-    headers: {
-      apikey: config.serviceRoleKey,
-      Authorization: `Bearer ${config.serviceRoleKey}`,
-      "Content-Type": "application/json",
-      ...(options.prefer ? { Prefer: options.prefer } : {})
-    },
+    headers: getSupabaseHeaders(config, options.prefer),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     cache: "no-store"
   });

@@ -24,8 +24,12 @@ If those variables are absent, the app falls back to the local `.data` files.
 3. Run the SQL in `supabase/schema.sql`.
 4. Go to Project Settings -> API.
 5. Copy the full Project URL into `SUPABASE_URL`, including every character in the project ref.
-6. Copy the service role key into `SUPABASE_SERVICE_ROLE_KEY`.
+6. Copy the server-side service role or secret key into `SUPABASE_SERVICE_ROLE_KEY`.
 7. Keep the service role key server-only. Never expose it in client components or commit it.
+
+Supabase projects may show either a legacy JWT-style service role key beginning
+with `eyJ...` or a newer secret key beginning with `sb_secret_...`. The app
+supports both, but this value must stay server-only.
 
 ## Vercel Environment Variables
 Add these in Vercel Project Settings -> Environment Variables:
@@ -54,5 +58,6 @@ Use a long random value for `AUTH_SECRET`.
 
 ## Troubleshooting
 - If login shows a JSON or server-response error, first confirm `SUPABASE_URL` exactly matches the Supabase Project URL.
+- If login or signup says Supabase configuration is unavailable, confirm `SUPABASE_SERVICE_ROLE_KEY` is a server secret/service-role key, not a publishable/anon key, and that it is not stored as a `NEXT_PUBLIC_` variable.
 - If the Supabase project was created after April 2026, make sure `supabase/schema.sql` has been rerun so `service_role` has explicit Data API grants for `app_users` and `saved_projects`.
 - If the database is empty, accounts created locally do not automatically exist in Supabase. Create a fresh cloud test account or migrate local `.data/users.json` deliberately.

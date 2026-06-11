@@ -2,7 +2,7 @@
 
 ## Project Goal And Current Request
 - Goal: Build IoT Solution Studio, a SaaS/learning platform where users describe any practical IoT use case and receive domain-specific blueprints, components, learning path, simulation, dashboard preview, proposal export, saved projects, and a configuration workspace.
-- Current request: Confirm all code is committed, verify the OpenAI call works, and ensure the AI path is the first line while the fallback engine is second-line only.
+- Current request: Fix production login/signup failure showing "Login is temporarily unavailable. Please check the production Supabase configuration."
 - Product stance: This is not an energy-only builder. Energy is one domain; the app must handle air quality, water, agriculture, cold chain, access/security, industrial assets, and generic telemetry.
 - Strategic direction: Treat Node-RED as a beginner/prototype export path, not the center of the SaaS. The next product layer should be a platform-agnostic deployment package/runtime spec that can export to Node-RED/FlowFuse for builders, ThingsBoard-style IoT operations for SMB/consultants, and cloud IoT targets such as AWS IoT or Azure IoT Operations for larger clients.
 - Human-centered direction: The product should put people and outcomes at center stage: safer choices, local reality, understandable dashboards, and handoffs that help users explain decisions to clients, installers, managers, and teammates.
@@ -51,6 +51,7 @@
 - Direct Node-RED deployment must use preview/backup/merge semantics, never blind overwrite of live flows.
 - If no hosted Node-RED URL is configured, the app should still open local Node-RED at `http://localhost:1880/` as a practical fallback for development/testing.
 - `/api/solutions` must attempt OpenAI first. The fallback engine should only run if OpenAI is unavailable, invalid, too slow, returns no usable JSON, or returns a domain-mismatched answer.
+- Supabase server persistence must support both legacy JWT-style service role keys (`eyJ...`) and newer secret keys (`sb_secret_...`). Newer secret keys should be sent as the `apikey` header only; legacy JWT service-role keys may also be sent as `Authorization: Bearer ...`.
 - IAQ/ventilation must use CO2, humidity, temperature, VOC/PM2.5, room placement, ventilation prompts, comfort dashboards, and advisory HVAC handoff, not energy telemetry unless the user asks for energy.
 - In South Africa, "geyser" usually means an electric water heater. If the user mentions geyser/water heater plus current, cost-to-run, load, tariff, schedule, remote start/stop, relay/contactor, Deep Sea, or DSE controller, classify it as energy/load monitoring and safe control, not water leak/tank/flow.
 
@@ -89,12 +90,14 @@
 - Latest OpenAI reliability update: `src/lib/schemas.ts` now caps generated arrays and `src/lib/prompts.ts` asks for exactly 2 concise options so the OpenAI path can complete before fallback.
 - Latest OpenAI reliability update: `src/app/api/solutions/route.ts` keeps OpenAI first and sets `maxDuration = 90`; fallback still runs second on errors, timeouts, or domain mismatch.
 - Latest env update: `.env.example` now documents `OPENAI_REQUEST_TIMEOUT_MS`, `OPENAI_MAX_OUTPUT_TOKENS`, `OPENAI_REASONING_EFFORT`, and `OPENAI_TEXT_VERBOSITY`.
+- Latest auth fix: `src/lib/supabaseStore.ts` now builds Supabase REST headers based on key type. It always sends `apikey`; it only sends `Authorization: Bearer ...` for legacy JWT-style keys that start with `eyJ`. This avoids production failures when `SUPABASE_SERVICE_ROLE_KEY` is a modern `sb_secret_...` key.
+- Latest auth docs update: `docs/cloud-deployment.md` now explains that `SUPABASE_SERVICE_ROLE_KEY` may be either a legacy service-role JWT or modern `sb_secret_...` server secret, and that it must remain server-only.
 
 ## Current Git Status / Notable Uncommitted Changes
 - Current local changes observed before this handoff update:
   - `.gitignore` modified to ignore `.tools/`; left unstaged because it predates this turn.
   - `KidTracer/` untracked; left unstaged because it appears unrelated to IoT Solution Studio.
-  - `handoff.md` updated for the current OpenAI verification and human-centered product change.
+  - `handoff.md` updated for the current auth/Supabase fix.
 - Untracked unrelated docs observed and left untouched:
   - `docs/second-wave-marketing-leads-2026-05-18.csv`
   - `docs/second-wave-outreach-email-2026-05-18.md`
@@ -138,6 +141,9 @@
 - Latest OpenAI verification: direct tiny Responses API call using the configured model/key succeeded and returned `{"kind":"smoke","ok":true}`, proving credentials/model access work.
 - Latest OpenAI verification: after tightening the OpenAI contract, production `/api/solutions` smoke test on `http://localhost:3027/api/solutions` returned `source: "ai"` for the office IAQ prompt, with `OptionCount: 2`, air-quality terms present, and no energy-only mismatch.
 - Latest verification checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after the human-centered UX and OpenAI reliability changes.
+- Latest auth investigation: local `.env.local` does not have `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `AUTH_SECRET`, so the production Supabase connection could not be live-tested locally.
+- Latest auth investigation: the failing message comes from the auth API catch block when the user store throws during login/signup. The likely production root cause is a Supabase REST request failure caused by sending a modern `sb_secret_...` key in the `Authorization: Bearer ...` header.
+- Latest auth fix checks: `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build` passed after the Supabase header compatibility fix.
 
 ## Tests / Known Issues
 - Passing: typecheck, lint, production build, Paystack missing-config API behavior, Consultant CTA label/prompt behavior, Node-RED import package DOM/state behavior.
@@ -152,6 +158,7 @@
 - Known issue from `Raman` P1: Geyser classification is fixed at API/report level, but shared UI panels still show generic energy concepts such as occupancy/after-hours waste in learning/dashboard/finance areas. Relevant areas: `LearningPathPanel.tsx`, `CostSavingsDashboard.tsx`, `TelemetryDashboard.tsx`, `ProposalExportPanel.tsx`, and `iotUseCases.ts`.
 - Known issue from `Raman` P2: React hydration mismatch on load, likely because `DeviceConfigurator` reads `localStorage` during initial client render while SSR renders empty placements.
 - OpenAI now works locally for the tested IAQ use case, but the full AI response is deliberately capped at 2 concise options to keep the first-line AI path responsive. If the product needs 3-4 richer AI options later, use streaming/background generation or a faster configured model instead of making the request unbounded again.
+- Production auth still needs a Vercel redeploy after the Supabase header fix. If auth still fails after redeploy, next checks are Vercel env vars (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SECRET`), rerunning `supabase/schema.sql`, and confirming `app_users` / `saved_projects` exist in Supabase.
 - Builder and Consultant workspace state mostly persists in `localStorage`, not yet Supabase.
 - Node-RED direct deployment is not implemented; current flow export is copy/download/import style.
 - Hosted Node-RED for SaaS still needs an environment/provider decision and iframe validation. Local fallback opens `http://localhost:1880/`, which only works if Node-RED is running on the user's machine.
@@ -174,6 +181,7 @@
 - Run `git status --short --branch` and confirm current branch/state.
 - Do not stage unrelated `.gitignore`, `KidTracer/`, or second-wave docs unless the user explicitly asks.
 - If the user asks whether OpenAI is working, the latest confirmed result is `source: "ai"` from `/api/solutions` on the office IAQ test after the reliability patch.
+- If the user asks about the auth fix, verify the latest deployment includes the Supabase header compatibility commit, then test signup/login on the deployed URL.
 - First fix the tester-reported product quality issues: make geyser panels truly geyser-specific and fix the `DeviceConfigurator` hydration mismatch.
 - Then implement a `Deployment Package` / `Runtime Spec` model that captures device registry, telemetry schema, topics, rule intents, dashboard cards, safety constraints, commissioning checklist, cost assumptions, supplier list, and export target metadata.
 - Add a new paid-facing `Deployment Package` section that presents export choices as cards: `Prototype in Node-RED`, `Manage with FlowFuse`, `Deploy to ThingsBoard`, `Scale on AWS IoT`, and `Industrial edge / Azure IoT Operations`.
